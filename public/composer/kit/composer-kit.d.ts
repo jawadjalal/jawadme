@@ -1,0 +1,174 @@
+// composer-kit 0.3 types. MIT.
+export interface Item { id: string; label?: string; desc?: string; meta?: string; avatar?: string; icon?: string }
+export type Mark = 'eye' | 'nib' | 'flask' | 'bolt' | 'lens' | 'shield' | 'leaf' | 'cube';
+export interface Agent extends Item { status?: 'running' | 'idle'; glyph?: Mark; color?: string }
+export interface Skill { id: string; desc?: string }
+export type Mode = 'send' | 'queue' | 'steer' | 'notify';
+
+export interface ContextSlot {
+  id: string;
+  label: string;
+  heading?: string | ((ctx: Record<string, string>) => string);
+  /** A list, a function of the other slots, or a map keyed by the slot named in dependsOn. */
+  options: Array<Item | string> | ((ctx: Record<string, string>) => Array<Item | string>) | Record<string, Array<Item | string>>;
+  dependsOn?: string;
+  default?: string;
+  align?: 'start' | 'end';
+  hideNarrow?: boolean;
+  icon?: string;
+}
+
+export interface ModelOption extends Item {
+  /** Models are grouped under their provider. Anthropic/Claude, OpenAI, Google/Gemini, xAI, Mistral and DeepSeek get their real logos; others a pixel mark. */
+  provider?: string;
+  /** Shown as a hint on the right, for example '1M'. */
+  context?: string;
+  /** Shown next to the context, for example '$$'. */
+  price?: string;
+}
+
+export interface Connector {
+  id: string;
+  label: string;
+  /** What it can read, shown under the name. */
+  scope?: string;
+  status?: 'connected' | 'auth' | 'error';
+  /** The message shown when status is 'error'. */
+  error?: string;
+  /** The action beside the error, for example 'Sign in' for an expired token. Default 'Retry'. */
+  errorAction?: string;
+  /** On for this message. */
+  on?: boolean;
+  icon?: string;
+}
+
+export interface Question {
+  text: string;
+  options?: Array<string | { id?: string; label: string; desc?: string }>;
+  /** false hides the "type your own answer" line. */
+  allowText?: boolean;
+}
+export type Answer = { option: string } | { text: string } | null;
+
+export interface ComposerConfig {
+  look?: {
+    theme?: 'light' | 'dark' | 'auto'; accent?: string;
+    /** inline: at the end of the model row. notch: cut into the corner, only with a context row. round: an inline circle. */
+    send?: 'inline' | 'notch' | 'round';
+    density?: 'regular' | 'compact'; placeholder?: string; width?: number;
+    /** Corner radius of the shell in px; inner parts step down from it. */
+    radius?: number;
+    /** 0 to 1: how much the shell and menus frost what is behind them. */
+    glass?: number;
+    /** 0 to 1: how deep the well, pickers and tray sit. */
+    depth?: number;
+  };
+  triggers?: { mention?: string | false; skill?: string | false };
+  mentions?: { agents?: Agent[]; files?: Item[]; people?: Item[] } | false;
+  skills?: Skill[];
+  attachments?: {
+    image?: boolean; file?: boolean; log?: { minLines: number } | false; recording?: boolean;
+    /** Larger files show as a failed tile instead of uploading. Default 25. */
+    maxMB?: number;
+    /** Your upload. Resolve to finish the bar (optionally with { url }), reject to show Retry. */
+    upload?: (file: File) => Promise<{ url?: string } | void>;
+  } | false;
+  ping?: { modes: Mode[] } | false;
+  model?: {
+    options: ModelOption[]; default?: string;
+    /** Reasoning effort levels, shown as a segmented row under the list. */
+    effort?: string[]; defaultEffort?: string;
+    /** Adds "Add a custom model": name, endpoint and key. The key never enters the payload. */
+    custom?: boolean;
+    /** A search field at the top. Defaults to on with more than four models. */
+    search?: boolean;
+  } | false;
+  /** The mic in the model row: tap to toggle, hold to talk. */
+  voice?: boolean | {
+    /** Your speech-to-text. Without it the browser's SpeechRecognition is used where there is one. */
+    transcribe?: (audio: Blob) => Promise<string>;
+    maxSeconds?: number;
+    /** A canned transcript instead of the microphone, for demos. */
+    simulate?: boolean; demoText?: string;
+  } | false;
+  /** While a turn runs, Enter queues the message; queued rows can be edited, reordered, sent now or removed. */
+  queue?: boolean;
+  /** Lets composer.ask() show a question card. */
+  questions?: boolean;
+  context?: ContextSlot[];
+  plus?: { connectors?: Connector[]; recent?: Array<Item & { kind?: 'doc' | 'log'; size?: string; first?: string }> } | false;
+  /** Called when a connector needs sign-in or a retry. Resolve when it is connected. */
+  onConnect?: (c: Connector) => Promise<void> | void;
+  onSubmit?: ((payload: Payload) => void) | null;
+  /** How long a sent turn runs before the kit ends it, in ms. 0: your app ends it with setBusy(false). */
+  runFor?: number;
+}
+
+export interface Token { kind: 'agent' | 'person' | 'file' | 'skill' | 'connector'; id: string; range: [number, number] }
+export interface Payload {
+  version: 1;
+  text: string;
+  tokens: Token[];
+  attachments: Array<{ kind: 'image' | 'file' | 'log'; name: string; size: string; url?: string }>;
+  to: Array<{ id: string; kind: 'agent' | 'person' }>;
+  mode: Mode;
+  skill?: { id: string };
+  model?: { id: string; effort?: string };
+  context?: Record<string, string>;
+  /** Connectors that are connected and on for this message. */
+  connectors?: string[];
+}
+
+export type NoteKind = 'offline' | 'limit' | 'stopped' | 'error' | 'mic' | 'disabled' | 'info';
+
+export interface Composer {
+  el: HTMLElement;
+  readonly config: ComposerConfig;
+  payload(): Payload;
+  focus(): void;
+  clear(): void;
+  setTheme(theme: 'light' | 'dark' | 'auto'): void;
+  /** Change only the look; radius, glass and depth ease to their new values. */
+  look(next: ComposerConfig['look']): void;
+  update(next: ComposerConfig): void;
+  pasteFile(file: File, label?: string): void;
+  pasteText(text: string): void;
+  insertText(text: string): void;
+  attach(a: { kind?: 'image' | 'file' | 'log'; name: string; size?: string; bytes?: number; url?: string; fail?: number; error?: string; first?: string }): void;
+  /** An agent asks. Resolves with one answer per question. */
+  ask(questions: Question | Question[], opts?: { from?: string }): Promise<Answer[]>;
+  /** Your app's turn: the send button becomes stop and follow-ups queue behind it. */
+  setBusy(on: boolean, who?: string, ms?: number): void;
+  finish(): void;
+  stop(): void;
+  readonly queue: Payload[];
+  clearQueue(): void;
+  setOffline(on: boolean): void;
+  /** Rate limited for this many seconds; a countdown shows and send waits. */
+  limit(seconds: number): void;
+  setDisabled(on: boolean, reason?: string): void;
+  note(kind: NoteKind | null, text?: string, opts?: { action?: string; onAction?: () => void; ms?: number }): void;
+  voice(on?: boolean): void;
+  on(event: 'change' | 'submit' | 'done' | 'stop', fn: (p: Payload) => void): Composer;
+  on(event: 'queue', fn: (q: Payload[]) => void): Composer;
+  on(event: 'answer', fn: (a: { index: number; question: Question; answer: Answer }) => void): Composer;
+  on(event: 'answers', fn: (a: Answer[]) => void): Composer;
+  on(event: 'attach' | 'uploaded', fn: (a: { kind: string; name: string; size: string }) => void): Composer;
+  on(event: 'connect', fn: (c: Connector) => void): Composer;
+  on(event: 'custommodel', fn: (m: ModelOption & { endpoint: string; key: string }) => void): Composer;
+  destroy(): void;
+}
+
+export interface ComposerKitApi {
+  version: string;
+  create(host: HTMLElement | string, config?: ComposerConfig): Composer;
+  /** A pixel mark for an agent or person, as an SVG string. */
+  mark(item: Agent & { kind?: 'agent' | 'person' }, size?: number): string;
+  /** The real logo for a provider or app name (Claude, OpenAI, Gemini, xAI, GitHub, Slack...), as an SVG string, or '' when there is none. */
+  brand(name: string): string;
+  defaults: ComposerConfig;
+  manualClock(): void;
+  advance(ms: number): void;
+}
+
+declare global { interface Window { ComposerKit: ComposerKitApi } }

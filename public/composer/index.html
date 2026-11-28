@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<base href="/composer/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Composer: the input box for agent apps</title>
+<meta name="description" content="An open-source composer for agent apps: mentions, skills, voice, a model picker with real provider logos, queued follow-ups, questions and connectors. Shape it live, copy the code. One JS file, one CSS file, MIT.">
+<link rel="canonical" href="https://jawadjalal.com/composer">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jawadjalal.com/composer">
+<meta property="og:title" content="Composer: the input box for agent apps">
+<meta property="og:description" content="Mentions, skills, voice, a model picker, queued follow-ups, questions and connectors. Shape it live, copy the code. Open source, MIT.">
+<meta property="og:image" content="https://jawadjalal.com/composer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Composer: the input box for agent apps">
+<meta name="twitter:description" content="Mentions, skills, voice, a model picker, queued follow-ups, questions and connectors. Open source, MIT.">
+<meta name="twitter:image" content="https://jawadjalal.com/composer/og.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit/composer-kit.css?v=37">
+<style>
+:root{
+  --sw-off:#DCDFE4; --sw-on:#111214; --ground:#F6F7F9; --panel:#FBFBFC; --ink:#111214; --ink-1:#33363C; --ink-2:#5B5F67; --ink-3:#7B8089;
+  --rule:rgba(17,18,20,.08); --hover:rgba(17,18,20,.05); --press:rgba(17,18,20,.085);
+  --sink:rgba(17,18,20,.045); --sink-sh:inset 0 1px 2px rgba(17,18,20,.08),inset 0 0 0 1px rgba(17,18,20,.06),0 1px 0 rgba(255,255,255,.9);
+  --raise:0 1px 2px rgba(17,18,20,.1),0 0 0 1px rgba(17,18,20,.07);
+  --surface:#FFFFFF; --dot:rgba(17,18,20,.085);
+  --accent-ink:#1F45D6; --btn:#111214; --btn-ink:#FFFFFF;
+  --menu-sh:0 1px 2px rgba(17,18,20,.07),0 14px 36px rgba(17,18,20,.14),inset 0 0 0 1px rgba(17,18,20,.08);
+  --sans:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --spring:cubic-bezier(.3,1.35,.5,1);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --sw-off:#3A3D42; --sw-on:#C9CCD1; --ground:#0E0F11; --panel:#121316; --ink:#ECEDEF; --ink-1:#CDD0D5; --ink-2:#A3A7AF; --ink-3:#80848C;
+  --rule:rgba(255,255,255,.07); --hover:rgba(255,255,255,.055); --press:rgba(255,255,255,.09);
+  --sink:rgba(0,0,0,.3); --sink-sh:inset 0 1px 2px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.05);
+  --raise:0 1px 2px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.06);
+  --surface:#202126; --dot:rgba(255,255,255,.075);
+  --accent-ink:#A9BAFF; --btn:#ECEDEF; --btn-ink:#111214;
+  --menu-sh:0 1px 2px rgba(0,0,0,.45),0 16px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.08);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+*:focus,*:focus-visible{outline:none}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:400 14px/1.45 var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .25s ease,color .25s ease}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+
+/* the control surface */
+.cfg{position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel);box-shadow:inset -1px 0 0 var(--rule);padding:14px 18px 24px;scrollbar-width:thin;transition:background-color .25s ease}
+.brand{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;letter-spacing:-.01em;height:32px}
+.brand svg{width:16px;height:16px;fill:currentColor}
+.brand .v{color:var(--ink-3);font-weight:400;font-size:12.5px}
+.sec{padding:16px 0 14px;box-shadow:inset 0 1px 0 var(--rule)}
+.sec.first{box-shadow:none;padding-top:10px}
+.sec h2{margin:0 0 10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.sec h2 .note{font-weight:400;color:var(--ink-3);font-size:12px;margin-left:auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
+.row>.lab{color:var(--ink-1);font-size:13px}
+.stack{display:flex;flex-direction:column;gap:4px}
+.sub{padding:4px 0 2px 12px;margin-left:6px;box-shadow:inset 1px 0 0 var(--rule)}
+[hidden]{display:none!important}
+
+/* segmented control with a sliding thumb */
+.seg{position:relative;display:inline-flex;gap:2px;padding:0}
+.seg .thumb{position:absolute;top:auto;bottom:-1px;height:2px;left:0;width:0;border-radius:1px;background:var(--ink);transition:left .26s var(--spring),width .26s var(--spring)}
+.seg button{position:relative;font-size:12.5px;color:var(--ink-2);height:24px;padding:0 6px;border-radius:4px;transition:color .15s ease}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{color:var(--ink);font-weight:500}
+
+/* switch */
+.sw{position:relative;width:30px;height:18px;border-radius:9px;background:var(--sw-off);box-shadow:none;flex:none;transition:background-color .2s ease}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:7px;background:var(--surface);box-shadow:var(--raise);transition:transform .26s var(--spring),width .16s ease}
+.sw[aria-checked="true"]{background:var(--sw-on)}
+.sw[aria-checked="true"]::after{transform:translateX(12px)}
+.sw:active::after{width:17px}
+.sw[aria-checked="true"]:active::after{transform:translateX(9px)}
+.tog{display:flex;align-items:center;gap:10px;min-height:28px;cursor:pointer;font-size:13px;color:var(--ink-1);margin:0 -6px;padding:0 6px;border-radius:5px;transition:background-color .12s ease}
+.tog:hover{background:var(--hover)}
+.tog .t{flex:1}
+.tog .aside{color:var(--ink-3);font-size:12px}
+
+/* fields are pressed in */
+.field{width:100%;background:var(--sink);box-shadow:var(--sink-sh);border:0;border-radius:5px;padding:6px 9px;font-size:13px;color:var(--ink);height:30px;transition:background-color .12s ease}
+.field:hover{background:var(--press)}
+.field::placeholder{color:var(--ink-3)}
+.num{width:46px;text-align:right;font-variant-numeric:tabular-nums;height:26px;padding:3px 7px}
+
+/* dropdown button and its menu */
+.dd{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 10px;border-radius:5px;background:var(--sink);box-shadow:var(--sink-sh);font-size:13px;font-weight:500;transition:background-color .12s ease,transform .14s var(--spring)}
+.dd:hover,.dd[aria-expanded="true"]{background:var(--press)}
+.dd:active{transform:scale(.96)}
+.dd .cv{width:10px;height:10px;opacity:.6;fill:currentColor}
+.dd .v{display:inline-block;min-width:10px}
+.dd .v.k{font-family:var(--mono)}
+.ddm{position:fixed;z-index:2000;min-width:180px;padding:5px;border-radius:9px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--menu-sh);transform-origin:top left;animation:ddin .26s var(--spring)}
+@keyframes ddin{from{opacity:0;transform:translateY(-5px) scale(.94)}to{opacity:1;transform:none}}
+.ddm .gh{padding:6px 9px 3px;font-size:11.5px;font-weight:500;color:var(--ink-3)}
+.ddm .o{display:flex;align-items:center;gap:9px;height:30px;padding:0 8px 0 10px;margin-left:3px;border-radius:5px;font-size:13px;cursor:pointer}
+.ddm .o.act{background:var(--hover)}
+.ddm .o .d{color:var(--ink-3);font-size:12px}
+.ddm .o .ck{margin-left:auto;width:12px;height:12px;fill:var(--accent-ink)}
+.ddm .o .k{font:500 13px var(--mono);width:16px;text-align:center}
+
+/* list editors: rows you can add to, edit and remove */
+.list{display:flex;flex-direction:column;gap:0;background:var(--sink);box-shadow:var(--sink-sh);border-radius:6px;padding:2px 4px}
+.item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;animation:itemin .3s var(--spring)}
+@keyframes itemin{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.item.out{animation:itemout .18s ease forwards}
+@keyframes itemout{to{opacity:0;transform:scale(.96)}}
+.item{min-height:30px;box-shadow:inset 0 -1px 0 var(--rule)}
+.item .two{display:grid;grid-template-columns:1.25fr 1fr;gap:6px;min-width:0}
+.bmk{display:grid;place-items:center;width:14px;height:14px;color:var(--ink)}
+.bmk svg{width:13px;height:13px}
+:root[data-theme="dark"] .bmk .dk path{fill:currentColor}
+.item .two:has(> .field:only-child){grid-template-columns:1fr}
+.item .two .field{background:transparent;box-shadow:none;padding:4px 4px}
+.item .two .field:hover,.item .two .field:focus{background:var(--hover)}
+.item .two .field{height:26px}
+.item .two .field.d{color:var(--ink-3);font-size:12.5px;height:26px}
+.mk{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;background:var(--surface);box-shadow:var(--raise);transition:transform .16s var(--spring)}
+.mk:hover{transform:translateY(-1px)}
+.mk:active{transform:scale(.92)}
+.mk .ck-gl,.glyphs .ck-gl{width:16px;height:16px;fill:currentColor}
+.mk .ck-gl .p1,.mk .ck-gl.ph .p0{display:none}.mk .ck-gl.ph .p1{display:inline}
+.ix{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.list[data-list="agents"] .ix{width:92px}
+.list[data-list="conn"] .ix{width:62px}
+.icon-btn{width:26px;height:26px;border-radius:5px;display:grid;place-items:center;color:var(--ink-3);transition:background-color .12s ease,color .12s ease,transform .14s var(--spring)}
+.icon-btn:hover{background:var(--hover);color:var(--ink)}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn svg{width:8px;height:8px;fill:currentColor}
+.wk{font-size:11.5px;color:var(--ink-3);height:22px;padding:0 7px;border-radius:4px;transition:background-color .12s ease,color .12s ease}
+.wk:hover{background:var(--hover)}
+.wk[aria-pressed="true"]{color:var(--accent-ink);background:color-mix(in srgb,var(--accent-ink) 12%,transparent)}
+.add{align-self:stretch;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 4px;margin:0;border-radius:5px;font-size:12.5px;color:var(--ink-2);transition:background-color .12s ease,transform .14s var(--spring)}
+.add:hover{background:var(--hover);color:var(--ink)}
+.add:active{transform:scale(.96)}
+.add svg{width:10px;height:10px;fill:currentColor}
+.glyphs{position:fixed;z-index:2000;padding:8px;border-radius:9px;display:grid;grid-template-columns:repeat(4,36px);gap:4px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--menu-sh);animation:ddin .26s var(--spring);transform-origin:top left}
+.glyphs button{width:36px;height:36px;border-radius:6px;display:grid;place-items:center;transition:background-color .1s ease,transform .14s var(--spring)}
+.glyphs button:hover{background:var(--hover);transform:scale(1.08)}
+.glyphs button[aria-pressed="true"]{background:var(--press)}
+.glyphs .ck-gl .p1{display:none}
+
+.swatches{display:flex;gap:5px;align-items:center}
+.swt{width:20px;height:20px;border-radius:5px;position:relative;box-shadow:inset 0 0 0 1px rgba(127,127,127,.25);transition:transform .16s var(--spring)}
+.swt:hover{transform:scale(1.1)}
+.swt:active{transform:scale(.9)}
+.swt::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:1px;background:#fff;opacity:0;transform:scale(.4);transition:opacity .15s ease,transform .22s var(--spring)}
+.swt[aria-pressed="true"]::after{opacity:1;transform:none}
+.swt[data-accent="#111214"]::after{background:#fff}
+.slider{display:flex;align-items:center;gap:10px}
+.slider input{-webkit-appearance:none;appearance:none;width:132px;height:18px;background:none;cursor:pointer}
+/* a recessed track, an ink fill to the value, a raised square-ish thumb that grows on press */
+.slider input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,50%) 100% no-repeat,var(--sink);box-shadow:var(--sink-sh)}
+.slider input::-moz-range-track{height:6px;border-radius:3px;background:var(--sink);box-shadow:var(--sink-sh)}
+.slider input::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
+.slider input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-4px;border-radius:4px;background:var(--surface);box-shadow:var(--raise);transition:transform .16s var(--spring)}
+.slider input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:4px;background:var(--surface);box-shadow:var(--raise)}
+.slider input:active::-webkit-slider-thumb{transform:scale(1.18)}
+.slider .val{width:36px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-3);font-size:12px}
+
+.presets{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0 10px}
+.presets button{height:28px;padding:0 9px;border-radius:5px;font-size:12.5px;font-weight:500;color:var(--ink-2);transition:background-color .12s ease,box-shadow .2s ease,color .12s ease,transform .14s var(--spring)}
+.presets button:hover{color:var(--ink)}
+.presets button[aria-pressed="true"]{color:var(--ink)}
+.ptabs{position:relative;display:flex;gap:18px;width:100%;margin:10px 0 8px;box-shadow:inset 0 -1px 0 var(--rule)}
+.ptabs .thumb{position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--ink);transition:left .26s var(--spring),width .26s var(--spring)}
+.ptabs button{position:relative;height:32px;font-size:13px;color:var(--ink-2);transition:color .15s ease}
+.ptabs button:hover,.ptabs button[aria-pressed="true"]{color:var(--ink);font-weight:500}
+.brand .pdd{margin-left:auto}
+.lhead{margin-bottom:6px}
+.ltabs{display:flex;width:100%;margin:0 0 10px}
+.ltabs button{flex:1;padding:0 4px;font-size:12px}
+.pane{display:flex;flex-direction:column;gap:2px}
+.grp{padding:6px 0 8px;box-shadow:inset 0 -1px 0 var(--rule)}
+.grp:last-child{box-shadow:none}
+.gt{font-size:12px;font-weight:500;color:var(--ink-3);padding:10px 0 2px}
+.hint{font-size:12px;color:var(--ink-3);padding:0 0 4px}
+.aside{color:var(--ink-3);font-size:12px}
+.presets button:hover{background:var(--hover)}
+.presets button:active{transform:scale(.98)}
+.presets button[aria-pressed="true"]{background:var(--surface);box-shadow:var(--raise)}
+
+/* output: a dotted canvas so the glass has something to frost, then the code */
+.out{min-width:0;display:flex;flex-direction:column}
+.head{display:flex;align-items:center;justify-content:flex-end;gap:2px;height:56px;padding:0 28px}
+@media (min-width:961px){ .head{display:none} .intro{padding-top:40px} .cfg .links{position:absolute;left:12px;bottom:12px;display:flex;gap:2px} .cfg{padding-bottom:56px} }
+.tlink{font-size:13px;color:var(--ink-3);padding:5px 9px;border-radius:5px;transition:background-color .12s ease,color .12s ease}
+.tlink:hover{background:var(--hover);color:var(--ink-1)}
+.dflt{font-size:11.5px;color:var(--ink-3);padding:0 2px}
+.intro{padding:2vh 48px 0;max-width:880px}
+.intro h1{margin:0;font-size:30px;line-height:1.12;font-weight:500;letter-spacing:-.024em}
+.intro p{margin:10px 0 0;max-width:none;color:var(--ink-2);font-size:15px;line-height:1.5}
+.stage{position:relative;margin:8px 0 0;padding:40px 48px 26px;min-height:400px;display:flex;flex-direction:column;align-items:center;
+    box-shadow:inset 0 1px 0 var(--rule),inset 0 -1px 0 var(--rule)}
+#composer{position:relative;width:100%;display:flex;justify-content:center}
+.thread{width:100%;max-width:var(--cw,720px);display:flex;flex-direction:column;gap:10px;margin:0 0 22px;font-size:14px;line-height:1.5}
+.thread .msg{max-width:78%;color:var(--ink-2)}
+.thread .msg.me{align-self:flex-end;padding:8px 12px;border-radius:8px;background:var(--sink);color:var(--ink-1)}
+.tog:has(.sw[aria-checked="false"]) .t{color:var(--ink-3)}
+.try{position:relative;width:100%;max-width:var(--cw,720px);display:flex;justify-content:space-between;gap:16px;color:var(--ink-3);font-size:12.5px;padding-top:16px}
+.try kbd{font:500 12px var(--mono);color:var(--ink-2)}
+.try button{color:var(--ink-3);padding:2px 6px;margin:-2px -6px;border-radius:4px}
+.try button:hover{color:var(--ink);background:var(--hover)}
+/* try a state: plain text buttons that put the live composer into an edge case */
+.states{position:relative;width:100%;max-width:var(--cw,720px);display:flex;flex-wrap:wrap;align-items:center;gap:2px 2px;padding-top:10px;font-size:12.5px;color:var(--ink-3)}
+.states{padding-top:14px}
+.states .h{margin-right:6px}
+.states .reset{margin-left:auto}
+.states button{height:24px;padding:0 5px;border-radius:4px;color:var(--ink-2);transition:background-color .12s ease,color .12s ease,transform .14s var(--spring)}
+.states button:hover{background:var(--hover);color:var(--ink)}
+.states button:active{transform:scale(.95)}
+.states button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-3);text-underline-offset:4px}
+.cyc{font-size:12px;height:22px;padding:0 4px;border-radius:4px;color:var(--ink-3);background:transparent;white-space:nowrap;transition:background-color .12s ease,color .12s ease,transform .14s var(--spring)}
+.cyc:hover{background:var(--hover);color:var(--ink-1)}
+.cyc:active{transform:scale(.94)}
+.cyc[data-s="auth"]{color:var(--ink-1)}
+.cyc[data-s="error"]{color:#C4321F}
+:root[data-theme="dark"] .cyc[data-s="error"]{color:#FF8A75}
+.list[data-list="conn"] .ix{width:auto}
+.quietbtn{align-self:flex-start;height:28px;padding:0 10px;margin:4px 0 0 -4px;border-radius:5px;font-size:12.5px;font-weight:500;color:var(--ink-1);background:var(--surface);box-shadow:var(--raise);transition:transform .14s var(--spring)}
+.quietbtn:active{transform:scale(.96)}
+
+.code{padding:8px 48px 64px;max-width:980px}
+.tabs{display:flex;align-items:center;gap:6px;height:56px}
+.tabs .sp{flex:1}
+.paper{height:32px;padding:0 14px;border-radius:5px;background:var(--btn);color:var(--btn-ink);font-size:13px;font-weight:500;display:inline-flex;align-items:center;transition:transform .14s var(--spring),opacity .12s ease}
+.paper:hover{opacity:.9}
+.paper:active{transform:scale(.96)}
+.quiet{height:32px;padding:0 10px;border-radius:5px;font-size:13px;color:var(--ink-2);display:inline-flex;align-items:center;transition:background-color .12s ease,transform .14s var(--spring)}
+.quiet:hover{background:var(--hover);color:var(--ink)}
+.quiet:active{transform:scale(.96)}
+.file{font:12px var(--mono);color:var(--ink-3);padding:0 0 10px}
+.srcw{position:relative}
+pre.src{margin:0;padding:16px 18px;background:var(--sink);box-shadow:var(--sink-sh);border-radius:6px;font:12.5px/1.6 var(--mono);color:var(--ink-1);overflow:auto;max-height:560px;tab-size:2;scrollbar-width:thin}
+pre.src .c{color:var(--ink-3)}
+pre.src .s{color:var(--accent-ink)}
+.film{padding:0 48px 72px;max-width:980px}
+.film video{display:block;width:100%;height:auto;border-radius:6px;background:var(--panel)}
+.film p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);max-width:64ch}
+.film a{color:var(--ink);box-shadow:inset 0 -1px 0 var(--rule)}
+@media (max-width:960px){.film{padding:0 16px 56px}}
+.files{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--ink-3)}
+.files a{color:var(--ink-2);box-shadow:inset 0 -1px 0 var(--rule)}
+.files a:hover{color:var(--ink)}
+
+@media (max-width:960px){
+  .app{grid-template-columns:1fr}
+  .cfg{position:static;height:auto;box-shadow:inset 0 1px 0 var(--rule);order:2;padding:18px 16px 40px}
+  .out{order:1}
+  .head{justify-content:space-between;padding:0 16px}
+  .intro{padding:8px 16px 0}
+  .stage{padding:40px 16px 20px;min-height:360px}
+  .code{padding:8px 16px 40px}
+}
+@media (max-width:560px){ .try{flex-direction:column;align-items:flex-start;gap:4px} }
+@media (min-width:961px){ .head .brand{display:none} }
+@media (max-width:960px){ .cfg .brand{display:none} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="cfg" aria-label="Composer settings">
+    <div class="brand"><svg viewBox="0 0 14 14"><path d="M1 1h12v9H6l-3 3v-3H1z"/></svg>composer-kit <span class="v">0.3</span></div>
+    <div id="controls"></div>
+  </aside>
+  <main class="out">
+    <div class="head">
+      <div class="brand"><svg viewBox="0 0 14 14"><path d="M1 1h12v9H6l-3 3v-3H1z"/></svg>composer-kit</div>
+      <div class="links"><a class="tlink" href="demo.html">Demo</a><a class="tlink" href="https://github.com/jawadjalal/composer">GitHub</a><button class="tlink" id="share" type="button">Copy link</button></div>
+    </div>
+    <div class="intro">
+      <h1>The input box for your agent app</h1>
+      <p>Shape it in the panel, try each state, copy the code. One JS file, one CSS file, MIT.</p>
+    </div>
+    <div class="stage" id="stage">
+      <div class="thread" aria-hidden="true">
+        <div class="msg me">The first key after a paste goes missing in Field.tsx. Can you find out why?</div>
+        <div class="msg">The caret goes back to a token node that was just removed, so the next key lands nowhere. I have a fix with a test.</div>
+      </div>
+      <div id="composer"></div>
+      <div class="states" id="states" aria-label="Try a state">
+        <button type="button" data-state="busy">Working</button><button type="button" data-state="ask">Questions</button><button type="button" data-state="offline">Offline</button><button type="button" data-state="limit">Rate limited</button><button type="button" data-state="fail">Failed upload</button><button type="button" data-state="big">Too large</button><button type="button" data-state="many">Many files</button><button type="button" data-state="long">Long text</button><button type="button" data-state="paused">Paused</button><button type="button" id="clear" class="reset">Reset</button>
+      </div>
+    </div>
+    <section class="code" id="code" aria-label="Code">
+      <div class="tabs">
+        <div class="seg" id="tabs" role="tablist"><span class="thumb"></span><button type="button" role="tab" data-tab="html" aria-pressed="true">HTML</button><button type="button" role="tab" data-tab="react" aria-pressed="false">React</button><button type="button" role="tab" data-tab="config" aria-pressed="false">Config</button><button type="button" role="tab" data-tab="payload" aria-pressed="false">Payload</button></div>
+        <span class="sp"></span>
+        <button class="quiet" type="button" id="dl">Download page</button>
+        <button class="paper" type="button" id="copy">copy code</button>
+      </div>
+      <div class="file" id="fname"></div>
+      <div class="srcw"><pre class="src" id="src" tabindex="0"></pre></div>
+      <div class="files">Kit files: <a href="kit/composer-kit.js" download>composer-kit.js</a><a href="kit/composer-kit.css" download>composer-kit.css</a><a href="kit/composer-kit.d.ts" download>composer-kit.d.ts</a><a href="kit/README.md" download>README.md</a></div>
+    </section>
+    <section class="film" aria-label="The film">
+      <video src="media/composer-demo.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <p>The composer in 20 seconds, light then dark: a skill, a file, a pasted log and screenshot, a branch, send; then the + menu, a mention and another model. The source is on <a href="https://github.com/jawadjalal/composer">GitHub</a>, MIT.</p>
+    </section>
+  </main>
+</div>
+
+<script src="kit/composer-kit.js?v=37"></script>
+<script>
+const $ = s => document.querySelector(s);
+const slug = s => String(s).trim().toLowerCase().replace(/[^a-z0-9./_-]+/g, '-').replace(/^-|-$/g, '');
+const clone = o => JSON.parse(JSON.stringify(o));
+const escH = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ICO = {
+  chev: '<svg class="cv" viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M1 3h2v1H1zM2 4h2v1H2zM3 5h2v1H3zM4 6h2v1H4zM5 5h2v1H5zM6 4h2v1H6zM7 3h2v1H7z"/></svg>',
+  check: '<svg class="ck" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M10 1h2v2h-2zM8 3h2v2H8zM6 5h2v2H6zM4 7h2v2H4zM2 5h2v2H2zM0 3h2v2H0z"/></svg>',
+  x: '<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>',
+  plus: '<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M4 0h2v4h4v2H6v4H4V6H0V4h4z"/></svg>',
+};
+const MARKS = ['eye', 'nib', 'flask', 'bolt', 'lens', 'shield', 'leaf', 'cube'];
+
+/* ---------- presets ---------- */
+const BASE = {
+  look: { theme: 'light', accent: '#2E5BFF', send: 'inline', density: 'regular', placeholder: 'Describe the task, @ to mention, / for skills', width: 720, radius: 12, glass: .6, depth: .6 },
+  trig: { mention: '@', skill: '/', mentionOn: true, skillOn: true },
+  agents: [],
+  people: [],
+  files: [{ label: 'src/Field.tsx' }, { label: 'src/menu.ts' }, { label: 'README.md' }],
+  skills: [
+    { label: 'review', desc: 'Review the diff against the house rules' }, { label: 'plan', desc: 'Write a plan before touching code' },
+    { label: 'test', desc: 'Write the failing test first' }, { label: 'ship', desc: 'Open a PR when the checks pass' },
+  ],
+  att: { image: true, file: true, log: true, logLines: 30, recording: true, maxMB: 25 },
+  show: { plus: true, model: true, ping: false, context: true, voice: true, queue: true, questions: true },
+  ping: { send: true, queue: true, steer: true, notify: true },
+  models: [
+    { label: 'Opus 5.5', provider: 'Anthropic', desc: 'Hard, long tasks', context: '1M' },
+    { label: 'Sonnet 5.5', provider: 'Anthropic', desc: 'Fast and capable', context: '1M' },
+    { label: 'Haiku 5.5', provider: 'Anthropic', desc: 'Quick edits', context: '200K' },
+    { label: 'GPT-5', provider: 'OpenAI', desc: 'A second opinion', context: '400K' },
+    { label: 'Gemini 2.5 Pro', provider: 'Google', desc: 'Long documents', context: '1M' },
+    { label: 'Grok 4', provider: 'xAI', desc: 'Live web context', context: '256K' },
+  ],
+  modelDefault: 'Opus 5.5',
+  modelOpt: { effort: true, custom: true, search: 'auto' },
+  voice: { live: false, demoText: 'Check why the field drops the first key after a paste, then add a test' },
+  ctx: { repo: true, branch: true, sandbox: false, target: false, sizes: { Small: true, Medium: true, Large: true }, sandboxDefault: 'Medium', targetDefault: 'Cloud' },
+  repos: [{ label: 'composer-kit' }, { label: 'web' }],
+  branches: [{ label: 'main' }, { label: 'fix/paste-keys' }, { label: 'feat/context-row' }],
+  conn: [
+    { label: 'GitHub', desc: 'Reads repos and pull requests', on: true, status: 'connected' },
+    { label: 'Linear', desc: 'Issues in Composer', on: true, status: 'connected' },
+    { label: 'Slack', desc: '#composer and DMs', on: false, status: 'auth' },
+    { label: 'Sentry', desc: 'Errors and traces', on: false, status: 'error', error: 'Token expired. Sign in again to read issues.', errorAction: 'Sign in' },
+  ],
+};
+const P = over => Object.assign(clone(BASE), over);
+const PRESETS = {
+  agent: { name: 'Agent', desc: 'Everything on', st: P({}) },
+  support: { name: 'Support', desc: 'Teammates and macros', st: P({
+    look: { ...BASE.look, accent: '#127A55', placeholder: 'Reply to the customer, @ to mention, / for a macro', radius: 10, glass: .3, depth: .4 },
+    agents: [], files: [], people: [{ label: 'Sam Ortiz', desc: 'Billing' }, { label: 'Priya Nair', desc: 'Tier 2' }, { label: 'Lee Chen', desc: 'Engineering on call' }],
+    skills: [{ label: 'refund', desc: 'Start a refund with the right reason code' }, { label: 'escalate', desc: 'Hand to tier 2 with a summary' }, { label: 'sorry', desc: 'The apology macro, in our voice' }],
+    att: { image: true, file: true, log: false, logLines: 30, recording: false, maxMB: 10 },
+    show: { plus: true, model: false, ping: false, context: false, voice: false, queue: false, questions: false },
+    conn: [{ label: 'Zendesk', desc: 'The ticket and its history', on: true, status: 'connected' }, { label: 'Stripe', desc: 'Charges for this customer', on: false, status: 'auth' }] }) },
+  chat: { name: 'Chat', desc: 'Attach and ask', st: P({
+    look: { ...BASE.look, send: 'round', placeholder: 'Ask anything', width: 680, radius: 18, glass: .8, depth: .3 },
+    trig: { mention: '@', skill: '/', mentionOn: false, skillOn: false }, agents: [], people: [], files: [], skills: [],
+    att: { image: true, file: true, log: false, logLines: 30, recording: false, maxMB: 25 },
+    show: { plus: true, model: true, ping: false, context: false, voice: true, queue: true, questions: false }, conn: [] }) },
+  design: { name: 'Design', desc: 'Frames and critique', st: P({
+    look: { ...BASE.look, theme: 'dark', accent: '#C2410C', placeholder: 'Describe the screen, @ to mention, / for skills', radius: 14, glass: .85, depth: .7 },
+    agents: [],
+    files: [{ label: 'frames/Onboarding' }, { label: 'frames/Pricing' }, { label: 'refs/moodboard' }], people: [],
+    skills: [{ label: 'moodboard', desc: 'Pull refs before drawing' }, { label: 'critique', desc: 'Score the frame, blind' }, { label: 'variants', desc: 'Three directions side by side' }],
+    att: { image: true, file: true, log: false, logLines: 30, recording: true, maxMB: 50 },
+    show: { plus: true, model: true, ping: false, context: false, voice: true, queue: true, questions: true },
+    conn: [{ label: 'Figma', desc: 'Frames you link', on: true, status: 'connected' }, { label: 'Notion', desc: 'The brief', on: false, status: 'auth' }] }) },
+};
+
+/* ---------- state to config ---------- */
+const SIZES = { Small: '2 CPU', Medium: '4 CPU', Large: '8 CPU' };
+function toConfig(st) {
+  const L = st.look, T = st.trig, S = st.show;
+  const cfg = { look: { ...L } };
+  cfg.triggers = { mention: T.mentionOn ? T.mention : false, skill: T.skillOn ? T.skill : false };
+  cfg.mentions = T.mentionOn ? {
+    agents: st.agents.filter(a => a.label.trim()).map(a => ({ id: slug(a.label), label: a.label.trim(), desc: a.desc, glyph: a.glyph, status: a.running ? 'running' : 'idle', meta: a.running ? 'working' : 'idle' })),
+    people: st.people.filter(a => a.label.trim()).map(a => { const h = slug(a.label.split(' ')[0]); return { id: h, label: a.label.trim(), desc: a.desc, meta: '@' + h }; }),
+    files: st.files.filter(f => f.label.trim()).map(f => { const p = f.label.trim(), i = p.lastIndexOf('/'); return i > 0 ? { id: p, label: p.slice(i + 1), desc: p.slice(0, i) } : { id: p, label: p }; }),
+  } : { agents: [], people: [], files: [] };
+  cfg.skills = T.skillOn ? st.skills.filter(s => s.label.trim()).map(s => ({ id: slug(s.label.replace(/^\//, '')), desc: s.desc })) : [];
+  const A = st.att;
+  cfg.attachments = { image: A.image, file: A.file, log: A.log ? { minLines: +A.logLines || 30 } : false, recording: A.recording, maxMB: +A.maxMB || 25 };
+  const modes = ['send', 'queue', 'steer', 'notify'].filter(m => st.ping[m]);
+  cfg.ping = S.ping && modes.length ? { modes } : false;
+  const models = st.models.filter(m => m.label.trim()).map(m => ({ id: slug(m.label), label: m.label.trim(), provider: (m.provider || '').trim() || undefined, desc: m.desc, context: m.context, price: m.price }));
+  const def = models.find(m => m.label === st.modelDefault) || models[0], MO = st.modelOpt;
+  cfg.model = S.model && models.length ? { options: models, default: def.id, effort: MO.effort ? ['low', 'medium', 'high'] : undefined, defaultEffort: MO.effort ? 'medium' : undefined,
+    custom: MO.custom, search: MO.search === 'auto' ? undefined : MO.search === 'on' } : false;
+  cfg.voice = !!S.voice;
+  cfg.queue = !!S.queue;
+  cfg.questions = !!S.questions;
+  const ctx = [], C = st.ctx;
+  if (S.context) {
+    const opt = l => l.filter(x => x.label.trim()).map(x => ({ id: x.label.trim(), label: x.label.trim() }));
+    if (C.repo && opt(st.repos).length) ctx.push({ id: 'repo', label: 'Repo', heading: 'Repo', options: opt(st.repos) });
+    if (C.branch && opt(st.branches).length) ctx.push({ id: 'branch', label: 'Branch', heading: 'Branch', options: opt(st.branches) });
+    const sizes = Object.keys(SIZES).filter(k => C.sizes[k]);
+    if (C.sandbox && sizes.length) ctx.push({ id: 'sandbox', label: 'Sandbox', heading: 'Sandbox', align: 'end', hideNarrow: true, default: sizes.includes(C.sandboxDefault) ? C.sandboxDefault : sizes[0], options: sizes.map(k => ({ id: k, label: k + ' sandbox', desc: SIZES[k] })) });
+    if (C.target) ctx.push({ id: 'target', label: 'Run on', heading: 'Run on', align: 'end', hideNarrow: true, default: C.targetDefault, options: [{ id: 'Local', label: 'Local', desc: 'This machine' }, { id: 'Cloud', label: 'Cloud', desc: 'A fresh sandbox per task' }] });
+  }
+  cfg.context = ctx;
+  const conns = st.conn.filter(c => c.label.trim()).map(c => ({ id: slug(c.label), label: c.label.trim(), scope: c.desc, status: c.status || 'connected', on: !!c.on, ...(c.error ? { error: c.error } : {}), ...(c.errorAction ? { errorAction: c.errorAction } : {}) }));
+  cfg.plus = S.plus ? { connectors: conns } : false;
+  return cfg;
+}
+
+/* ---------- code ---------- */
+function lit(v, ind = '') {
+  const pad = ind + '  ';
+  if (v === null) return 'null';
+  if (typeof v === 'string') return "'" + v.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+  if (typeof v !== 'object') return String(v);
+  if (Array.isArray(v)) {
+    if (!v.length) return '[]';
+    const parts = v.map(x => lit(x, pad)), one = '[' + parts.join(', ') + ']';
+    if (one.length + ind.length < 92 && !one.includes('\n')) return one;
+    return '[\n' + parts.map(p => pad + p).join(',\n') + ',\n' + ind + ']';
+  }
+  const keys = Object.keys(v).filter(k => v[k] !== undefined);
+  if (!keys.length) return '{}';
+  const parts = keys.map(k => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : lit(k)) + ': ' + lit(v[k], pad)), one = '{ ' + parts.join(', ') + ' }';
+  if (one.length + ind.length < 92 && !one.includes('\n')) return one;
+  return '{\n' + parts.map(p => pad + p).join(',\n') + ',\n' + ind + '}';
+}
+const indent = (s, n) => s.split('\n').map((l, i) => i ? ' '.repeat(n) + l : l).join('\n');
+function code(tab, cfg) {
+  const c = lit(cfg);
+  if (tab === 'config') return { name: 'composer.config.js', text: `// Every key is optional. Leave one out and the kit's default stays.\nexport const config = ${c};` };
+  if (tab === 'react') return { name: 'Composer.tsx', text:
+`import { useEffect, useRef } from 'react';
+import type { Payload } from './composer-kit';
+import './composer-kit.css';
+import './composer-kit.js'; // sets window.ComposerKit
+
+const config = ${c};
+
+export function Composer({ onSubmit }: { onSubmit: (payload: Payload) => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  const send = useRef(onSubmit);
+  send.current = onSubmit;
+
+  useEffect(() => {
+    const composer = window.ComposerKit.create(host.current!, config);
+    composer.on('submit', payload => send.current(payload));
+    return () => composer.destroy();
+  }, []);
+
+  return <div ref={host} />;
+}` };
+  if (tab === 'payload') return { name: 'what submit hands you', text: JSON.stringify(lastPayload || ck.payload(), null, 2) };
+  return { name: 'index.html', text:
+`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="composer-kit.css">
+<script src="composer-kit.js"><\/script>
+
+<div id="composer"></div>
+
+<script>
+  const composer = ComposerKit.create('#composer', ${indent(c, 2)});
+
+  // text, tokens, attachments, who it is for and how they get it
+  composer.on('submit', payload => {
+    fetch('/api/agent', { method: 'POST', body: JSON.stringify(payload) });
+  });
+<\/script>` };
+}
+function paint(text) {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return text.split('\n').map(l => {
+    const m = l.match(/^(\s*)(\/\/.*)$/);
+    if (m) return m[1] + '<span class="c">' + esc(m[2]) + '</span>';
+    return esc(l).replace(/('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g, '<span class="s">$1</span>');
+  }).join('\n');
+}
+
+/* ---------- small parts: segmented, switch, dropdown, list, glyph picker ---------- */
+let st = null, preset = 'agent';
+const get = path => path.split('.').reduce((o, k) => o[k], st);
+function set(path, v, soft) { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], st)[last] = v; preset = null; markPreset(); changed(soft); }
+const seg = (path, opts) => `<div class="seg" data-seg="${path}"><span class="thumb"></span>${opts.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
+function placeThumb(g) {
+  const on = g.querySelector('button[aria-pressed="true"]'), th = g.querySelector('.thumb');
+  if (!on || !th || !on.offsetWidth) return; th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px';
+}
+const sw = (path, label, aside = '') => `<div class="tog" data-tog="${path}"><span class="t">${label}</span>${aside}<button class="sw" type="button" role="switch" aria-checked="false" aria-label="${escH(label)}"></button></div>`;
+const dd = (path, label) => `<div class="row"><span class="lab">${label}</span><button class="dd" type="button" data-dd="${path}" aria-haspopup="listbox" aria-expanded="false"><span class="v"></span>${ICO.chev}</button></div>`;
+
+let openPop = null;
+function closePop() { if (openPop) { openPop.el.remove(); if (openPop.btn) openPop.btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('keydown', openPop.keys, true); openPop = null; } }
+document.addEventListener('mousedown', e => { if (openPop && !openPop.el.contains(e.target) && e.target.closest('[data-dd],.mk') !== openPop.btn) closePop(); });
+// a dropdown: grouped and indented, a check on the current value, arrow keys, Enter, Escape
+function dropdown(btn, groups, value, onPick) {
+  if (openPop && openPop.btn === btn) { closePop(); return; }
+  closePop();
+  const m = document.createElement('div'); m.className = 'ddm'; m.setAttribute('role', 'listbox');
+  const flat = [];
+  groups.forEach(g => {
+    if (g.label) m.insertAdjacentHTML('beforeend', `<div class="gh">${escH(g.label)}</div>`);
+    g.items.forEach(it => { const i = flat.length; flat.push(it);
+      m.insertAdjacentHTML('beforeend', `<div class="o" role="option" data-i="${i}" aria-selected="${it.v === value}">${it.k ? `<span class="k">${escH(it.k)}</span>` : ''}<span>${escH(it.label)}</span>${it.d ? `<span class="d">${escH(it.d)}</span>` : ''}${it.v === value ? ICO.check : ''}</div>`); });
+  });
+  let act = Math.max(0, flat.findIndex(x => x.v === value));
+  const paintA = () => m.querySelectorAll('.o').forEach((o, i) => o.classList.toggle('act', i === act));
+  m.addEventListener('mousemove', e => { const o = e.target.closest('.o'); if (o) { act = +o.dataset.i; paintA(); } });
+  m.addEventListener('mousedown', e => { const o = e.target.closest('.o'); if (o) { e.preventDefault(); onPick(flat[+o.dataset.i].v); closePop(); } });
+  document.body.appendChild(m); paintA();
+  const r = btn.getBoundingClientRect();
+  const up = r.bottom + 6 + m.offsetHeight > innerHeight - 8 && r.top - m.offsetHeight - 6 > 8;
+  m.style.left = Math.min(r.left, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = (up ? r.top - 6 - m.offsetHeight : r.bottom + 6) + 'px';
+  m.style.transformOrigin = up ? 'bottom left' : 'top left';
+  btn.setAttribute('aria-expanded', 'true');
+  const keys = e => {
+    if (e.key === 'ArrowDown') { act = (act + 1) % flat.length; paintA(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { act = (act - 1 + flat.length) % flat.length; paintA(); e.preventDefault(); }
+    else if (e.key === 'Enter') { onPick(flat[act].v); closePop(); e.preventDefault(); }
+    else if (e.key === 'Escape') { closePop(); e.preventDefault(); }
+  };
+  document.addEventListener('keydown', keys, true);
+  openPop = { el: m, btn, keys };
+}
+function rollText(el, text) {
+  if (el.textContent === text) return;
+  if (!el.dataset.ready || !el.animate) { el.textContent = text; el.dataset.ready = 1; return; }
+  el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0 }], { duration: 110, easing: 'ease-in' }).onfinish = () => {
+    el.textContent = text; el.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.3,1.35,.5,1)' });
+  };
+}
+
+// list editors
+const LISTS = {
+  agents: { fields: [['label', 'Name'], ['desc', 'What it does']], mark: true, work: true, blank: () => ({ label: '', desc: '', glyph: MARKS[st.agents.length % MARKS.length], running: false }), add: 'Add agent' },
+  people: { fields: [['label', 'Name'], ['desc', 'Role']], blank: () => ({ label: '', desc: '' }), add: 'Add person' },
+  files: { fields: [['label', 'path/to/file']], blank: () => ({ label: '' }), add: 'Add file' },
+  skills: { fields: [['label', 'name'], ['desc', 'What it does']], blank: () => ({ label: '', desc: '' }), add: 'Add skill' },
+  models: { fields: [['label', 'Model'], ['provider', 'Provider']], blank: () => ({ label: '', provider: '', desc: '' }), add: 'Add model' },
+  repos: { fields: [['label', 'repo']], blank: () => ({ label: '' }), add: 'Add repo' },
+  branches: { fields: [['label', 'branch']], blank: () => ({ label: '' }), add: 'Add branch' },
+  conn: { fields: [['label', 'Name']], on: true, status: true, blank: () => ({ label: '', desc: '', on: true, status: 'connected' }), add: 'Add connector' },
+};
+const STATUS = { connected: 'connected', auth: 'needs sign-in', error: 'error' };
+const agentMark = (a, i) => ComposerKit.mark({ id: slug(a.label) || 'a' + i, label: a.label, glyph: a.glyph, status: a.running ? 'running' : 'idle', kind: 'agent' }, 16);
+function listHTML(key) {
+  return `<div class="list" data-list="${key}">${st[key].map((it, i) => itemHTML(key, it, i)).join('')}<button class="add" type="button" data-add="${key}">${ICO.plus}${LISTS[key].add}</button></div>`;
+}
+function itemHTML(key, it, i) {
+  const L = LISTS[key];
+  const fields = L.fields.map(([f, ph], j) => `<input class="field${j ? ' d' : ''}" data-f="${f}" value="${escH(it[f] || '')}" placeholder="${ph}" spellcheck="false" aria-label="${ph}">`).join('');
+  const tail = (L.work ? `<button class="wk" type="button" data-work aria-pressed="${!!it.running}">${it.running ? 'working' : 'idle'}</button>` : '') +
+    (L.status ? `<button class="cyc" type="button" data-cyc data-s="${it.status || 'connected'}" aria-label="Status">${STATUS[it.status || 'connected']}</button>` : '') +
+    (L.on ? `<button class="sw" type="button" role="switch" data-on aria-checked="${!!it.on}" aria-label="On"></button>` : '') +
+    (key === 'models' && it.label && it.label === st.modelDefault ? '<span class="dflt">default</span>' : `<button class="icon-btn" type="button" data-rm aria-label="Remove">${ICO.x}</button>`);
+  const bm = key === 'models' || key === 'conn';
+  return `<div class="item" data-i="${i}"${L.mark ? '' : ` style="grid-template-columns:${bm ? '14px ' : ''}1fr auto"`}>${L.mark ? `<button class="mk" type="button" data-mk="${i}" aria-label="Choose a mark">${agentMark(it, i)}</button>` : ''}${bm ? `<span class="bmk">${ComposerKit.brand(((it.provider || '') + ' ' + (it.label || '')).trim())}</span>` : ''}<div class="two">${fields}</div><div class="ix">${tail}</div></div>`;
+}
+function wireList(root) {
+  const key = root.dataset.list, L = LISTS[key];
+  root.addEventListener('input', e => { const f = e.target.dataset.f; if (!f) return; const i = +e.target.closest('.item').dataset.i; st[key][i][f] = e.target.value; preset = null; markPreset();
+    if (L.mark) root.querySelector(`[data-mk="${i}"]`).innerHTML = agentMark(st[key][i], i);
+    if (key === 'models' || key === 'conn') { const it = st[key][i], m = e.target.closest('.item').querySelector('.bmk'); if (m) m.innerHTML = ComposerKit.brand(((it.provider || '') + ' ' + (it.label || '')).trim()); }
+    if (key === 'models') sync(); changed(); });
+  root.addEventListener('click', e => {
+    const item = e.target.closest('.item'), i = item ? +item.dataset.i : -1;
+    if (e.target.closest('[data-add]')) { st[key].push(L.blank()); redrawList(key, true); preset = null; markPreset(); changed(); return; }
+    if (e.target.closest('[data-rm]')) { item.classList.add('out'); setTimeout(() => { st[key].splice(i, 1); redrawList(key); preset = null; markPreset(); changed(); }, 170); return; }
+    if (e.target.closest('[data-work]')) { const a = st[key][i]; a.running = !a.running; const b = e.target.closest('[data-work]'); b.setAttribute('aria-pressed', a.running); b.textContent = a.running ? 'working' : 'idle'; root.querySelector(`[data-mk="${i}"]`).innerHTML = agentMark(a, i); preset = null; markPreset(); changed(); return; }
+    if (e.target.closest('[data-cyc]')) { const b = e.target.closest('[data-cyc]'), a = st[key][i], ks = Object.keys(STATUS); a.status = ks[(ks.indexOf(a.status || 'connected') + 1) % ks.length]; b.dataset.s = a.status; rollText(b, STATUS[a.status]); preset = null; markPreset(); changed(); return; }
+    if (e.target.closest('[data-on]')) { const s = e.target.closest('[data-on]'); st[key][i].on = !st[key][i].on; s.setAttribute('aria-checked', st[key][i].on); preset = null; markPreset(); changed(); return; }
+    const mk = e.target.closest('[data-mk]'); if (mk) glyphPicker(mk, key, i);
+  });
+}
+function redrawList(key, focusLast) {
+  const old = $(`[data-list="${key}"]`), wrap = document.createElement('div'); wrap.innerHTML = listHTML(key);
+  const nu = wrap.firstElementChild; nu.querySelectorAll('.item').forEach((n, i) => { if (!(focusLast && i === st[key].length - 1)) n.style.animation = 'none'; });
+  old.replaceWith(nu); wireList(nu);
+  if (focusLast) { const items = nu.querySelectorAll('.item'), inp = items[items.length - 1].querySelector('input'); inp && inp.focus(); }
+}
+function glyphPicker(btn, key, i) {
+  if (openPop && openPop.btn === btn) { closePop(); return; }
+  closePop();
+  const a = st[key][i], m = document.createElement('div'); m.className = 'glyphs';
+  m.innerHTML = MARKS.map(g => `<button type="button" data-g="${g}" aria-label="${g}" aria-pressed="${a.glyph === g}">${ComposerKit.mark({ id: slug(a.label) || 'a' + i, glyph: g, kind: 'agent' }, 16)}</button>`).join('');
+  m.addEventListener('mousedown', e => { const b = e.target.closest('[data-g]'); if (!b) return; e.preventDefault(); a.glyph = b.dataset.g; btn.innerHTML = agentMark(a, i);
+    btn.animate && btn.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); preset = null; markPreset(); changed(); closePop(); });
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(); m.style.left = r.left + 'px'; m.style.top = (r.bottom + 6) + 'px';
+  openPop = { el: m, btn, keys: e => { if (e.key === 'Escape') closePop(); } }; document.addEventListener('keydown', openPop.keys, true);
+}
+
+/* ---------- the panel ---------- */
+const C = $('#controls');
+const sec = (title, note, body, first) => `<section class="sec${first ? ' first' : ''}"><h2>${title}${note ? `<span class="note">${note}</span>` : ''}</h2>${body}</section>`;
+const ACCENTS = ['#2E5BFF', '#111214', '#127A55', '#C2410C', '#0E7490'];
+const slider = (path, label, min, max, step, fmt) => `<div class="row"><span class="lab">${label}</span><div class="slider"><input type="range" min="${min}" max="${max}" step="${step}" data-range="${path}" aria-label="${label}"><span class="val" data-val="${path}" data-fmt="${fmt}"></span></div></div>`;
+const trigDD = path => `<button class="dd" type="button" data-dd="${path}" aria-haspopup="listbox" aria-expanded="false"><span class="v k"></span>${ICO.chev}</button>`;
+
+let ptab = 'look', ltab = 'models';
+const LT_NAMES = { skills: 'Skills', files: 'Files', models: 'Models', conn: 'Apps', ctx: 'Context' };
+const grp = (title, body) => `<div class="grp"><div class="gt">${title}</div>${body}</div>`;
+function render() {
+  const PT = [['look', 'Look'], ['parts', 'Parts'], ['lists', 'Lists']];
+  const LT = [['skills', 'Skills'], ['files', 'Files'], ['models', 'Models'], ['conn', 'Apps'], ['ctx', 'Context']];
+  C.innerHTML =
+    `<div class="ptabs" id="ptabs" role="tablist"><span class="thumb"></span>${PT.map(([k, l]) => `<button type="button" role="tab" data-ptab="${k}">${l}</button>`).join('')}</div>` +
+    `<div class="pane" data-pane="look">
+      ${slider('look.radius', 'Corner radius', 0, 22, 1, 'px')}
+      ${slider('look.glass', 'Frosted glass', 0, 1, .05, '%')}
+      ${slider('look.depth', 'Indent depth', 0, 1, .05, '%')}
+      ${slider('look.width', 'Width', 440, 880, 20, 'px')}
+      <div class="row"><span class="lab">Theme</span>${seg('look.theme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']])}</div>
+      <div class="row"><span class="lab">Accent</span><div class="swatches">${ACCENTS.map(a => `<button type="button" class="swt" data-accent="${a}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('')}</div></div>
+      <div class="row"><span class="lab">Density</span>${seg('look.density', [['regular', 'Regular'], ['compact', 'Compact']])}</div>
+      <div class="row"><span class="lab">Send</span>${seg('look.send', [['inline', 'Inline'], ['notch', 'Notch'], ['round', 'Round']])}</div>
+      <div class="hint" data-hide="show.context">Notch needs the context row; without it send sits inline.</div>
+      <input class="field" style="margin-top:6px" data-text="look.placeholder" aria-label="Placeholder" placeholder="Placeholder">
+    </div>` +
+    `<div class="pane" data-pane="parts">
+      ${grp('Input', `${sw('trig.mentionOn', 'Mentions', trigDD('trig.mention'))}${sw('trig.skillOn', 'Skills', trigDD('trig.skill'))}${sw('show.voice', 'Voice')}`)}
+      ${grp('Toolbar', `${sw('show.plus', 'The + menu')}${sw('show.model', 'Model picker')}${sw('show.context', 'Context row')}`)}
+      ${grp('While it works', `${sw('show.queue', 'Queue follow-ups')}${sw('show.questions', 'Questions')}`)}
+      ${grp('Attachments', `${sw('att.image', 'Images')}${sw('att.file', 'Files')}${sw('att.log', 'Pastes as a log', '<span class="aside">from <input class="field num" data-num="att.logLines" aria-label="Lines"> lines</span>')}${sw('att.recording', 'Screen recording')}
+        <div class="row"><span class="lab">Largest file</span><span class="aside"><input class="field num" data-num="att.maxMB" aria-label="Largest file in MB"> MB</span></div>`)}
+    </div>` +
+    `<div class="pane" data-pane="lists">
+      <div class="row lhead"><span class="lab">Edit</span><button class="dd" type="button" id="ldd" aria-haspopup="listbox" aria-expanded="false"><span class="v"></span>${ICO.chev}</button></div>
+      <div data-lpane="skills"><div data-show="trig.skillOn">${listHTML('skills')}</div></div>
+      <div data-lpane="files"><div data-show="trig.mentionOn"><div class="stack">${listHTML('files')}${st.people.length ? listHTML('people') : ''}</div></div></div>
+      <div data-lpane="models"><div data-show="show.model"><div class="stack">${dd('modelDefault', 'Default')}
+        ${sw('modelOpt.effort', 'Reasoning effort')}${sw('modelOpt.custom', 'Custom model entry')}
+        <div class="row"><span class="lab">Search</span>${seg('modelOpt.search', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']])}</div>
+        ${listHTML('models')}</div></div></div>
+      <div data-lpane="conn"><div data-show="show.plus">${listHTML('conn')}</div></div>
+      <div data-lpane="ctx"><div data-show="show.context">${sw('ctx.repo', 'Repo')}<div class="sub" data-show="ctx.repo">${listHTML('repos')}</div>${sw('ctx.branch', 'Branch')}<div class="sub" data-show="ctx.branch">${listHTML('branches')}</div></div></div>
+    </div>`;
+
+  const br = document.querySelector('.cfg .brand'); br.querySelector('.pdd')?.remove();
+  br.insertAdjacentHTML('beforeend', `<button class="dd pdd" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Start from a preset"><span class="v"></span>${ICO.chev}</button>`);
+  br.querySelector('.pdd').onclick = e => { e.stopPropagation(); dropdown(e.currentTarget, [{ label: 'Start from', items: Object.entries(PRESETS).map(([k, p]) => ({ v: k, label: p.name, d: p.desc })) }], preset, v => load(v)); };
+  $('#ldd').onclick = e => { e.stopPropagation(); dropdown(e.currentTarget, [{ label: 'Edit the list of', items: LT.map(([k, l]) => ({ v: k, label: l })) }], ltab, v => { ltab = v; tabs2(); }); };
+  C.querySelectorAll('[data-seg]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { set(g.dataset.seg, b.dataset.v, g.dataset.seg !== 'look.send'); sync(); }));
+  C.querySelectorAll('[data-tog]').forEach(t => t.onclick = e => { if (e.target.closest('.dd,input')) return; set(t.dataset.tog, !get(t.dataset.tog)); sync(); });
+  C.querySelectorAll('[data-accent]').forEach(b => b.onclick = () => { set('look.accent', b.dataset.accent, true); sync(); });
+  C.querySelectorAll('[data-range]').forEach(i => i.oninput = () => { set(i.dataset.range, +i.value, true); syncVals(); });
+  C.querySelectorAll('[data-text]').forEach(i => i.oninput = () => set(i.dataset.text, i.value, true));
+  C.querySelectorAll('[data-num]').forEach(i => i.oninput = () => { const n = parseInt(i.value, 10); if (n > 0) set(i.dataset.num, n); });
+  C.querySelectorAll('[data-dd]').forEach(b => b.onclick = e => { e.stopPropagation(); openDD(b); });
+  C.querySelectorAll('[data-list]').forEach(wireList);
+  C.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { ptab = b.dataset.ptab; tabs2(); });
+  tabs2(); sync(true);
+}
+// the panel's two tab rows: the thumb slides, the pane swaps with a short rise
+function tabs2() {
+  C.querySelectorAll('[data-ptab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ptab === ptab)));
+  const lv = $('#ldd .v'); if (lv) rollText(lv, LT_NAMES[ltab]);
+  C.querySelectorAll('[data-pane]').forEach(p => { const on = p.dataset.pane === ptab; if (on && p.hidden && p.animate) p.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.3,1.35,.5,1)' }); p.hidden = !on; });
+  C.querySelectorAll('[data-lpane]').forEach(p => { p.hidden = p.dataset.lpane !== ltab; });
+  C.querySelectorAll('.ptabs').forEach(placeThumb);
+}
+function ddGroups(path) {
+  if (path === 'trig.mention') return [{ label: 'Mention with', items: [{ v: '@', k: '@', label: 'At sign' }, { v: '#', k: '#', label: 'Hash' }, { v: '+', k: '+', label: 'Plus' }] }];
+  if (path === 'trig.skill') return [{ label: 'Skills with', items: [{ v: '/', k: '/', label: 'Slash' }, { v: '>', k: '>', label: 'Chevron' }, { v: '!', k: '!', label: 'Bang' }] }];
+  if (path === 'modelDefault') return [{ label: 'Default model', items: st.models.filter(m => m.label.trim()).map(m => ({ v: m.label, label: m.label, d: m.desc })) }];
+  if (path === 'ctx.sandboxDefault') return [{ label: 'Default size', items: Object.keys(SIZES).filter(k => st.ctx.sizes[k]).map(k => ({ v: k, label: k, d: SIZES[k] })) }];
+  if (path === 'ctx.targetDefault') return [{ label: 'Runs by default on', items: [{ v: 'Cloud', label: 'Cloud', d: 'A fresh sandbox per task' }, { v: 'Local', label: 'Local', d: 'This machine' }] }];
+}
+function openDD(b) {
+  const path = b.dataset.dd;
+  dropdown(b, ddGroups(path), get(path), v => {
+    if ((path === 'trig.mention' && v === st.trig.skill) || (path === 'trig.skill' && v === st.trig.mention)) return;
+    if (path === 'trig.mention') st.look.placeholder = st.look.placeholder.replace(/(^|\s)[@#+] to mention/, `$1${v} to mention`);
+    if (path === 'trig.skill') st.look.placeholder = st.look.placeholder.replace(/(^|\s)[\/>!] for/, `$1${v} for`);
+    set(path, v); sync(); C.querySelector('[data-text="look.placeholder"]').value = st.look.placeholder;
+    if (path === 'modelDefault') redrawList('models');
+  });
+}
+function sync(all) {
+  C.querySelectorAll('[data-seg]').forEach(g => { g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(get(g.dataset.seg) === b.dataset.v))); placeThumb(g); });
+  C.querySelectorAll('[data-tog]').forEach(t => t.querySelector('.sw').setAttribute('aria-checked', String(!!get(t.dataset.tog))));
+  C.querySelectorAll('[data-accent]').forEach(b => b.setAttribute('aria-pressed', String(st.look.accent.toLowerCase() === b.dataset.accent.toLowerCase())));
+  C.querySelectorAll('[data-show]').forEach(d => { d.hidden = !get(d.dataset.show); });
+  C.querySelectorAll('[data-hide]').forEach(d => { d.hidden = !!get(d.dataset.hide) || st.look.send !== 'notch'; });
+  C.querySelectorAll('[data-dd]').forEach(b => rollText(b.querySelector('.v'), String(get(b.dataset.dd))));
+  if (all) {
+    C.querySelectorAll('[data-text]').forEach(i => { i.value = get(i.dataset.text); });
+    C.querySelectorAll('[data-num]').forEach(i => { i.value = get(i.dataset.num); });
+    C.querySelectorAll('[data-range]').forEach(i => { i.value = get(i.dataset.range); });
+  }
+  syncVals(); markPreset();
+}
+function syncVals() {
+  C.querySelectorAll('[data-val]').forEach(s => { const v = get(s.dataset.val); s.textContent = s.dataset.fmt === '%' ? Math.round(v * 100) + '%' : v + 'px'; });
+  C.querySelectorAll('[data-range]').forEach(i => i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'));
+}
+function markPreset() { const v = document.querySelector('.cfg .pdd .v'); if (v) rollText(v, preset ? PRESETS[preset].name : 'Custom'); }
+
+/* ---------- the live composer: the look eases in, structure rebuilds and settles ---------- */
+let ck = null, cfg = null, lastPayload = null, tab = 'html', timer = 0, lastShape = '';
+const shapeOf = c => JSON.stringify({ ...c, look: { send: c.look.send } });
+function pageTheme() {
+  const t = st.look.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : st.look.theme;
+  document.documentElement.dataset.theme = t;
+}
+// the sample thread above the composer matches what the preset is for
+const THREADS = {
+  code: ['The first key after a paste goes missing in Field.tsx. Can you find out why?', 'The caret goes back to a token node that was just removed, so the next key lands nowhere. I have a fix with a test.'],
+  design: ['The empty state on Billing feels heavy. Can you try a lighter one?', 'I made two frames: one with a small illustration, one with just a line and a button.'],
+  support: ['Hi, I was charged twice for November. Can you help?', 'Draft: I can see both charges. I have refunded the second one, and it will be back on your card in 3 to 5 days.'],
+  chat: ['What is a good way to learn sight reading on piano?', 'Ten minutes a day on music a little below your level works better than long sessions. Start with one hand, then both.'],
+};
+function threadFor() { const m = document.querySelectorAll('.thread .msg'), t = THREADS[preset] || THREADS.code; if (m.length === 2) { m[0].textContent = t[0]; m[1].textContent = t[1]; } }
+function apply() {
+  cfg = toConfig(st); threadFor();
+  const live = { ...cfg, runFor: 2600, voice: cfg.voice ? { simulate: !st.voice.live, demoText: st.voice.demoText } : false }, shape = shapeOf(cfg) + JSON.stringify(st.voice);
+  pageTheme();
+  if (!ck) {
+    ck = ComposerKit.create('#composer', live);
+    ck.on('submit', p => { lastPayload = p; if (tab === 'payload') show(); });
+    ck.on('change', () => { if (tab === 'payload' && !lastPayload) show(); });
+  } else if (shape === lastShape) ck.look(cfg.look);
+  else { ck.update(live); resetStates(); }
+  lastShape = shape;
+  $('#stage').style.setProperty('--cw', (cfg.look.width || 720) + 'px');
+  tryLine(); show(); save();
+}
+function changed(soft) { clearTimeout(timer); if (soft) { apply(); return; } timer = setTimeout(apply, 160); }
+function tryLine() {
+  const bits = [];
+  if (cfg.triggers.mention) bits.push(`<kbd>${escH(cfg.triggers.mention)}</kbd> to mention`);
+  if (cfg.triggers.skill && cfg.skills.length) bits.push(`<kbd>${escH(cfg.triggers.skill)}</kbd> for a skill`);
+  if (cfg.attachments.image || cfg.attachments.log) bits.push('paste ' + [cfg.attachments.image && 'a screenshot', cfg.attachments.log && 'a long log'].filter(Boolean).join(' or '));
+  if (cfg.ping && cfg.mentions.agents.length) bits.push('put an agent first to route it');
+  if (cfg.voice) bits.push('hold the mic');
+  if ($('#tryline')) $('#tryline').innerHTML = 'Try ' + (bits.length ? bits.join(', ') : 'typing and press <kbd>Enter</kbd>') + '.';
+}
+function show() {
+  const c = code(tab, cfg);
+  $('#fname').textContent = c.name;
+  $('#src').innerHTML = paint(c.text);
+  $('#src').dataset.raw = c.text;
+}
+
+/* ---------- share: the whole state in the link ---------- */
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '');
+const dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
+function save() { try { history.replaceState(null, '', location.pathname + location.search + '#c=' + enc({ v: 3, p: preset, s: st })); } catch (e) {} }
+function load(k) { preset = k; st = clone(PRESETS[k].st); lastPayload = null; closePop(); render(); apply(); }
+// old links and presets miss the newer keys; fill them from BASE
+function fill(s) { const b = clone(BASE); for (const k in b) { if (s[k] === undefined) s[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) s[k] = { ...b[k], ...s[k] }; } return s; }
+
+/* ---------- try a state: each button drives the live composer through its API ---------- */
+const agentId = () => (cfg.mentions.agents[0] || {}).id;
+function askSample(btn) {
+  if (!cfg.questions) return;
+  if (btn) btn.setAttribute('aria-pressed', 'true');
+  ck.ask([
+    { text: 'Which branch should the fix land on?', options: [{ label: 'fix/paste-keys', desc: 'where the bug was found' }, { label: 'main', desc: 'ship it today' }, { label: 'A new branch', desc: 'keep it apart' }] },
+    { text: 'Run the full test suite, or only the field tests?', options: ['Only the field tests', 'The full suite'] },
+    { text: 'Anything I should read first?', options: [] },
+  ], { from: agentId() }).then(a => { if (btn) btn.setAttribute('aria-pressed', 'false'); lastPayload = { answers: a }; if (tab === 'payload') show(); });
+  ck.focus();
+}
+const flags = { offline: false, paused: false };
+function resetStates() { flags.offline = false; flags.paused = false; document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+const LONG = 'The paste handler drops the first key when the field is empty and a token was just removed. It looks like the selection is restored to the old token node after it is detached, so the next keydown lands on nothing.\n\nSteps: type @Fie, pick Field.tsx, press Backspace twice, then paste a short string and type one letter. Expected: the letter appears after the paste. Actual: it is swallowed, and the caret jumps to the start.\n\nI checked Safari and Chrome; both do it. Firefox does not. The fix is probably to place the caret against a fresh text node after removeTok, and to cover it with a test that pastes, removes and types in that order.';
+const STATES = {
+  busy: b => { b.setAttribute('aria-pressed', 'true'); const off = () => b.setAttribute('aria-pressed', 'false'); ck.on('done', off).on('stop', off); ck.setBusy(true, agentId(), 12000); ck.focus(); },
+  ask: askSample,
+  offline: b => { flags.offline = !flags.offline; ck.setOffline(flags.offline); b.setAttribute('aria-pressed', String(flags.offline)); },
+  limit: () => ck.limit(15),
+  fail: () => ck.attach({ kind: 'file', name: 'design-review.pdf', size: '2.4 MB', fail: 1 }),
+  big: () => ck.attach({ kind: 'file', name: 'screen-recording.mov', bytes: 48.2e6 }),
+  many: () => ['Field.tsx', 'menu.ts', 'trace.log', 'before.png', 'after.png', 'notes.md', 'spec.pdf'].forEach((n, i) => setTimeout(() => ck.attach({ kind: n.endsWith('.log') ? 'log' : 'file', name: n, size: (12 + i * 37) + ' KB', first: 'TypeError: cannot read selection' }), i * 70)),
+  long: () => ck.insertText(LONG),
+  paused: b => { flags.paused = !flags.paused; ck.setDisabled(flags.paused, 'Paused while the workspace syncs. Your draft is safe.'); b.setAttribute('aria-pressed', String(flags.paused)); },
+};
+document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => STATES[b.dataset.state](b));
+
+$('#clear').onclick = () => { ck.clear(); lastPayload = null; if (tab === 'payload') show(); ck.focus(); };
+const tabs = $('#tabs');
+tabs.querySelectorAll('button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); placeThumb(tabs);
+  $('#dl').style.visibility = tab === 'payload' ? 'hidden' : 'visible'; show();
+});
+async function copyText(t, btn, done) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  const was = btn.textContent; btn.textContent = done; setTimeout(() => { btn.textContent = was; }, 1200);
+}
+$('#copy').onclick = () => copyText($('#src').dataset.raw, $('#copy'), 'copied');
+$('#share').onclick = () => { save(); copyText(location.href, $('#share'), 'Link copied'); };
+if ($('#toCode')) $('#toCode').onclick = e => { e.preventDefault(); $('#code').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('#dl').onclick = async () => {
+  const [js, css] = await Promise.all(['kit/composer-kit.js', 'kit/composer-kit.css'].map(u => fetch(u, { cache: 'no-cache' }).then(r => r.text())));
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<style>
+${css}
+body{margin:0;min-height:100vh;background:${dark ? '#0E0F11' : '#F6F7F9'};display:flex;justify-content:center;padding:14vh 16px}
+#composer{width:100%;display:flex;justify-content:center}
+</style>
+</head>
+<body>
+<div id="composer"></div>
+<script>
+${js}
+<\/script>
+<script>
+const composer = ComposerKit.create('#composer', ${lit(cfg)});
+composer.on('submit', payload => console.log(payload));
+<\/script>
+</body>
+</html>
+`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = 'composer.html'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => st && pageTheme());
+addEventListener('resize', () => document.querySelectorAll('.seg,.ptabs').forEach(placeThumb));
+(function links() {
+  const L = document.querySelector('.links'), head = document.querySelector('.head'), cfg = document.querySelector('.cfg'), mq = matchMedia('(min-width:961px)');
+  const place = () => (mq.matches ? cfg : head).appendChild(L); place(); mq.addEventListener('change', place);
+})();
+// old links may point at a preset that no longer has agents; the panel is the same either way
+if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.seg').forEach(placeThumb));
+
+(function boot() {
+  const m = location.hash.match(/^#c=([\w+/]+)$/);
+  if (m) { try { const o = dec(m[1]); if (o.v === 2 || o.v === 3) { st = fill(o.s); if (o.v === 2 && st.look.send === 'notch') st.look.send = 'inline'; preset = o.p || null; render(); apply(); placeThumb(tabs); return; } } catch (e) {} }
+  load('agent'); placeThumb(tabs);
+})();
+</script>
+</body>
+</html>
