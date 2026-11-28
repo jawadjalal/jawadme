@@ -36,6 +36,9 @@ const nextConfig = {
   async rewrites() {
     return [
       { source: "/jobbie", destination: "/jobbie/journey.html" },
+      { source: "/composer", destination: "/composer/index.html" },
+      { source: "/composer/", destination: "/composer/index.html" },
+      { source: "/composer/demo", destination: "/composer/demo.html" },
       { source: "/magnitude", destination: "https://magnitude-game.vercel.app/magnitude" },
       { source: "/magnitude/:path*", destination: "https://magnitude-game.vercel.app/magnitude/:path*" },
     ];
