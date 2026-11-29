@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
-import { membrane, type Membrane } from "./membrane";
+import { drag, membrane, type Membrane } from "./membrane";
 import { LINKS } from "./work";
 
 type Kind = "project" | "design role" | "growth role";
@@ -42,19 +42,47 @@ export function Ask() {
   const [docked, setDocked] = useState(false);
   const [space, setSpace] = useState(0);
 
-  // On a phone the ask sits under the line until it scrolls away, then docks
-  // to the bottom of the screen so it is never out of reach.
+  const [hidden, setHidden] = useState(false);
+  const [dragging, setDragging] = useState(false);
+
+  // The ask sits on the first screen until it scrolls away, then docks to the
+  // bottom of the screen so it is never out of reach.
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const mq = matchMedia("(max-width: 959px)");
     const io = new IntersectionObserver(([en]) => {
-      const past = mq.matches && !en.isIntersecting && en.boundingClientRect.top < 0;
+      const past = !en.isIntersecting && en.boundingClientRect.top < 0;
       if (past) setSpace(el.offsetHeight);
       setDocked(past);
     });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // The docked ask steps aside while a live piece is under it, so the piece can be used.
+  useEffect(() => {
+    const lives = Array.from(document.querySelectorAll<HTMLElement>(".live"));
+    if (!lives.length) return;
+    const on = new Set<Element>();
+    let io: IntersectionObserver | null = null;
+    const make = () => {
+      io?.disconnect();
+      on.clear();
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const en of entries) en.isIntersecting ? on.add(en.target) : on.delete(en.target);
+          setHidden(on.size > 0);
+        },
+        { rootMargin: `-${Math.max(0, innerHeight - 150)}px 0px 0px 0px` },
+      );
+      lives.forEach((l) => io!.observe(l));
+    };
+    make();
+    addEventListener("resize", make);
+    return () => {
+      io?.disconnect();
+      removeEventListener("resize", make);
+    };
   }, []);
 
   // The membrane follows the box's size.
@@ -78,6 +106,7 @@ export function Ask() {
     const onDrag = (e: Event) => {
       mem.current?.wake();
       setArmed(Boolean((e as CustomEvent<{ over: boolean }>).detail?.over));
+      setDragging(drag.active);
     };
     const onPiece = (e: Event) => {
       const d = (e as CustomEvent<PieceDrop>).detail;
@@ -88,9 +117,12 @@ export function Ask() {
       track("ask_piece", { piece: d.id, via: d.via });
       requestAnimationFrame(() => text.current?.focus({ preventScroll: true }));
     };
+    const onIncoming = () => setHidden(false);
+    window.addEventListener("v4:incoming", onIncoming);
     window.addEventListener("v4:drag", onDrag);
     window.addEventListener("v4:piece", onPiece);
     return () => {
+      window.removeEventListener("v4:incoming", onIncoming);
       window.removeEventListener("v4:drag", onDrag);
       window.removeEventListener("v4:piece", onPiece);
     };
@@ -142,7 +174,7 @@ export function Ask() {
 
   return (
     <div ref={wrap} className="ask-wrap" style={docked ? { minHeight: space } : undefined}>
-    <div className={"ask" + (open ? " is-open" : "") + (armed ? " is-armed" : "") + (docked ? " is-docked" : "")} data-ask>
+    <div className={"ask" + (open ? " is-open" : "") + (armed ? " is-armed" : "") + (docked ? " is-docked" : "") + (docked && hidden && !open && !dragging ? " is-away" : "")} data-ask>
       <div className="ask-box" ref={box}>
         <svg className="ask-skin" aria-hidden="true">
           <path ref={path} />

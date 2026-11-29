@@ -79,3 +79,35 @@ Open, in order:
 2. The free-ads post (24.9k views, 522 likes) needs a source in PROOF.md before it can carry a result.
 3. Ambitious's user count (WorkOS) and Jawad's own words for roles and availability ("evenings, weekends and holidays" is a placeholder to confirm).
 4. The films (about 9 MB in `public/v4/`) are committed; before merging, consider moving them to Blob so the repo stays light.
+
+## New rules (29 Nov, from Jawad via the lead session)
+
+- No cream or warm off-white: the ground stays #ececec (R = G = B, cool neutral); the one dark stage is #0f0f0f.
+- Every film starts on a picture, never on text. Checked at frame 0 in a real browser: the agent37 film opened on a title card (dropped), the Launchpoint film is cut to open on its grid of generated posts, and the captain sidebar film is cut before its closing install line.
+- Each round puts our first screen next to the measured references at the same size (`rN/compare-1440.jpg`, `rN/compare-390.jpg`) and says the gap plainly.
+
+## Round 7: rebuilt around the ask (lead's round 1 steering)
+
+- **Changed:**
+  - The fixed column and the wall of captioned tiles are gone.
+  - The first screen is soft trash turned into the contact form: the work rests above the ask, and the ask's edge is the membrane that swallows it.
+  - Every piece gets a stage: full width, one per screen, live where it can be (soft trash cropped to the component, the composer, captain shaders on the one dark stage, button maker). Results are the type moment: "23.9k" beside the composer, "1.5M" beside MenuFit, "24.9k" over the 20 Nov free ads, "90 posts in 13.2 s" beside Launchpoint.
+  - Ambitious shows the clean marking from PR #437, not the red ring.
+  - The ads are the 20 Nov set (24,939 views and 522 likes, from the post's record).
+  - The ask docks to the bottom on every width once the first screen has gone, and steps aside while a live piece is under it.
+- **Two first screens, compared by stills:** A (the line on the left, the ask with four cards on the right) and B (soft trash's own centred composition).
+- **Honest gap:** both lost badly side by side. Every reference gives 70 to 85% of its first screen to one big picture or the running product; ours gave about a third to four small thumbnails over empty grey, and A cut the line off at the fold. B composed better, so it went forward.
+
+## Round 8 and 9: the work set large
+
+- **Changed:**
+  - The line sits straight under the bar.
+  - Three big cards (the stained-glass ad, shaders, the composer), slightly turned like objects on a desk. On the phone the ad runs tall.
+  - The ask is back on the first screen.
+  - Cards load 400 or 640 px versions, because the full ad took the phone LCP to 4.7 s.
+- **Measured (round 9):** LCP 1.54 s on the throttled phone, 0.32 s at 1440. Axe 0 at all three widths. No console errors. Drag lands ("about free ads").
+- **Honest gap (my read of compare-1440):**
+  - The first screen now carries pictures at the references' density.
+  - It still reads as three framed pictures on a desk, not one art-directed scene: aside has a sky and the running app, carter a lit 3D object, artemii a full-bleed photograph.
+  - The composer card is a light UI screenshot and is the weakest of the three.
+  - Lower on the page, the stages hold up next to trebacki's large work, but the live embeds show their own page grounds (soft trash's install line, button maker's empty field), so they read as demos.

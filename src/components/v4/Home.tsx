@@ -1,60 +1,52 @@
-import { Ask } from "./Ask";
-import { Index } from "./Index";
-import { Tile } from "./Tile";
+import { Hero } from "./Hero";
+import { Stage } from "./Stage";
 import { LINKS, PIECES, TOOLS } from "./work";
 
-// The home page: the story in a fixed column on the left, the work as a wall
-// on the right. The ask lives in the column, always in reach, and takes any
-// piece dragged into it.
+// The home page. The first screen is the ask, with the work resting above it
+// ready to be dragged in. Then each piece gets its own stage, full width, live
+// where it can be, with its result as the type moment.
 
-export function Home() {
+const GROW = "launchpoint";
+
+export function Home({ hero = "a" }: { hero?: "a" | "b" }) {
+  const main = PIECES.filter((p) => p.stage !== "pair" && p.id !== GROW);
+  const grow = PIECES.find((p) => p.id === GROW)!;
+  const pairs = PIECES.filter((p) => p.stage === "pair");
+  let split = 0;
   return (
     <div className="v4">
-      <aside className="col">
-        <div className="col-top">
-          <img className="face" src="/design/jawad-face-96.webp" alt="jawad's memoji" width={48} height={48} />
-          <nav className="col-links" aria-label="elsewhere">
-            <a href={LINKS.x} target="_blank" rel="noreferrer">x</a>
-            <a href={LINKS.github} target="_blank" rel="noreferrer">github</a>
-            <a href={LINKS.cv} target="_blank" rel="noreferrer">cv</a>
-          </nav>
-        </div>
-        <h1 className="line">i&apos;m jawad, i&apos;m fifteen. i&nbsp;design things, build them, and get them&nbsp;seen.</h1>
-        <Ask />
-        <Index />
-        <p className="col-foot">
-          or <a href={LINKS.cal} target="_blank" rel="noreferrer">book 15 minutes</a>. hiring? <a href={LINKS.cv} target="_blank" rel="noreferrer">here&apos;s my cv</a>.
-        </p>
-      </aside>
-
-      <main className="wall" id="work">
+      <Hero variant={hero} />
+      <main id="work">
         <h2 className="sr">work</h2>
-        {PIECES.map((p, i) => (
-          <Tile key={p.id} p={p} index={i} />
+        {main.map((p) => (
+          <Stage key={p.id} p={p} flip={p.stage === "split" ? split++ % 2 === 1 : false} />
         ))}
 
         <section className="grow" aria-labelledby="grow-h">
-          <h2 id="grow-h" className="grow-line">i also build the tools that get work seen.</h2>
-          <div className="grow-body">
-            <div className="grow-film">
-              <video src="/v4/agent37-demo.mp4" poster="/v4/agent37-demo.webp" muted loop playsInline autoPlay preload="none" width={1920} height={1080} aria-hidden="true" />
-            </div>
-            <ul className="tools">
-              {TOOLS.map((t) => (
-                <li key={t.id}>
-                  <a href={t.href} target="_blank" rel="noreferrer">{t.title}</a>
-                  <p>{t.line}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <h2 id="grow-h" className="sect">i also build the tools that get work seen.</h2>
+          <Stage p={grow} />
+          <ul className="tools">
+            {TOOLS.map((t) => (
+              <li key={t.id}>
+                <a href={t.href} target="_blank" rel="noreferrer">{t.title}</a>
+                <p>{t.line}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="more" aria-label="more work">
+          {pairs.map((p) => (
+            <Stage key={p.id} p={p} />
+          ))}
         </section>
 
         <section className="hire" aria-labelledby="hire-h">
-          <h2 id="hire-h">hiring?</h2>
+          <h2 id="hire-h" className="sect">hiring?</h2>
           <p>
             i want to work as a design engineer or on growth, with a team that ships. i&apos;m in school in london, so
-            it&apos;s evenings, weekends and holidays for now. <a href={LINKS.cv} target="_blank" rel="noreferrer">my cv</a> has the rest.
+            it&apos;s evenings, weekends and holidays for now. <a href={LINKS.cv} target="_blank" rel="noreferrer">my cv</a> has the rest,
+            or pick &ldquo;design role&rdquo; or &ldquo;growth role&rdquo; in the box at the bottom of the screen.
           </p>
         </section>
 

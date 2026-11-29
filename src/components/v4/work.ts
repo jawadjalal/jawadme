@@ -1,10 +1,20 @@
-// The wall, as data. Every piece carries both halves: what was designed, and
+// The work, as data. Every piece carries both halves: what was designed, and
 // the result it moved. A piece with no sourced result shows the design alone:
-// nothing here gets a number that isn't in ~/Documents/career/PROOF.md.
+// nothing here gets a number that isn't in ~/Documents/career/PROOF.md or the
+// post's own record.
 
 export type Media =
-  | { kind: "live"; src: string; poster: string; title: string }
-  | { kind: "film"; src: string; poster: string }
+  | {
+      kind: "live";
+      src: string;
+      poster: string;
+      title: string;
+      /** Rico's zoomed crop: the page renders at 1/scale and is scaled up. */
+      scale?: number;
+      /** Virtual px cut from the top, to show the component without its page's title. */
+      crop?: number;
+    }
+  | { kind: "film"; src: string; poster: string; zoom?: number; focus?: string }
   | { kind: "image"; src: string; w: number; h: number; alt: string };
 
 export type Piece = {
@@ -12,17 +22,23 @@ export type Piece = {
   title: string;
   /** What it is, in one sentence. */
   design: string;
-  /** The result at display size: the number a visitor should leave with. */
+  /** The result at display size: the number a visitor leaves with. */
   big?: string;
-  /** The sourced result, said plainly. Absent when there is none yet. */
+  /** The rest of the result, said plainly. */
   result?: string;
-  /** Where the result came from, shown small. */
+  /** Where the result came from, or the line that backs it. */
   source?: string;
   href: string;
   media: Media[];
-  /** Grid layout on the wall. */
-  shape: "full" | "split" | "pair" | "wide" | "narrow" | "strip";
-  /** A thumbnail for the token the ask shows. */
+  /**
+   * full: the piece at the page's full width, one per screen.
+   * split: the result huge on one side, the piece on the other.
+   * dark: full width on the page's one dark stage.
+   * row: several pictures in a row at full width.
+   * pair: two smaller pieces side by side, for the end of the page.
+   */
+  stage: "full" | "split" | "dark" | "row" | "pair";
+  /** The thumbnail the ask's token shows. */
   thumb: string;
 };
 
@@ -32,33 +48,33 @@ export const PIECES: Piece[] = [
     title: "soft trash",
     design: "a trash button with a membrane. drag a card in and it swallows it; undo spits it back out. open source.",
     href: "https://soft-trash.vercel.app",
-    media: [{ kind: "live", src: "https://soft-trash.vercel.app", poster: "/v4/soft-trash-live.webp", title: "soft trash, live" }],
-    shape: "full",
+    media: [{ kind: "live", src: "https://soft-trash.vercel.app", poster: "/v4/st-crop.webp", title: "soft trash, live", scale: 1.35, crop: 118 }],
+    stage: "full",
     thumb: "/v4/soft-trash-thumb.webp",
   },
   {
     id: "composer",
     title: "composer",
     design: "an open-source composer for agent apps. installs from the shadcn registry, 15 kB core, zero axe violations.",
-    big: "23.9k views",
-    result: "and 258 likes on the launch post.",
+    big: "23.9k",
+    result: "views on the launch post, and 258 likes.",
     source: "theo replied: “this is the type of post that should get you a job imo.”",
     href: "/composer",
-    media: [{ kind: "film", src: "/v4/composer-film.mp4", poster: "/v4/composer-film.webp" }],
-    shape: "split",
-    thumb: "/v4/composer-film.webp",
+    media: [{ kind: "live", src: "/composer/demo.html", poster: "/v4/composer-live.webp", title: "the composer, live", scale: 1 }],
+    stage: "split",
+    thumb: "/v4/thumb-composer.webp",
   },
   {
     id: "ambitious",
     title: "ambitious",
-    design: "a gcse revision app i designed and built, and revise with. it marks your working the way an examiner would.",
+    design: "a gcse revision app i designed and built, and revise with. it marks your answer line by line against the real mark scheme.",
     href: "https://useambitious.com",
     media: [
-      { kind: "film", src: "/v4/ambitious-wrong-to-fixed.mp4", poster: "/v4/ambitious-wrong-to-fixed.webp" },
-      { kind: "film", src: "/v4/ambitious-flashcard-recall.mp4", poster: "/v4/ambitious-flashcard-recall.webp" },
+      { kind: "image", src: "/v4/ambitious-marking.webp", w: 944, h: 595, alt: "ambitious marking an answer: 2/3 marks, each scheme line ticked or explained" },
+      { kind: "image", src: "/v4/ambitious-phone.webp", w: 780, h: 844, alt: "ambitious on a phone: the marked answer and a multiple choice question with reasons" },
     ],
-    shape: "pair",
-    thumb: "/v4/ambitious-wrong-to-fixed.webp",
+    stage: "row",
+    thumb: "/v4/ambitious-marking.webp",
   },
   {
     id: "captain-shaders",
@@ -66,46 +82,48 @@ export const PIECES: Piece[] = [
     design: "a real photograph, one base and one finish. 24 recipes on a 3.8 kB webgl engine. open source.",
     href: "https://captain-shaders.vercel.app",
     media: [{ kind: "live", src: "https://captain-shaders.vercel.app", poster: "/v4/shaders.webp", title: "captain shaders, live" }],
-    shape: "wide",
-    thumb: "/v4/shaders.webp",
+    stage: "dark",
+    thumb: "/v4/thumb-shaders.webp",
   },
   {
     id: "button-maker",
     title: "button maker",
     design: "one button, shaped by touching it: drag its corners and edges, type its label, pick one of four materials.",
     href: "https://captain-buttons.vercel.app",
-    media: [{ kind: "film", src: "/v4/button-maker.mp4", poster: "/v4/button-maker.webp" }],
-    shape: "narrow",
-    thumb: "/v4/button-maker.webp",
+    media: [{ kind: "live", src: "https://captain-buttons.vercel.app", poster: "/v4/buttons-live.webp", title: "button maker, live", scale: 1.15 }],
+    stage: "full",
+    thumb: "/v4/buttons-live.webp",
   },
   {
     id: "menufit",
     title: "menufit",
     design: "screens for a nutrition app: find the healthiest order near you, log it in one tap.",
-    big: "1.5m users",
-    result: "on the app these screens were designed for.",
+    big: "1.5M",
+    result: "people use the app these screens were designed for.",
     href: "/work",
     media: [
       { kind: "image", src: "/menufit/today-light.webp", w: 540, h: 1169, alt: "menufit today screen" },
       { kind: "image", src: "/menufit/the-hack-light.webp", w: 540, h: 1169, alt: "menufit hack screen" },
       { kind: "image", src: "/menufit/lunch-logged-light.webp", w: 540, h: 1169, alt: "menufit lunch logged screen" },
     ],
-    shape: "strip",
+    stage: "split",
     thumb: "/menufit/today-light.webp",
   },
   {
     id: "ads",
-    title: "ads",
-    design: "spec ads for startups i'd like to work with. one picture, one line.",
-    href: "/work",
+    title: "free ads",
+    design: "ads i made, unasked, for perplexity, cursor and vercel. one picture, one line each. spec work, not commissioned.",
+    big: "24.9k",
+    result: "views on the post, and 522 likes.",
+    href: "https://x.com/jawadjalal/status/2123917295445848215",
     media: [
-      { kind: "image", src: "/ads/best/cursor-review.webp", w: 960, h: 1200, alt: "spec ad for cursor: ready for review" },
-      { kind: "image", src: "/ads/best/outpace-ship.webp", w: 960, h: 1200, alt: "spec ad for outpace" },
-      { kind: "image", src: "/ads/best/dreamstate-found.webp", w: 960, h: 1200, alt: "spec ad for dreamstate" },
-      { kind: "image", src: "/ads/best/shown-liftoff.webp", w: 960, h: 1200, alt: "spec ad for shown" },
+      { kind: "image", src: "/v4/ads-free-1.webp", w: 1080, h: 1350, alt: "perplexity ad: a stained glass ceiling, where knowledge begins" },
+      { kind: "image", src: "/v4/ads-free-2.webp", w: 1080, h: 1350, alt: "cursor ad: a lit tower" },
+      { kind: "image", src: "/v4/ads-free-3.webp", w: 1080, h: 1350, alt: "vercel ad: a skylight" },
+      { kind: "image", src: "/v4/ads-free-4.webp", w: 1080, h: 1350, alt: "vercel ad: a pyramid" },
     ],
-    shape: "strip",
-    thumb: "/ads/best/cursor-review-480.webp",
+    stage: "row",
+    thumb: "/v4/thumb-ads.webp",
   },
   {
     id: "okara",
@@ -115,42 +133,50 @@ export const PIECES: Piece[] = [
     source: "the finding: credits went from 14 to 7 overnight, with nothing in the product saying why.",
     href: "/work",
     media: [{ kind: "image", src: "/okara/credits.webp", w: 1200, h: 750, alt: "okara credits screen from the teardown" }],
-    shape: "split",
+    stage: "split",
     thumb: "/okara/credits.webp",
+  },
+  {
+    id: "launchpoint",
+    title: "launchpoint post factory",
+    design: "a growth tool: one topic in, a month of posts out, every number checked against launchpoint's own case studies.",
+    big: "90 posts in 13.2 s",
+    result: "on its last live run.",
+    href: "https://jawadjalal.com/launchpoint",
+    media: [{ kind: "film", src: "/v4/launchpoint.mp4", poster: "/v4/launchpoint.webp", zoom: 1.35, focus: "50% 40%" }],
+    stage: "split",
+    thumb: "/v4/launchpoint.webp",
   },
   {
     id: "captain-sidebar",
     title: "captain sidebar",
     design: "an open-source sidebar for agent apps: every run, every agent, one rail.",
     href: "https://captain-sidebar.vercel.app",
-    media: [{ kind: "film", src: "/v4/captain-sidebar.mp4", poster: "/v4/captain-sidebar.webp" }],
-    shape: "narrow",
-    thumb: "/v4/captain-sidebar.webp",
+    media: [{ kind: "film", src: "/v4/sidebar.mp4", poster: "/v4/sidebar.webp", zoom: 1.7, focus: "0% 30%" }],
+    stage: "pair",
+    thumb: "/v4/sidebar.webp",
   },
   {
     id: "ignaru",
     title: "ignaru",
-    design: "my agentic design app. you describe it, agents design it on a canvas you can edit.",
+    design: "my agentic design app: agents design on a canvas you can edit.",
     href: "https://ignaru.com",
     media: [{ kind: "image", src: "/design/ignaru.webp", w: 1200, h: 630, alt: "ignaru, the design app" }],
-    shape: "wide",
+    stage: "pair",
     thumb: "/design/ignaru.webp",
   },
 ];
 
-/** The growth track: tools that get work seen. */
+/** The cards resting above the ask on the first screen, ready to be dragged in. */
+export const HERO_CARDS = ["ads", "captain-shaders", "composer"];
+
+/** More growth tools, one line each, after the launchpoint stage. */
 export const TOOLS = [
   {
     id: "agent37-posts",
     title: "agent37 post studio",
     line: "one topic in, seven posts out, every claim fact-checked live.",
     href: "https://agent37-posts.vercel.app",
-  },
-  {
-    id: "launchpoint",
-    title: "launchpoint post factory",
-    line: "90 posts in 13.2 seconds on its last live run, every number checked against their case studies.",
-    href: "https://jawadjalal.com/launchpoint",
   },
   {
     id: "button-breakdowns",
