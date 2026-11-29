@@ -93,6 +93,7 @@
     stopsq: ['..............', '..............', '..............', '...########...', '...########...', '...########...', '...########...', '...########...', '...########...', '...########...', '...########...', '..............', '..............', '..............'],
     code: ['..............', '..............', '..............', '...##....##...', '..##......##..', '.##........##.', '##....++....##', '.##........##.', '..##......##..', '...##....##...', '..............', '..............', '..............', '..............'],
     term: ['..............', '..............', '.##...........', '..##..........', '...##.........', '....##........', '...##.........', '..##..........', '.##...........', '..............', '......#######.', '......#######.', '..............', '..............'],
+    globe: ['..............', '....######....', '..##..##..##..', '.##..####..##.', '.#...#..#...#.', '.############.', '.#...#..#...#.', '.#...#..#...#.', '.############.', '.#...#..#...#.', '.##..####..##.', '..##..##..##..', '....######....', '..............'],
     search: ['..............', '...######.....', '..##....##....', '.##......##...', '.##......##...', '.##......##...', '.##......##...', '..##....##....', '...#######....', '........###...', '.........###..', '..........###.', '..............', '..............'],
   };
   ICON.chev = CHEV; ICON.right = rot(rot(rot(CHEV))); ICON.left = flipX(ICON.right);
@@ -148,6 +149,7 @@
     shield: ['................', '..############..', '..##++++++####..', '..##++++++####..', '..##++++++####..', '..##++++++####..', '..###+++++####..', '...##+++++###...', '...###++++###...', '....##++++##....', '.....##++##.....', '......####......', '.......##.......', '................', '................', '................'],
     leaf: ['................', '............##..', '.........#####..', '......########..', '....##########..', '...###++######..', '..###++#######..', '..##++#######...', '..##+#######....', '..#.######......', '.#..####........', '#...............', '................', '................', '................', '................'],
     cube: ['................', '................', '.......++.......', '.....++++++.....', '...++++++++++...', '..++++++++++++..', '..##++++++++##..', '..####++++####..', '..######.######.', '..######.######.', '..######.######.', '..######.######.', '...#####.#####..', '.....###.###....', '................', '................'],
+    captain: ['.......##.......', '.......##.......', '..#....##....#..', '...#...##...#...', '....#.####.#....', '.....######.....', '....###++###....', '#######++#######', '#######++#######', '....###++###....', '.....######.....', '....#.####.#....', '...#...##...#...', '..#....##....#..', '.......##.......', '.......##.......'],
     person: ['................', '......####......', '.....######.....', '.....######.....', '.....######.....', '......####......', '................', '...##########...', '..############..', '..####++++####..', '..###++++++###..', '..##++++++++##..', '..############..', '................', '................', '................'],
   };
   const MARK_NAMES = ['eye', 'nib', 'flask', 'bolt', 'lens', 'shield', 'leaf', 'cube'];
@@ -192,6 +194,8 @@
     voice: { live: true, maxSeconds: 120 },
     queue: true,
     questions: true,
+    captain: false,
+    meter: false,
     context: [],
     plus: { connectors: [], recent: [] },
     onSubmit: null,
@@ -250,6 +254,8 @@
       S.model = C.model ? (C.model.default || C.model.options[0].id) : null;
       S.effort = C.model && C.model.effort ? (C.model.defaultEffort || C.model.effort[Math.floor(C.model.effort.length / 2)]) : null;
       S.ctx = {}; S.conn = {}; S.face = 'send'; S.queue = []; S.asking = null; S.note = null;
+      const K = C.captain; S.cap = K ? { on: K.on !== false, size: K.size || (K.sizes || [6, 12, 24])[1] || 12, autonomy: K.autonomy || 'risk', budget: K.budget != null ? K.budget : (K.budgets || [1, 2, 5])[1], types: (K.types || Object.keys(TYPES).filter(t => t !== 'captain')).slice() } : null;
+      S.spend = S.spend || { usd: 0, tokens: 0 };
       const notch = sendMode(C.look) === 'notch';
       const sendHTML = `<button class="ck-send" type="button" aria-label="Send">${G.up}<span class="stop"></span></button>`;
       const micHTML = C.voice ? `<button class="ck-ctl icon ck-mic" data-k="voice" type="button" aria-label="Record a voice message" aria-pressed="false">${G.mic}</button>` : '';
@@ -274,6 +280,8 @@
             <div class="ck-foot">
               ${C.plus ? `<button class="ck-ctl icon" data-k="plus" type="button" aria-label="Add" aria-haspopup="listbox" aria-expanded="false">${G.plus}</button>` : ''}
               ${C.model ? `<button class="ck-ctl pick" data-k="model" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="ic">${providerMark(modelOpt)}</span><span class="v"><span>${esc(modelLab)}</span></span>${S.effort ? `<span class="ef">${esc(S.effort)}</span>` : ''}${G.chev}</button>` : ''}
+              ${C.captain ? `<button class="ck-ctl pick ck-cap" data-k="captain" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="ic"></span><span class="v"><span></span></span><span class="n ck-num"></span>${G.chev}</button>` : ''}
+              ${C.meter ? '<span class="ck-meter" role="status" aria-label="Spend"><span class="tk ck-num"></span><span class="c ck-num"></span></span>' : ''}
               <span class="ck-busy" hidden></span>
               <span class="ck-sp"></span>
               ${C.ping ? `<button class="ck-ctl pick ck-ping" data-k="ping" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="gl"></span><span class="v"><span></span></span>${G.chev}</button>` : ''}
@@ -296,6 +304,7 @@
       well = ck.querySelector('.ck-well'); noteEl = ck.querySelector('.ck-note'); askEl = ck.querySelector('.ck-ask'); qEl = ck.querySelector('.ck-queue');
       voiceEl = ck.querySelector('.ck-voice'); busyEl = ck.querySelector('.ck-busy');
       ((C.plus || {}).connectors || []).forEach(connState);
+      capLabel(); meterPaint();
       placeholder();
       wire();
       if (mo) mo.disconnect(); mo = new ResizeObserver(drawShape); mo.observe(ck);
@@ -409,7 +418,8 @@
       if (isEmpty() && field.innerHTML !== '') field.innerHTML = '';
       const has = !isEmpty() || S.atts.some(a => a.state !== 'err');
       send.classList.toggle('ready', has && canSend() && !S.atts.some(x => x.state === 'err') && !ck.classList.contains('recording'));
-      if (S.running) setFace(C.queue && has ? 'queue' : 'send');
+      // while it runs: an empty field makes send a stop square; words make it queue (or go to the Captain)
+      if (S.running) setFace(has ? (C.queue || (S.cap && S.cap.on) ? 'queue' : 'send') : 'stop');
       fieldFade();
       updateTarget(); settle(); emit('change', payload());
     }
@@ -428,7 +438,7 @@
           (() => { const cs = ((C.plus || {}).connectors || []).filter(c => connState(c).status === 'connected'); return cs.length && { label: 'Connectors', items: cs.map(c => ({ ...c, kind: 'connector', icon: connIcon(c), desc: c.scope || c.desc })) }; })(),
         ].filter(Boolean);
       }
-      if (ch === C.triggers.skill) return [{ label: 'Skills', items: (C.skills || []).map(s => ({ ...s, label: '/' + s.id, kind: 'skill' })) }];
+      if (ch === C.triggers.skill) return [{ label: 'Skills', items: (C.skills || []).map(s => ({ ...s, label: '/' + s.id, kind: 'skill', meta: s.shortcut || s.meta, kbd: !!s.shortcut })) }];
       return [];
     }
     function detect() {
@@ -462,7 +472,7 @@
       tok.dataset.kind = item.kind; tok.dataset.id = item.id;
       const withMark = item.kind === 'agent' || item.kind === 'person';
       if (item.kind === 'connector') { const cs = S.conn[item.id]; if (cs) cs.on = true; }
-      tok.innerHTML = `<span class="lab">${withMark ? mark(item, 12) : item.kind === 'connector' ? connIcon(item) : ''}<span class="nm"></span></span><span class="typed"></span>`;
+      tok.innerHTML = `<span class="lab">${withMark ? mark(item, 12) : item.kind === 'connector' ? connIcon(item) : item.kind === 'file' ? fileIcon({ name: item.id || item.label }) : ''}<span class="nm"></span></span><span class="typed"></span>`;
       tok.querySelector('.nm').textContent = item.label; tok.querySelector('.typed').textContent = typedText;
       rr.insertNode(tok);
       const sp = document.createTextNode(' '); tok.after(sp);
@@ -530,16 +540,21 @@
       const A = C.attachments || {}, img = f.type.startsWith('image/');
       if (img && !A.image) { note('error', 'Images are off for this composer.', { ms: 3200 }); return; }
       if (!img && !A.file) { note('error', 'Files are off for this composer.', { ms: 3200 }); return; }
-      addAtt({ kind: img ? 'image' : 'file', name: label || f.name, size: fmt(f.size), bytes: f.size, url: img ? URL.createObjectURL(f) : null, file: f });
+      const a = { kind: img ? 'image' : 'file', name: label || f.name, size: fmt(f.size), bytes: f.size, url: img ? URL.createObjectURL(f) : null, file: f };
+      addAtt(a);
+      // a text file shows its first line, so you can tell two configs apart before you send
+      if (!img && f.size < 512e3 && (/^text\//.test(f.type) || /\.(md|txt|json|ya?ml|toml|ts|tsx|js|jsx|mjs|css|html|py|rb|go|rs|sh|csv|log|env\.example)$/i.test(f.name)) && f.text)
+        f.text().then(t => { const l = t.split(/\r?\n/).find(x => x.trim()); if (!l) return; a.first = l.trim().slice(0, 80); const el = tray.querySelector(`[data-att="${a.id}"]`); if (el && a.state !== 'up' && a.state !== 'err') fillTile(a, el); }).catch(() => {});
     }
     // each kind of file gets its own mark: code, picture, recording, log, document
     function fileIcon(a) {
       if (a.kind === 'log') return G.log;
+      if (a.kind === 'link') return a.icon || G.globe;
       const x = (String(a.name).split('.').pop() || '').toLowerCase();
       return /^(tsx?|jsx?|mjs|py|rb|go|rs|swift|kt|java|c|cpp|h|css|html|json|ya?ml|sh)$/.test(x) ? G.code : /^(png|jpe?g|gif|webp|svg|heic)$/.test(x) ? G.image
         : /^(mov|mp4|webm|mkv)$/.test(x) ? G.screen : /^(log|txt|out)$/.test(x) ? G.log : G.file;
     }
-    function extLabel(a) { if (a.kind === 'log') return 'LOG'; const x = String(a.name).includes('.') ? String(a.name).split('.').pop() : ''; return esc((x || 'file').slice(0, 4).toUpperCase()); }
+    function extLabel(a) { if (a.kind === 'log') return 'LOG'; if (a.kind === 'link') return 'URL'; const x = String(a.name).includes('.') ? String(a.name).split('.').pop() : ''; return esc((x || 'file').slice(0, 4).toUpperCase()); }
     function tileHTML(a) {
       return (a.kind === 'image' ? `<img alt="${esc(a.name)}" src="${a.url}">`
         : `<span class="ico">${fileIcon(a)}</span><span class="t"><span class="n"></span><span class="s"></span></span>`) +
@@ -547,7 +562,7 @@
     }
     function fillTile(a, el) {
       el.className = 'ck-att ' + (a.kind === 'image' ? 'img' : 'doc'); el.innerHTML = tileHTML(a);
-      if (a.kind !== 'image') { el.querySelector('.n').textContent = a.name; el.querySelector('.s').textContent = a.kind === 'log' ? `${a.size}, ${a.first}` : a.size; }
+      if (a.kind !== 'image') { el.querySelector('.n').textContent = a.name; el.querySelector('.s').textContent = a.first ? `${a.size}, ${a.first}` : a.size; if (a.kind === 'link') el.classList.add('link'); }
       el.querySelector('.x').onclick = () => removeAtt(a, el);
     }
     function failTile(a, el, msg, retry) {
@@ -599,7 +614,7 @@
     function addAtt(a) {
       a.id = ++seq; S.atts.push(a);
       const A = C.attachments || {}, max = A.maxMB || 0;
-      const el = document.createElement('div');
+      const el = document.createElement('div'); el.dataset.att = a.id;
       fillTile(a, el);
       tray.appendChild(el);
       if (!a.error && max && a.bytes > max * 1e6) a.error = `${a.size}, over the ${max} MB limit`;
@@ -609,6 +624,7 @@
         ease.spring, () => { el.style.width = ''; el.style.transform = ''; });
       after(1, () => { tray.scrollTo({ left: tray.scrollWidth, behavior: reduce() ? 'auto' : 'smooth' }); trayFade(); });
       if (a.error) { failTile(a, el, a.error, false); return; }
+      if (a.kind === 'link') { a.state = 'ok'; refresh(); emit('attach', a); return; }
       runUpload(a, el); say(`${a.name} attached`);
       refresh(); emit('attach', a);
     }
@@ -621,11 +637,11 @@
 
     /* ---------- menus: one component for every list ---------- */
     const menu = { open: false, kind: null, groups: [], flat: [], active: 0, moved: false, query: '', onPick: null, opener: null, stack: [], panel: null, search: false, legNote: '', anchor: null, footer: null };
-    function openMenu({ kind, groups, query = '', anchor, onPick, opener, checked, hint = '', two = false, legend = false, search = false, legNote = '', footer = null }) {
+    function openMenu({ kind, groups, query = '', anchor, onPick, opener, checked, hint = '', two = false, legend = false, search = false, legNote = '', footer = null, panel = null, title = '' }) {
       const wasOpen = menu.open && menu.kind === kind && menu.opener === opener;
       Object.assign(menu, { open: true, kind, groups, query, onPick, opener, checked, hint, two, legend, search, legNote, anchor, footer });
-      if (!wasOpen) { menu.active = 0; menu.moved = false; menu.stack = []; menu.panel = null; menu.title = ''; [...menuEl.children].forEach(c => c.remove()); }
-      menuEl.classList.toggle('narrow', /^(model|ctx|ping)/.test(kind));
+      if (!wasOpen) { menu.active = 0; menu.moved = false; menu.stack = []; menu.panel = panel; menu.title = title; [...menuEl.children].forEach(c => c.remove()); }
+      menuEl.classList.toggle('narrow', /^(model|ctx|ping)/.test(kind)); menuEl.classList.toggle('cap', kind === 'captain');
       menuEl.classList.toggle('trig', kind === 'trigger');
       menuEl.style.maxHeight = '';
       menuEl.classList.toggle('manual', clock.manual);
@@ -686,6 +702,9 @@
     function closeMenu() {
       if (!menu.open) return;
       menu.open = false;
+      // focus was inside the menu (its search box or a panel control): give it back to the control that opened it
+      const back2 = menuEl.contains(document.activeElement) ? (menu.opener && menu.opener.isConnected ? menu.opener : field) : null;
+      if (back2) back2.focus({ preventScroll: true });
       if (menuEl.classList.contains('sheet')) {
         scrimTo(false); const h = menuEl.offsetHeight;
         tween(240, t => { menuEl.style.transform = `translateY(${lerp(0, h, t)}px)`; }, ease.inOut, () => { if (!menu.open) { menuEl.classList.remove('on', 'sheet'); menuEl.style.transform = ''; } });
@@ -726,8 +745,9 @@
       if (menu.search && !menu.panel && !keep) { keep = searchBox(); menuEl.prepend(keep); }
       menu.flat = [];
       if (menu.panel) {
-        const b = document.createElement('div'); b.className = 'ck-mback'; b.innerHTML = G.left + '<span></span>'; b.lastChild.textContent = menu.title || 'Back'; b.setAttribute('aria-label', 'Back'); b.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); back(); }); menuEl.appendChild(b);
+        if (menu.stack.length) { const b = document.createElement('div'); b.className = 'ck-mback'; b.innerHTML = G.left + '<span></span>'; b.lastChild.textContent = menu.title || 'Back'; b.setAttribute('aria-label', 'Back'); b.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); back(); }); menuEl.appendChild(b); }
         if (menu.panel === 'custom') customPanel(menuEl);
+        if (menu.panel === 'captain') capPanel(menuEl);
         menuEl.classList.add('on'); return;
       }
       if (menu.stack.length) { const b = document.createElement('div'); b.className = 'ck-mback'; b.innerHTML = G.left + '<span></span>'; b.lastChild.textContent = menu.title || 'Back'; b.setAttribute('aria-label', 'Back'); b.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); back(); }); menuEl.appendChild(b); }
@@ -753,7 +773,7 @@
           const ic = it.icon || (it.kind === 'agent' || it.kind === 'person' ? avatar(it) : it.kind === 'file' || it.kind === 'doc' ? G.file : it.kind === 'log' ? G.log : '');
           const chk = menu.checked && menu.checked === it.id;
           const tail = it.children || it.panel ? `<span class="sub">${it.meta ? '<span class="meta"></span>' : ''}${G.right}</span>`
-            : (it.meta ? '<span class="meta"></span>' : '') + (menu.checked != null && menu.kind !== 'trigger' && (menu.kind !== 'model' || chk) ? `<span class="chk${chk ? '' : ' no'}">${G.check}</span>` : '');
+            : (it.meta ? `<span class="meta${it.kbd ? ' kbd' : ''}"></span>` : '') + (menu.checked != null && menu.kind !== 'trigger' && (menu.kind !== 'model' || chk) ? `<span class="chk${chk ? '' : ' no'}">${G.check}</span>` : '');
           row.innerHTML = (ic ? `<span class="ic">${ic}</span>` : '') + (menu.two && it.desc ? '<span class="tx"><span class="lab"></span><span class="desc"></span></span>' : '<span class="lab"></span>' + (it.desc ? '<span class="desc"></span>' : '')) + tail;
           row.querySelector('.lab').textContent = it.label;
           if (it.desc) row.querySelector('.desc').textContent = it.desc;
@@ -868,6 +888,7 @@
     function nudge() { tween(320, t => { send.style.transform = `translateX(${Math.sin(t * Math.PI * 5) * 3 * (1 - t)}px)`; }, ease.lin, () => { send.style.transform = ''; }); }
     function placeholder() { busyLabel();
       field.dataset.ph = S.asking ? 'Type an answer, or press a number'
+        : S.running && S.cap && S.cap.on ? 'The Captain is working. Anything you send goes to it.'
         : S.running && C.queue ? (S.busyWho ? `${S.busyWho} is working. A follow-up sends next.` : 'Working. A follow-up sends next.') : (C.look.placeholder || '');
     }
 
@@ -1151,6 +1172,100 @@
       setTimeout(() => { const i = f.querySelector('input'); if (i) i.focus(); }, 0);
     }
 
+    /* ---------- the Captain: one lead that plans and fans the work out to a swarm ---------- */
+    const AUTO = { ask: ['Ask me', 'Asks before each step that writes'], risk: ['On risk', 'Asks only before deletes, deploys and spend'], full: ['Full send', 'Never stops to ask; you can still stop it'] };
+    const nlab = n => n >= 1000 ? (n / 1000) + 'k' : String(n);
+    const usd = v => v >= 10 ? '$' + Math.round(v) : '$' + (+v).toFixed(2).replace(/\.00$/, '');
+    function capLabel() {
+      const b = ck.querySelector('[data-k="captain"]'); if (!b || !S.cap) return;
+      const on = S.cap.on, ic = b.querySelector('.ic');
+      const html = on ? mark({ id: 'captain', kind: 'agent', glyph: 'captain', color: 'currentColor' }, 14) : G.chat;
+      if (!ic.innerHTML) ic.innerHTML = html; else swapIcon(b, html);
+      const v = b.querySelector('.v > span'), lab = on ? 'Captain' : 'One agent';
+      if (v.textContent && v.textContent !== lab) roll(b, lab); else v.textContent = lab;
+      const n = b.querySelector('.n'); n.hidden = !on; if (on) digits(n, '×' + nlab(S.cap.size));
+      b.setAttribute('aria-label', on ? `Captain, ${S.cap.size} agents, ${AUTO[S.cap.autonomy][0]}, budget ${usd(S.cap.budget)}` : 'One agent');
+    }
+    function capSet(k, v) {
+      S.cap[k] = v; capLabel(); meterPaint();
+      if (menu.open && menu.panel === 'captain') { const sc = menuEl.scrollTop; render(); menuEl.scrollTop = sc; }
+      emit('captain', { ...S.cap, types: S.cap.types.slice() }); emit('change', payload());
+    }
+    function capPanel(el) {
+      const K = C.captain, T = S.cap, seg = (k, opts, lab) => `<span class="ck-seg" role="radiogroup" aria-label="${lab}">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${String(T[k]) === String(v)}" data-ck="${k}" data-v="${esc(String(v))}" class="${String(T[k]) === String(v) ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>`;
+      const types = (K.allTypes || Object.keys(TYPES).filter(t => t !== 'captain'));
+      const box = document.createElement('div'); box.className = 'ck-capp';
+      box.innerHTML = `
+        <div class="ck-cr"><span class="l">Lead</span>${seg('on', [[true, 'Captain'], [false, 'One agent']], 'Lead')}</div>
+        <div class="ck-capb"${T.on ? '' : ' hidden'}>
+          <div class="ck-cr"><span class="l">Swarm</span>${seg('size', (K.sizes || [6, 12, 24]).map(n => [n, nlab(n)]), 'Swarm size')}</div>
+          <div class="ck-cr two"><span class="l">Autonomy</span>${seg('autonomy', Object.keys(AUTO).map(k => [k, AUTO[k][0]]), 'Autonomy')}<span class="d">${esc(AUTO[T.autonomy][1])}</span></div>
+          <div class="ck-cr two"><span class="l">Budget</span>${seg('budget', (K.budgets || [1, 2, 5]).map(n => [n, usd(n)]), 'Budget cap')}<span class="d">${S.spend.usd ? `${usd(S.spend.usd)} spent so far, stops at ${usd(T.budget)}` : `Stops and asks at ${usd(T.budget)}`}</span></div>
+          <div class="ck-ch">Agents it may use</div>
+          <div class="ck-ctypes">${types.map(t => `<button type="button" class="ck-ct" data-t="${esc(t)}" role="switch" aria-checked="${T.types.includes(t)}">${mark({ id: t, kind: 'agent', glyph: (TYPES[t] || {}).glyph, color: (TYPES[t] || {}).color }, 14)}<span class="lab">${esc(typeLabel(t))}</span><span class="ck-sw${T.types.includes(t) ? ' on' : ''}"><i></i></span></button>`).join('')}</div>
+        </div>`;
+      box.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        const kb = !e.detail, k = b.dataset.ck, raw = b.dataset.v, v = k === 'on' ? raw === 'true' : k === 'autonomy' ? raw : +raw;
+        capSet(k, v); say(k === 'on' ? (v ? 'Captain leads, with a swarm' : 'One agent') : k === 'size' ? `Swarm of ${v}` : k === 'budget' ? `Budget ${usd(v)}` : AUTO[v][0]);
+        // the panel re-rendered: keep keyboard focus on the same control
+        if (kb) { const nb = menuEl.querySelector(`[data-ck="${k}"][data-v="${CSS.escape(String(v))}"]`); if (nb) nb.focus(); }
+      }));
+      box.querySelectorAll('.ck-ct').forEach(b => b.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        const t = b.dataset.t, has = T.types.includes(t);
+        if (has && T.types.length === 1) { say('The Captain needs at least one kind of agent'); return; }
+        const sw = b.querySelector('.ck-sw'); sw.classList.toggle('on', !has); b.setAttribute('aria-checked', String(!has));
+        S.cap.types = has ? T.types.filter(x => x !== t) : T.types.concat(t);
+        emit('captain', { ...S.cap, types: S.cap.types.slice() }); emit('change', payload()); say(`${typeLabel(t)} agents ${has ? 'off' : 'on'}`);
+      }));
+      box.addEventListener('mousedown', e => { e.stopPropagation(); if (e.target.closest('button')) e.preventDefault(); });
+      // keyboard: Tab moves through the panel, Escape closes it and returns to the Captain control
+      box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const o = menu.opener; closeMenu(); if (o) o.focus(); } });
+      el.appendChild(box);
+    }
+    // the meter: tokens and spend by the model picker; it warns near the cap and turns red past it
+    function meterPaint() {
+      const m = ck.querySelector('.ck-meter'); if (!m) return;
+      const cap = S.cap && S.cap.on ? S.cap.budget : (C.meter && C.meter.budget) || 0, u = S.spend.usd, k = S.spend.tokens;
+      m.hidden = !u && !k && !(C.meter && C.meter.always);
+      digits(m.querySelector('.tk'), k >= 1e6 ? (k / 1e6).toFixed(1) + 'M' : k >= 1e3 ? (k / 1e3).toFixed(k >= 1e5 ? 0 : 1) + 'k' : String(k));
+      digits(m.querySelector('.c'), usd(u) + (cap ? ' / ' + usd(cap) : ''));
+      m.classList.toggle('warn', !!cap && u >= cap * .8 && u < cap); m.classList.toggle('over', !!cap && u >= cap);
+      m.title = `${k.toLocaleString()} tokens, ${usd(u)} spent${cap ? `, cap ${usd(cap)}` : ''}`;
+    }
+    function setSpend(o) {
+      const was = S.spend.usd, cap = S.cap && S.cap.on ? S.cap.budget : 0;
+      S.spend = { usd: o.usd != null ? o.usd : S.spend.usd, tokens: o.tokens != null ? o.tokens : S.spend.tokens };
+      meterPaint();
+      if (cap && was < cap && S.spend.usd >= cap) { emit('budget', { ...S.spend, cap }); say(`Budget of ${usd(cap)} reached`); }
+    }
+    // a pasted link becomes a card: your unfurl() fills title and site, or the kit reads the URL itself
+    function unfurl(url) {
+      let u; try { u = new URL(url); } catch (e) { document.execCommand('insertText', false, url); return; }
+      const host = u.host.replace(/^www\./, ''), seg = u.pathname.split('/').filter(Boolean);
+      const guess = host === 'github.com' && seg.length >= 4 ? `${seg[0]}/${seg[1]} ${seg[2] === 'pull' ? 'PR' : seg[2] === 'issues' ? 'issue' : seg[2]} #${seg[3]}`
+        : host.endsWith('linear.app') && seg.includes('issue') ? seg[seg.indexOf('issue') + 1].toUpperCase()
+        : decodeURIComponent(seg[seg.length - 1] || host).replace(/[-_]+/g, ' ').replace(/\.\w+$/, '').slice(0, 60) || host;
+      const app = brandHTML(host);
+      const a = { kind: 'link', name: guess, size: host, url, remote: url, icon: app || null };
+      addAtt(a); say(`Link attached, ${guess}`);
+      if (typeof C.unfurl === 'function') Promise.resolve(C.unfurl(url)).then(r => {
+        if (!r) return; a.name = r.title || a.name; a.size = r.site || a.size; if (r.desc) a.first = r.desc;
+        const el = tray.querySelector(`[data-att="${a.id}"]`); if (el && a.state !== 'up' && a.state !== 'err') fillTile(a, el);
+      }).catch(() => {});
+    }
+    // drafts per thread: switching threads keeps what you were writing in each
+    const drafts = new Map(); let draftId = null;
+    function draft(id) {
+      if (id === draftId) return;
+      if (draftId != null) drafts.set(draftId, { html: field.innerHTML, atts: S.atts.slice() });
+      draftId = id; const d = drafts.get(id);
+      noSettle = true; field.innerHTML = d ? d.html : ''; tray.innerHTML = ''; S.atts = [];
+      if (d) d.atts.forEach(a => { const el = document.createElement('div'); el.dataset.att = a.id; tray.appendChild(el); fillTile(a, el); S.atts.push(a); });
+      refresh(); noSettle = false; trayFade();
+    }
+
     /* ---------- connectors: cards with a mark, status, scope and a switch ---------- */
     function connIcon(c) {
       if (c.icon) return c.icon;
@@ -1186,11 +1301,14 @@
       field.addEventListener('keydown', e => {
         if (e.isComposing || e.keyCode === 229 || S.composing) return;
         if (rec) { if (e.key === 'Enter') { e.preventDefault(); stopVoice(true); } else if (e.key === 'Escape') { e.preventDefault(); stopVoice(false); } else if (!e.metaKey && !e.ctrlKey) e.preventDefault(); return; }
-        if (S.lifting && !e.metaKey && !e.ctrlKey) { e.preventDefault(); return; }
+        if (S.lifting && !e.metaKey && !e.ctrlKey && e.key !== 'Escape') { e.preventDefault(); return; }
         if (menu.open && menuKeys(e)) return;
         if (S.asking && askKeys(e)) return;
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (e.altKey && S.target && C.ping && C.ping.modes.includes('steer')) { S.mode = 'steer'; pingLabel(); } submit(); return; }
         if ((e.metaKey || e.ctrlKey) && e.key === '.') { e.preventDefault(); stop(); return; }
+        if (e.key === 'Escape' && S.running) { e.preventDefault(); stop(); say('Stopped'); return; }
+        // up in an empty field brings back the last message to edit
+        if (e.key === 'ArrowUp' && isEmpty() && !S.atts.length && S.lastHTML) { e.preventDefault(); field.innerHTML = S.lastHTML; placeEnd(); refresh(); say('Editing your last message'); return; }
         if (e.key === 'Backspace') {
           const r = caretRange(); if (!r || !r.collapsed) return;
           let prev = null;
@@ -1221,6 +1339,7 @@
         const files = [...dt.files];
         if (files.length) { files.forEach(f => attachFile(f, f.type.startsWith('image/') ? 'Screenshot' : null)); return; }
         const text = dt.getData('text/plain'); if (!text) return;
+        if (C.unfurl !== false && /^https?:\/\/\S+$/.test(text.trim())) { unfurl(text.trim()); return; }
         const lines = text.split(/\r?\n/), L = (C.attachments || {}).log;
         if (L && (lines.length >= (L.minLines || 30) || (/(\n\s+at .+:\d+:\d+)|Traceback \(most recent|^\w*Error: /m.test(text) && lines.length > 4))) {
           addAtt({ kind: 'log', name: 'Pasted log', size: lines.length + ' lines', first: lines.find(l => l.trim()) || '' });
@@ -1245,6 +1364,12 @@
         footer: C.model.effort ? effortFooter : null,
         onPick: it => { closeMenu(); setModel(it.id); say(`Model ${it.label}`); },
       }));
+      const capBtn = ck.querySelector('[data-k="captain"]');
+      if (capBtn) capBtn.addEventListener('click', e => {
+        toggle(capBtn, { kind: 'captain', groups: [], panel: 'captain', title: 'Captain', onPick: () => {} });
+        // opened from the keyboard: focus goes into the panel, on the control that is on
+        if (!e.detail && menu.open && menu.kind === 'captain') { const f = menuEl.querySelector('.ck-capp .on') || menuEl.querySelector('.ck-capp button'); if (f) f.focus(); }
+      });
       if (pingBtn) pingBtn.addEventListener('click', () => toggle(pingBtn, {
         kind: 'ping', checked: S.mode,
         groups: [{ label: S.target ? (S.target.status === 'running' ? `${S.target.label} is running` : `How ${S.target.label} gets it`) : '', items: C.ping.modes.map(m => ({ id: m, label: MODE_LABEL[m] })) }],
@@ -1332,6 +1457,7 @@
         ...(skill ? { skill: { id: skill.id } } : {}),
         ...(S.model ? { model: { id: S.model, ...(S.effort ? { effort: S.effort } : {}) } } : {}),
         ...(C.context && C.context.length ? { context: { ...S.ctx } } : {}),
+        ...(S.cap && S.cap.on ? { captain: { size: S.cap.size, autonomy: S.cap.autonomy, budget: S.cap.budget, types: S.cap.types.slice() } } : {}),
         ...((C.plus || {}).connectors && C.plus.connectors.length ? { connectors: C.plus.connectors.filter(c => { const s = S.conn[c.id]; return s && s.on && s.status === 'connected'; }).map(c => c.id) } : {}),
       };
     }
@@ -1343,12 +1469,14 @@
       if (isEmpty() && !S.atts.length) { say('Write a message first'); return; }
       if (S.atts.some(a => a.state === 'up')) { nudge(); say('Waiting for the upload to finish'); return; }
       if (S.atts.some(a => a.state === 'err')) { nudge(); say('Retry or remove the file that failed'); return; }
-      const p = payload();
+      const p = payload(); S.lastHTML = field.innerHTML;
       if (!p.text && !p.attachments.length) { nudge(); say('Remove the failed attachment, or add a message'); return; }
       if (!canSend()) { nudge(); say(S.disabled ? 'Sending is paused' : 'Rate limited, wait a moment'); return; }
-      if (C.queue && (S.running || S.offline || S.asking)) { enqueue(p, S.offline ? 'until you are back online' : ''); return; }
+      // with the Captain leading, a message sent mid-run goes to it now; it decides which agent gets it
+      const toLead = S.running && S.cap && S.cap.on && !S.offline && !S.asking;
+      if (C.queue && !toLead && (S.running || S.offline || S.asking)) { enqueue(p, S.offline ? 'until you are back online' : ''); return; }
       if (S.offline) { nudge(); setOffline(true); return; }
-      if (S.running) { nudge(); say(`${S.busyWho || 'The agent'} is still working`); return; }
+      if (S.running && !toLead) { nudge(); say(`${S.busyWho || 'The agent'} is still working`); return; }
       const main = ck.querySelector('.ck-main');
       S.lifting = true;
       tween(150, q => { main.style.opacity = 1 - q * .92; main.style.transform = `translateY(${lerp(0, -6, q)}px)`; }, ease.out, () => {
@@ -1493,6 +1621,12 @@
         tween(240, p => { body.style.opacity = Math.min(1, .35 + p); body.style.transform = `translateY(${lerp(3, 0, p)}px)`; }, ease.out, () => { body.style.transform = ''; body.style.opacity = ''; });
       },
       pasteFile(file, label) { attachFile(file, label); },
+      // tokens and dollars so far; the meter warns at 80% of the Captain's budget
+      spend(o) { setSpend(o || {}); },
+      get captain() { return S.cap ? { ...S.cap, types: S.cap.types.slice() } : null; },
+      setCaptain(next) { if (!S.cap) return; Object.keys(next).forEach(k => { S.cap[k] = next[k]; }); capLabel(); meterPaint(); emit('change', payload()); },
+      // keep a draft per thread: draft('t1') saves what is in the field and restores t1's
+      draft(id) { draft(id); },
       pasteText(text) { const dt = new DataTransfer(); dt.setData('text/plain', text); field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); },
       on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); return api; },
       destroy() {
@@ -1515,6 +1649,58 @@
   };
   const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   const tokens = s => esc(s).replace(/(^|\s)([@/][\w.\-/]+)/g, '$1<span class="ckt-tok">$2</span>');
+  /* ---------- the lead and its swarm ----------
+     A lead (the Captain) thinks, plans, delegates, waits, reviews, merges and finishes; each state has its own
+     twelve-pixel motion, a pure function of the shared clock. Agents have types: a glyph, a colour and a label. */
+  const STATE_LABEL = { thinking: 'Thinking', planning: 'Planning', delegating: 'Delegating', waiting: 'Waiting on agents', reviewing: 'Reviewing', merging: 'Merging', done: 'Done' };
+  const TYPES = {
+    captain: { label: 'Captain', glyph: 'captain', color: '#111214' },
+    review: { label: 'Review', glyph: 'eye', color: '#2E5BFF' },
+    tests: { label: 'Tests', glyph: 'flask', color: '#1E8A4C' },
+    build: { label: 'Build', glyph: 'cube', color: '#0E7C86' },
+    research: { label: 'Research', glyph: 'lens', color: '#6B4BD6' },
+    security: { label: 'Security', glyph: 'shield', color: '#A63A9C' },
+    docs: { label: 'Docs', glyph: 'leaf', color: '#8A6A12' },
+    design: { label: 'Design', glyph: 'nib', color: '#C2410C' },
+    ship: { label: 'Ship', glyph: 'bolt', color: '#C98A0B' },
+  };
+  const typeColor = t => (TYPES[t] || {}).color || HUES[hash(t) % HUES.length];
+  const typeLabel = t => (TYPES[t] || {}).label || String(t || 'Agent');
+  const typeMark = (id, t, size = 12) => mark({ id, kind: 'agent', glyph: (TYPES[t] || {}).glyph, color: typeColor(t) }, size);
+  function stateCells(s, t) {
+    const P = [], sq = (x, y, w = 2, h = 2) => { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) P.push([x + i, y + j]); };
+    if (s === 'thinking') [1, 5, 9].forEach((y, i) => sq(1, y, 3 + Math.round(7 * (.5 + .5 * Math.sin(t / 300 + i * 2.1))), 2));
+    else if (s === 'planning') { const c = (t % 2400) / 2400; [1, 5, 9].forEach((y, i) => { sq(0, y); sq(4, y, Math.round(8 * Math.min(1, Math.max(0, c * 1.7 - i * .3))), 2); }); }
+    else if (s === 'delegating') { sq(5, 5); const d = Math.round(5 * ((t % 900) / 900)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => sq(5 + dx * d, 5 + dy * d)); }
+    else if (s === 'waiting') { const k = Math.floor((t % 2400) / 600); [[0, 0], [10, 0], [10, 10], [0, 10]].forEach(([x, y], i) => { if (i <= k) sq(x, y); }); sq(5, 5); }
+    else if (s === 'reviewing') { for (let x = 1; x <= 10; x++) { P.push([x, 0], [x, 11]); } for (let y = 1; y <= 10; y++) { P.push([1, y], [10, y]); } sq(3, 2 + Math.floor((t % 1600) / 200), 6, 1); }
+    else if (s === 'merging') { const x = Math.round(5 * Math.min(1, ((t % 1400) / 1400) * 1.4)); sq(x, 5); sq(10 - x, 5); }
+    else if (s === 'done') { const pts = [[0, 6], [1, 7], [2, 8], [3, 9], [4, 8], [5, 7], [6, 6], [7, 5], [8, 4], [9, 3], [10, 2]]; pts.slice(0, Math.min(pts.length, Math.ceil(t / 30))).forEach(([x, y]) => sq(x, y)); }
+    return P;
+  }
+  const cellsPath = P => P.filter(([x, y]) => x >= 0 && y >= 0 && x < 12 && y < 12).map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
+  function paintState(el, now) { const s = el.dataset.s; el.querySelector('path').setAttribute('d', cellsPath(stateCells(s, reduce() && s !== 'done' ? 0 : now - (+el.dataset.t0 || 0)))); }
+  tickers.add(now => { if (typeof document !== 'undefined') document.querySelectorAll('.ckt-st').forEach(el => paintState(el, now)); });
+  const CELL_WORD = { wait: 'queued', start: 'starting', work: 'working', done: 'done', fail: 'failed, retrying' };
+  function setCell(ag, s) {
+    ag.s = s; ag.el.className = 'ckt-cell s-' + s + (ag.open ? ' is-pick' : '');
+    const g = ag.el.querySelector('.ck-gl'); if (g) g.classList.toggle('work', s === 'work' || s === 'start');
+    if (ag.open) paintAgent(ag);
+  }
+  function agentLog(ag) {
+    if (ag.log && ag.log.length) return ag.log;
+    const f = ag.lane.task.file || 'src/index.ts';
+    return { tests: [{ kind: 'read', target: f }, { kind: 'write', target: f.replace(/\.ts$/, '.test.ts') }, { kind: 'run', target: 'pnpm test' }],
+      review: [{ kind: 'read', target: f }, { kind: 'search', target: 'callers' }, { kind: 'read', target: 'the diff' }],
+      research: [{ kind: 'search', target: ag.lane.task.title.toLowerCase() }, { kind: 'read', target: f }] }[ag.type]
+      || [{ kind: 'read', target: f }, { kind: 'edit', target: f }, { kind: 'run', target: 'pnpm build' }];
+  }
+  function paintAgent(ag) {
+    const d = ag.lane.el.querySelector('.ckt-ad'), log = agentLog(ag);
+    const k = ag.s === 'done' ? log.length : ag.s === 'wait' ? 0 : Math.max(1, Math.ceil(log.length / 2));
+    d.innerHTML = `<div class="ckt-adh">${typeMark(ag.id, ag.type)}<span class="n">${esc(ag.id)}</span><span class="ty">${esc(typeLabel(ag.type))}</span><span class="s">${CELL_WORD[ag.s]}</span></div>` +
+      log.slice(0, Math.max(1, k)).map((x, i) => { const T = TOOL[x.kind] || TOOL.read, live = ag.s !== 'done' && i === k - 1; return `<div class="ckt-adl${live ? ' is-live' : ''}">${G[T[2]] || G.file}<span class="v">${live ? T[0] : T[1]}</span><span class="t">${esc(x.target || '')}</span></div>`; }).join('');
+  }
   function thread(host, opts = {}) {
     const hostEl = typeof host === 'string' ? document.querySelector(host) : host;
     const O = { theme: 'light', agent: { label: 'Agent' }, ...opts };
@@ -1522,7 +1708,7 @@
     t.className = 'ck ckt';
     const themeOf = v => v === 'auto' ? (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : v;
     t.dataset.theme = themeOf(O.theme);
-    t.innerHTML = `<div class="ckt-scroll" role="log" aria-label="Conversation"><div class="ckt-list"></div></div>` +
+    t.innerHTML = `<div class="ckt-scroll" role="log" aria-label="Conversation"><div class="ckt-list" data-empty="${esc(O.empty || '')}"></div></div>` +
       `<button type="button" class="ckt-jump" aria-label="Jump to the latest message" hidden>${G.up}</button>`;
     hostEl.appendChild(t);
     const sc = t.querySelector('.ckt-scroll'), list = t.querySelector('.ckt-list'), jump = t.querySelector('.ckt-jump');
@@ -1579,14 +1765,108 @@
     function agent(o = {}) {
       const who = { ...O.agent, ...o };
       const n = div('ckt-turn ckt-ai');
-      const logo = brandHTML(who.model || who.label) || mark({ id: who.id || who.label, label: who.label, kind: 'agent' }, 15);
+      const logo = who.type ? typeMark(who.id || who.label, who.type, 15) : brandHTML(who.model || who.label) || mark({ id: who.id || who.label, label: who.label, kind: 'agent' }, 15);
       n.innerHTML = `<div class="ckt-who">${logo}<span class="n">${esc(who.label)}</span><span class="s"></span></div><div class="ckt-body"></div>`;
-      add(n);
+      if (o.into) { o.into.appendChild(n); enter(n); follow(); } else add(n);
       const body = n.querySelector('.ckt-body'), st = n.querySelector('.ckt-who .s');
-      const t0 = clock.now(); let tools = 0, edits = 0, my = gen;
+      const t0 = clock.now(); let tools = 0, edits = 0, my = gen, stEl = null, board = null, lanes = [];
       const alive = () => my === gen;
       const secs = ms => `${Math.max(1, Math.round(ms / 1000))}s`;
       const group = () => { const l = body.lastElementChild; if (l && l.classList.contains('ckt-tools')) return l; const g = div('ckt-tools'); body.appendChild(g); enter(g, 4); return g; };
+      // past ~64 agents the board stops drawing a button per agent: each lane paints its agents onto one canvas,
+      // only lanes on screen repaint, the counts carry the overview, and a click or the arrow keys drill into one agent
+      function fieldSwarm(so, total) {
+        turn.state('delegating');
+        board.classList.add('is-field');
+        const head = board.querySelector('.ckt-bh'), cnt = head.querySelector('.c');
+        head.querySelector('.t').textContent = 'Swarm';
+        head.querySelector('.n').textContent = `${lanes.length} tasks · ${total.toLocaleString('en')} agents`;
+        const N = { wait: total, start: 0, work: 0, done: 0, fail: 0 };
+        const CS = 7, GAP = 2, P = CS + GAP, cs = getComputedStyle(board);
+        const ink = cs.getPropertyValue('--ck-ink').trim() || '#111214';
+        let tallyAt = 0, live = true, left = total, n = 0, settle = null;
+        const stagger = so.stagger || Math.max(1, Math.min(55, 2600 / total));
+        const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => es.forEach(e => { e.target._lane.vis = e.isIntersecting; if (e.isIntersecting) e.target._lane.dirty = true; })) : null;
+        const set = (ag, s) => { N[ag.s]--; N[s]++; ag.s = s; ag.lane.dirty = true; ag.lane.work += (s === 'work' || s === 'start' ? 1 : 0) - (ag.was === 'work' || ag.was === 'start' ? 1 : 0); ag.was = s; if (ag.open) paintAgent(ag); };
+        const fmt = v => v.toLocaleString('en');
+        const tally = now => {
+          const bits = [], w = N.work + N.start;
+          if (w) bits.push(`${fmt(w)} working`); if (N.done) bits.push(`${fmt(N.done)} done`); if (N.fail) bits.push(`${fmt(N.fail)} failed, retrying`); if (N.wait && !w) bits.push(`${fmt(N.wait)} waiting`);
+          cnt.textContent = bits.join(' · '); tallyAt = now;
+        };
+        const open = (l, ag) => {
+          const d = l.el.querySelector('.ckt-ad');
+          if (l.openAg === ag) { ag.open = false; l.openAg = null; slide(d, false, 240); }
+          else { if (l.openAg) l.openAg.open = false; l.openAg = ag; ag.open = true; paintAgent(ag); if (d.hidden) slide(d, true, 300); }
+          l.dirty = true;
+        };
+        lanes.forEach(l => {
+          l.el.querySelector('.cells').remove();
+          const w = div('ckt-fw'), cv = document.createElement('canvas');
+          cv.tabIndex = 0; cv.setAttribute('role', 'grid'); cv.setAttribute('aria-label', `${l.task.title}: ${(l.task.agents || []).length} agents. Arrow keys move, Enter opens one.`);
+          w.appendChild(cv); l.el.querySelector('.ckt-lr').after(w);
+          l.cv = cv; l.ctx = cv.getContext('2d'); l.vis = true; l.dirty = true; l.work = 0; l.kb = -1; cv._lane = l; if (io) io.observe(cv);
+          l.agents = (l.task.agents || []).map((a, i) => ({ ...a, s: 'wait', was: 'wait', lane: l, i, log: a.log || [], col: typeColor(a.type), ph: (i * 0.37) % 1 }));
+          const size = () => {
+            const W = Math.max(P, w.clientWidth), cols = Math.max(1, Math.floor((W + GAP) / P)), rows = Math.ceil(l.agents.length / cols), dpr = Math.min(2, root.devicePixelRatio || 1);
+            l.cols = cols; cv.width = Math.round(W * dpr); cv.height = Math.round((rows * P - GAP) * dpr);
+            cv.style.width = W + 'px'; cv.style.height = (rows * P - GAP) + 'px'; l.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); l.dirty = true;
+          };
+          size(); l.size = size;
+          const at = e => { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / P), y = Math.floor((e.clientY - r.top) / P); return x < l.cols ? l.agents[y * l.cols + x] : null; };
+          cv.addEventListener('click', e => { const ag = at(e); if (ag) { l.kb = ag.i; open(l, ag); } });
+          cv.addEventListener('mousemove', e => { const ag = at(e); cv.style.cursor = ag ? 'pointer' : ''; cv.title = ag ? `${ag.id}, ${typeLabel(ag.type)}, ${CELL_WORD[ag.s]}` : ''; });
+          cv.addEventListener('keydown', e => {
+            const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: l.cols, ArrowUp: -l.cols }[e.key];
+            if (mv) { e.preventDefault(); l.kb = Math.max(0, Math.min(l.agents.length - 1, (l.kb < 0 ? 0 : l.kb + mv))); l.dirty = true; const ag = l.agents[l.kb]; cv.setAttribute('aria-label', `${ag.id}, ${typeLabel(ag.type)}, ${CELL_WORD[ag.s]}`); }
+            else if ((e.key === 'Enter' || e.key === ' ') && l.kb >= 0) { e.preventDefault(); open(l, l.agents[l.kb]); }
+          });
+          cv.addEventListener('blur', () => { l.dirty = true; });
+        });
+        const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => lanes.forEach(l => l.size && l.size())) : null;
+        if (ro) ro.observe(board);
+        const paint = now => {
+          if (!alive() || !live) { tickers.delete(paint); if (io) io.disconnect(); if (ro) ro.disconnect(); return; }
+          for (const l of lanes) {
+            // state changes paint at once; the working pulse (a 520 ms sine) repaints at 30 Hz, which reads the same at half the raster
+            if (!l.vis || !(l.dirty || (l.work && now - (l.at || 0) > 32))) continue;
+            l.at = now;
+            const c = l.ctx, cols = l.cols, focus = document.activeElement === l.cv;
+            c.clearRect(0, 0, l.cv.width, l.cv.height);
+            for (const ag of l.agents) {
+              const x = (ag.i % cols) * P, y = Math.floor(ag.i / cols) * P, s = ag.s;
+              if (s === 'wait') { c.globalAlpha = .1; c.fillStyle = ink; }
+              else if (s === 'fail') { c.globalAlpha = 1; c.fillStyle = '#C4321F'; }
+              else if (s === 'done') { c.globalAlpha = 1; c.fillStyle = ag.col; }
+              else { c.globalAlpha = s === 'start' ? .3 : .38 + .42 * (.5 + .5 * Math.sin((now / 520 + ag.ph) * Math.PI * 2)); c.fillStyle = ag.col; }
+              c.fillRect(x, y, CS, CS);
+              if (ag.open || (focus && ag.i === l.kb)) { c.globalAlpha = 1; c.fillStyle = ink; c.fillRect(x + 2, y + 2, CS - 4, CS - 4); }
+            }
+            c.globalAlpha = 1; l.dirty = false;
+            const m = l.el.querySelector('.m'), d = l.agents.filter(a => a.s === 'done').length;
+            if (l.shown !== d) { l.shown = d; m.innerHTML = `<span class="ckt-x">${fmt(d)}/${fmt(l.agents.length)}</span>`; }
+            if (d === l.agents.length && !l.el.classList.contains('is-done')) { l.el.classList.add('is-done'); l.el.querySelector('.k').innerHTML = G.check; }
+          }
+          if (now - tallyAt > 120) tally(now);
+        };
+        tickers.add(paint);
+        return new Promise(res => {
+          lanes.forEach((l, li) => l.agents.forEach(ag => {
+            const t = stagger * n++ + li * 90;
+            after(t, () => {
+              set(ag, 'start');
+              after(260, () => { set(ag, 'work'); if (!settle) settle = turn.state('waiting') || 1; });
+              const finish = () => {
+                if (ag.fail && !ag.retried) { set(ag, 'fail'); ag.retried = true; after(ag.retryMs || 1100, () => { set(ag, 'work'); after(ag.ms2 || 900, finish); }); return; }
+                set(ag, 'done');
+                if (!--left) after(240, () => { tally(clock.now()); turn.state('reviewing'); res(); });
+              };
+              after(260 + (ag.ms || 2000), finish);
+            });
+          }));
+          follow();
+        });
+      }
       const turn = {
         el: n,
         // the header says it is thinking, with the seconds; when it is done it keeps how long it took
@@ -1653,12 +1933,12 @@
           return wait(d.ms || 500);
         },
         // a question with numbered answers, answered right here; it folds down to the answer
-        ask(q) {
+        ask(q, host) {
           const opts = (q.options || []).map(x => typeof x === 'string' ? { label: x } : x);
           const card = div('ckt-ask', `<div class="ckt-q">${esc(q.text)}</div>` + opts.map((x, i) => `<button type="button" class="ckt-opt" data-i="${i}"><span class="k">${i + 1}</span><span class="l">${esc(x.label)}</span>${x.desc ? `<span class="d">${esc(x.desc)}</span>` : ''}</button>`).join(''));
           card.tabIndex = 0;
-          body.appendChild(card); enter(card, 6); follow();
-          st.textContent = 'Waiting for you';
+          (host || body).appendChild(card); enter(card, 6); follow();
+          if (stEl) stEl.querySelector('span').textContent = 'Waiting for you'; else st.textContent = 'Waiting for you';
           return new Promise(res => {
             let done = false;
             const pick = i => {
@@ -1697,6 +1977,150 @@
             turn.retry = go;
           });
         },
+        // a message that arrived while the swarm ran: the lead says who it went to
+        route(text, to, ro = {}) {
+          const r = div('ckt-route', `${G.clock}<span class="q"></span>${G.arrow}${to ? typeMark(to.id, to.type, 12) : ''}<span class="to"></span><span class="why"></span>`);
+          r.querySelector('.q').textContent = text; r.querySelector('.to').textContent = to ? to.id : 'the whole swarm';
+          r.querySelector('.why').textContent = ro.why || '';
+          body.appendChild(r); enter(r, 4); follow();
+          return wait(ro.ms || 500);
+        },
+        // the lead's state: a word and a 12-pixel motion of its own (thinking, planning, delegating, waiting, reviewing, merging, done)
+        state(name) {
+          if (!stEl) { stEl = document.createElement('span'); stEl.className = 'ckt-st'; stEl.innerHTML = '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path/></svg><span></span>'; st.replaceWith(stEl); }
+          stEl.dataset.s = name; stEl.dataset.t0 = clock.now();
+          stEl.querySelector('span').textContent = STATE_LABEL[name] || name;
+          if (name === 'done') { const s = (clock.now() - t0); stEl.querySelector('span').textContent = `Done in ${secs(s)}`; }
+          paintState(stEl, clock.now());
+        },
+        // reasoning streams dimmed under a Thinking header with a live timer, then folds to "Thought for Ns"
+        reason(text, ro = {}) {
+          turn.state('thinking');
+          const blk = div('ckt-think', `<button type="button" class="ckt-tkh" aria-expanded="true"><span class="l">Thinking</span><span class="tm">0s</span>${G.chev}</button><div class="ckt-tkb"><p></p></div>`);
+          body.appendChild(blk); enter(blk, 4); follow();
+          const hb = blk.querySelector('.ckt-tkh'), bb = blk.querySelector('.ckt-tkb'), p = bb.querySelector('p'), tm = hb.querySelector('.tm');
+          const s0 = clock.now();
+          const tk = now => { if (!alive()) { tickers.delete(tk); return; } tm.textContent = secs(now - s0); };
+          tickers.add(tk);
+          hb.addEventListener('click', () => { const open = !blk.classList.contains('is-shut'); blk.classList.toggle('is-shut', open); hb.setAttribute('aria-expanded', String(!open)); slide(bb, !open, 280); });
+          const words = String(text).split(/(\s+)/); let i = 0;
+          const cps = ro.cps || 140, min = ro.ms || 0;
+          return new Promise(res => {
+            const step = () => {
+              if (!alive()) return res();
+              while (i < words.length && !/\S/.test(words[i])) p.appendChild(document.createTextNode(words[i++]));
+              if (i < words.length) {
+                const w = words[i++], sp = document.createElement('span'); sp.textContent = w; p.appendChild(sp);
+                tween(260, q => { sp.style.opacity = q; }, ease.out, () => { sp.style.opacity = ''; }); follow();
+                after(Math.max(14, w.length * 1000 / cps), step); return;
+              }
+              after(Math.max(200, min - (clock.now() - s0)), () => {
+                tickers.delete(tk);
+                const took = clock.now() - s0;
+                hb.querySelector('.l').textContent = 'Thought for'; tm.textContent = secs(took);
+                blk.classList.add('is-shut'); hb.setAttribute('aria-expanded', 'false'); slide(bb, false, 340); res();
+              });
+            };
+            step();
+          });
+        },
+        // the plan, as numbered rows; swarm() fans each row out into a lane of agents
+        plan(tasks, po = {}) {
+          turn.state('planning');
+          board = div('ckt-board d-' + (po.density || O.density || 'standard'), `<div class="ckt-bh"><span class="t">Plan</span><span class="n">${tasks.length} tasks</span><span class="c" aria-live="polite"></span></div><div class="ckt-rows"></div>`);
+          body.appendChild(board); enter(board, 6); follow();
+          const rows = board.querySelector('.ckt-rows');
+          lanes = tasks.map((tk, i) => {
+            const r = div('ckt-lane', `<div class="ckt-lr"><span class="k">${i + 1}</span><span class="tt"></span><span class="cells" role="group"></span><span class="m"></span></div><div class="ckt-ad" hidden></div>`);
+            r.querySelector('.tt').textContent = tk.title;
+            if (tk.type) r.querySelector('.m').innerHTML = `<span class="ty">${esc(typeLabel(tk.type))}</span>`;
+            return { el: r, task: tk, agents: [], done: 0 };
+          });
+          return new Promise(res => {
+            lanes.forEach((l, i) => after(i * 170, () => { rows.appendChild(l.el); enter(l.el, 5); follow(); if (i === lanes.length - 1) after(260, res); }));
+          });
+        },
+        // the swarm: every task gets its agents, they start in a ripple, work, and finish, fail or retry on their own clocks
+        swarm(so = {}) {
+          if (!board) return Promise.resolve();
+          const all0 = lanes.reduce((n, l) => n + (l.task.agents || []).length, 0);
+          if (all0 > (so.fieldAt || O.fieldAt || 64)) return fieldSwarm(so, all0);
+          turn.state('delegating');
+          const head = board.querySelector('.ckt-bh'), cnt = head.querySelector('.c');
+          head.querySelector('.t').textContent = 'Swarm';
+          const total = lanes.reduce((n, l) => n + (l.task.agents || []).length, 0);
+          head.querySelector('.n').textContent = `${lanes.length} tasks · ${total} agents`;
+          let n = 0;
+          const tally = () => {
+            const all = lanes.flatMap(l => l.agents), c = k => all.filter(a => a.s === k).length;
+            const bits = []; const w = c('work') + c('start'); if (w) bits.push(`${w} working`);
+            const d = c('done'); if (d) bits.push(`${d} done`); const f = c('fail'); if (f) bits.push(`${f} failed, retrying`);
+            const q = c('wait'); if (q && !w) bits.push(`${q} waiting`);
+            cnt.textContent = bits.join(' · ');
+          };
+          return new Promise(res => {
+            let left = total;
+            lanes.forEach((l, li) => {
+              const cells = l.el.querySelector('.cells');
+              (l.task.agents || []).forEach((a, ai) => {
+                const ag = { ...a, s: 'wait', lane: l, log: a.log || [] };
+                const c = document.createElement('button'); c.type = 'button'; c.className = 'ckt-cell s-wait';
+                c.style.setProperty('--c', typeColor(a.type)); c.setAttribute('aria-label', `${a.id}, ${typeLabel(a.type)}`);
+                c.innerHTML = mark({ id: a.id, kind: 'agent', glyph: TYPES[a.type] && TYPES[a.type].glyph, color: typeColor(a.type) }, 12) + G.check + G.x;
+                c.addEventListener('click', () => openAgent(l, ag, c));
+                cells.appendChild(c); ag.el = c; l.agents.push(ag);
+                // fan out: each lane in turn, each agent a beat after the last
+                const at = (so.stagger || 55) * n++ + li * 90;
+                c.style.opacity = 0;
+                after(at, () => {
+                  tween(320, q => { c.style.opacity = Math.min(1, q * 1.6); c.style.transform = `scale(${lerp(.3, 1, ease.spring(q))})`; }, ease.lin, () => { c.style.transform = ''; c.style.opacity = ''; });
+                  setCell(ag, 'start'); tally();
+                  after(260, () => { setCell(ag, 'work'); tally(); if (n * 55 > at) turn.state('waiting'); });
+                  const finish = () => {
+                    if (a.fail && !ag.retried) {
+                      setCell(ag, 'fail'); tally(); ag.retried = true;
+                      after(a.retryMs || 1100, () => { setCell(ag, 'work'); tally(); after(a.ms2 || 900, finish); });
+                      return;
+                    }
+                    setCell(ag, 'done'); l.done++; tally();
+                    tween(380, q => { c.style.transform = `scale(${1 + .18 * Math.sin(q * Math.PI) * (1 - q * .4)})`; }, ease.lin, () => { c.style.transform = ''; });
+                    const m = l.el.querySelector('.m'); m.innerHTML = `<span class="ckt-x">${l.done}/${l.agents.length}</span>`;
+                    if (l.done === l.agents.length) { l.el.classList.add('is-done'); l.el.querySelector('.k').innerHTML = G.check; }
+                    if (!--left) { after(240, () => { turn.state('reviewing'); res(); }); }
+                  };
+                  after(260 + (a.ms || 2000), finish);
+                });
+              });
+            });
+            follow();
+          });
+        },
+        // results come back to the lead; a conflict between two agents gets one question
+        merge(mo = {}) {
+          turn.state('merging');
+          const card = div('ckt-merge', `<div class="ckt-mh"><span class="t"></span></div>`);
+          card.querySelector('.t').textContent = mo.text || 'Merging results';
+          body.appendChild(card); enter(card, 6); follow();
+          const cf = mo.conflict;
+          if (!cf) return wait(mo.ms || 900);
+          return wait(mo.ms || 900).then(() => {
+            const side = s => `<div class="ckt-cs"><div class="ckt-csh">${mark({ id: s.id, kind: 'agent', glyph: TYPES[s.type] && TYPES[s.type].glyph, color: typeColor(s.type) }, 12)}<span>${esc(s.id)}</span><span class="d">${esc(s.note || '')}</span></div></div>`;
+            const box = div('ckt-conf', `<div class="ckt-cft">${G.warn}<span></span></div><div class="ckt-cmp">${side(cf.a)}${side(cf.b)}</div>`);
+            box.querySelector('.ckt-cft span').innerHTML = inline(cf.text);
+            const sides = box.querySelectorAll('.ckt-cs');
+            [cf.a, cf.b].forEach((s, i) => sides[i].appendChild(lines(s.lines.map(x => ['+', x]), 'diff', s.start || 1)));
+            card.appendChild(box); enter(box, 4); follow();
+            turn.state('waiting'); stEl.querySelector('span').textContent = 'Waiting for you';
+            return turn.ask({ text: cf.question, options: cf.options }, box).then(ans => {
+              box.classList.add('is-settled');
+              const keep = div('ckt-kept', `${G.check}<span></span>`); keep.querySelector('span').innerHTML = inline(cf.settled ? cf.settled(ans) : `Kept: ${ans.option.label}`);
+              slide(box.querySelector('.ckt-cmp'), false, 320);
+              box.appendChild(keep); enter(keep, 3);
+              turn.state('reviewing');
+              return ans;
+            });
+          });
+        },
         done(dn = {}) {
           const ms = dn.ms != null ? dn.ms : clock.now() - t0;
           const bits = [`Worked for ${secs(ms)}`];
@@ -1704,12 +2128,19 @@
           else if (tools) bits.push(`${tools} step${tools === 1 ? '' : 's'}`);
           const f = div('ckt-foot', bits.map(esc).join('<i></i>'));
           n.appendChild(f); enter(f, 2); follow();
-          if (!/^Thought/.test(st.textContent)) st.textContent = '';
+          if (stEl) turn.state('done'); else if (!/^Thought/.test(st.textContent)) st.textContent = '';
         },
       };
       return turn;
     }
 
+    function openAgent(l, ag, c) {
+      const d = l.el.querySelector('.ckt-ad');
+      if (l.openAg === ag) { l.openAg = null; ag.open = false; c.classList.remove('is-pick'); slide(d, false, 240); return; }
+      if (l.openAg) { l.openAg.open = false; l.openAg.el.classList.remove('is-pick'); }
+      l.openAg = ag; ag.open = true; c.classList.add('is-pick'); paintAgent(ag);
+      if (d.hidden) slide(d, true, 300);
+    }
     function metaOf(to) {
       const b = to.body || {};
       if (to.kind === 'edit' || to.kind === 'write' || b.type === 'diff' || (b.lines && b.lines.some && b.lines.some(l => Array.isArray(l)))) {
@@ -1746,12 +2177,21 @@
       agent,
       // drop every turn; anything still streaming stops where it is
       clear() { gen++; list.innerHTML = ''; stick = true; showJump(false); },
+      // two agents at once, side by side (stacked on phones); returns both turns
+      pair(a, b) { const row = add(div('ckt-pair')); return [agent({ ...a, into: row }), agent({ ...b, into: row })]; },
+      // one agent hands the work to another
+      handoff(from, to, text) {
+        const m = w => w.type ? typeMark(w.id || w.label, w.type, 13) : brandHTML(w.model || w.label) || mark({ id: w.id || w.label, kind: 'agent' }, 13);
+        const n = div('ckt-hand', `${m(from)}<span class="f"></span>${G.arrow}${m(to)}<span class="t"></span><span class="x"></span>`);
+        n.querySelector('.f').textContent = from.label || from.id; n.querySelector('.t').textContent = to.label || to.id; n.querySelector('.x').textContent = text || '';
+        add(n); return wait(420);
+      },
       scrollToEnd(ms) { toEnd(ms); },
       setTheme(v) { O.theme = v; t.dataset.theme = themeOf(v); },
       // the composer writes into the thread: each send is a turn, and messages from the queue say so
       bind(composer, reply) {
         composer.on('submit', p => {
-          const tag = p.mode === 'steer' ? 'Sent while it works' : p.queued ? 'From the queue' : '';
+          const tag = p.mode === 'steer' ? (p.captain ? 'To the Captain, mid-run' : 'Sent while it works') : p.queued ? 'From the queue' : '';
           user(p.text, { tag, tagIcon: p.queued ? 'queue' : '', atts: p.attachments });
           if (reply) reply(p, api);
         });
@@ -1763,10 +2203,12 @@
   }
 
   root.ComposerKit = {
-    version: '0.4.0',
+    version: '0.5.0',
     create,
     /** The conversation above the composer: user turns, streaming replies, tool calls, diffs, questions and retries. */
     thread,
+    /** Agent types for swarms: { id: { label, glyph, color } }. Add your own before creating a thread. */
+    types: TYPES,
     mark,
     /** The real mark for a provider or app name (Claude, OpenAI, Gemini, GitHub, Slack...), or '' if there is none. */
     brand: brandHTML,

@@ -63,6 +63,14 @@ thread.bind(composer, async (payload) => {
 - While you read further up, the thread stays where you are and a black circle takes you back to the latest message.
 - Set `runFor: 0` on the composer when a thread drives the turns, and call `composer.finish()` at the end of each one so the queue drains.
 
+## The Captain
+
+`captain: { size, sizes, autonomy, budget, budgets, types }` adds a Captain control by the model picker. Its panel sets who leads (the Captain or one agent), the swarm size, autonomy (`ask`, `risk`, `full`), the budget cap and the agent types it may use. `payload.captain` carries them; the composer emits `captain` when they change and `budget` when spend reaches the cap. `meter: {}` adds tokens and spend; feed it with `composer.spend({ usd, tokens })`. While the Captain runs, a message you send goes to it at once (`mode: 'steer'`) instead of queueing.
+
+On a turn: `state(name)`, `reason(text)`, `plan(tasks, { density })`, `swarm()`, `merge({ text, conflict })` and `route(text, to)`. On the thread: `pair(a, b)` and `handoff(from, to, text)`. Agent types (`review`, `tests`, `build`, `research`, `security`, `docs`, `design`, `ship`) each have a mark and a colour, in `ComposerKit.types`.
+
+Also new in 0.5: send turns into a stop square while a turn runs; ↑ edits your last message; Esc stops; pasted links become cards (`unfurl`); text files show their first line; skills can show a `shortcut`; `composer.draft(id)` keeps a draft per thread.
+
 ## Phones
 
 At 560px and under, every picker except the inline mention list opens as a bottom sheet over a scrim. Controls, rows and the question options are all at least 44px tall.

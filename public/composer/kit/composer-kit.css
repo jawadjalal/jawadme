@@ -1,4 +1,4 @@
-/* composer-kit 0.4, MIT. One composer: mentions, skills, the + menu, attachments, model, context, routing.
+/* composer-kit 0.5, MIT. One composer: mentions, skills, the + menu, attachments, model, context, routing.
    Everything is scoped under .ck. Three dials shape the material: --ck-r (corner radius of the shell; the inner
    parts step down from it), --ck-glass (0 to 1: how much the shell and menus frost what is behind them) and
    --ck-depth (0 to 1: how deep the well, pickers and tray sit in the surface). */
@@ -557,3 +557,172 @@
   .ck-busy{padding:0 2px 0 6px}
 }
 @media (max-width:400px){ .ck-busy .tm{display:none} }
+
+/* ---------- the Captain and its swarm (0.5) ---------- */
+.ckt-st{display:inline-flex;align-items:center;gap:6px;color:var(--ck-ink-3)}
+.ckt-st svg{width:12px;height:12px;flex:none;fill:currentColor}
+.ckt-st[data-s="done"]{color:var(--ck-ink-2)}
+.ckt-st[data-s="done"] svg{fill:#1E8A4C}
+.ckt[data-theme="dark"] .ckt-who [data-mark="captain"]{color:#ECEDEF!important}
+/* thinking: a header with a live timer over dimmed reasoning that folds away when done */
+.ckt-think{max-width:640px}
+.ckt .ckt-tkh{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 6px 0 0;font-size:13px;color:var(--ck-ink-3);font-variant-numeric:tabular-nums;border-radius:var(--ck-r-chip)}
+.ckt .ckt-tkh:hover{color:var(--ck-ink-2)}
+.ckt-tkh .l{font-weight:500;color:var(--ck-ink-2)}
+.ckt-tkh .cv{width:12px;height:12px;transition:transform .22s cubic-bezier(.3,1.35,.5,1)}
+.ckt-think.is-shut .ckt-tkh .cv{transform:rotate(-90deg)}
+.ckt-tkb p{margin:2px 0 4px;padding-left:12px;font-size:13.5px;line-height:1.6;color:var(--ck-ink-3);max-width:62ch;box-shadow:inset 1.5px 0 0 var(--ck-rim-soft)}
+/* the plan board: each numbered task becomes a lane of agents */
+.ckt-board{max-width:680px;border-radius:var(--ck-r-in);background:var(--ck-surface);box-shadow:var(--ck-raise),0 12px 30px rgba(17,18,20,.06);overflow:hidden}
+.ckt-bh{display:flex;align-items:baseline;gap:8px;padding:11px 14px 9px;font-size:13px}
+.ckt-bh .t{font-weight:500;color:var(--ck-ink)}
+.ckt-bh .n{color:var(--ck-ink-3)}
+.ckt-bh .c{margin-left:auto;color:var(--ck-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ckt-rows{padding:0 4px 4px}
+.ckt-lane{border-radius:var(--ck-r-chip)}
+.ckt-lr{display:flex;align-items:center;gap:10px;min-height:40px;padding:5px 10px}
+.ckt-lr .k{flex:none;width:18px;height:18px;display:grid;place-items:center;border-radius:max(2px,calc(var(--ck-r-chip) - 1px));background:var(--ck-sink);box-shadow:var(--ck-sink-shadow-r);font:500 11px var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);color:var(--ck-ink-2)}
+.ckt-lr .k .g{width:11px;height:11px}
+.ckt-lane.is-done .k{background:transparent;color:#1E8A4C;box-shadow:none}
+.ckt[data-theme="dark"] .ckt-lane.is-done .k{color:#5BD08A}
+.ckt-lr .tt{flex:0 1 auto;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:var(--ck-ink)}
+.ckt-lr .cells{flex:1;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;min-width:0}
+.ckt-lr .m{flex:none;min-width:34px;text-align:right;font-size:12px;color:var(--ck-ink-3);font-variant-numeric:tabular-nums}
+.ckt-lr .m .ty{font-size:12px}
+/* an agent: a tile in its type's colour; queued sits in a well, working shimmers in dither, done settles with a check */
+.ckt .ckt-cell{position:relative;flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:max(3px,calc(var(--ck-r-chip) - 1px));
+  background:var(--ck-sink);box-shadow:var(--ck-sink-shadow-r);transition:background-color .25s ease,box-shadow .25s ease}
+.ckt-cell .ck-gl{width:12px;height:12px;opacity:.35;transition:opacity .2s ease}
+.ckt-cell>.g{position:absolute;width:11px;height:11px;opacity:0}
+.ckt-cell.s-start,.ckt-cell.s-work{background:color-mix(in srgb,var(--c) 13%,var(--ck-surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)}
+.ckt-cell.s-start .ck-gl,.ckt-cell.s-work .ck-gl{opacity:1}
+.ckt-cell.s-done{background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.ckt-cell.s-done .ck-gl{opacity:0}
+.ckt-cell.s-done .g.gx,.ckt-cell.s-fail>.g:not(.gx){opacity:0}
+.ckt-cell.s-done>.g:not(.gx){opacity:1;color:#fff}
+.ckt-cell.s-fail{background:color-mix(in srgb,var(--ck-danger) 14%,var(--ck-surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ck-danger) 40%,transparent)}
+.ckt-cell.s-fail .ck-gl{opacity:0}
+.ckt-cell.s-fail .g.gx{opacity:1;color:var(--ck-danger)}
+.ckt .ckt-cell.is-pick{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 5px 12px rgba(17,18,20,.22)}
+.ckt-cell:hover{filter:brightness(.97)}
+/* one agent's own transcript, opened under its lane */
+.ckt-ad{margin:0 10px 8px 38px;padding:8px 10px;border-radius:var(--ck-r-chip);background:var(--ck-sink-r);box-shadow:var(--ck-sink-shadow-r);font-size:12.5px}
+.ckt-adh{display:flex;align-items:center;gap:7px;height:22px}
+.ckt-adh .n{font-weight:500;color:var(--ck-ink)}
+.ckt-adh .ty,.ckt-adh .s{color:var(--ck-ink-3)}
+.ckt-adh .s{margin-left:auto}
+.ckt-adl{display:flex;align-items:center;gap:8px;height:24px;color:var(--ck-ink-2)}
+.ckt-adl .g{width:12px;height:12px;color:var(--ck-ink-3)}
+.ckt-adl .v{font-weight:500;color:var(--ck-ink)}
+.ckt-adl .t{font:12px var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);color:var(--ck-ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckt-adl.is-live .v{color:var(--ck-ink-2)}
+/* density: calm is quiet tiles, mission control shows every agent's glyph and number */
+.ckt-board.d-calm .ckt-cell{width:10px;height:10px;border-radius:3px}
+.ckt-board.d-calm .ckt-cell .ck-gl,.ckt-board.d-calm .ckt-cell>.g{display:none}
+.ckt-board.d-calm .ckt-lr{min-height:34px}
+.ckt-board.d-mission{background:#141518;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 16px 40px rgba(17,18,20,.22);--ck-surface:#1D1E23;--ck-ink:#ECEDEF;--ck-ink-2:#B0B4BC;--ck-ink-3:#868A93;--ck-sink:rgba(0,0,0,.35);--ck-sink-r:rgba(0,0,0,.3);--ck-sink-shadow-r:inset 0 1px 1.5px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.05);--ck-send:#ECEDEF;--ck-send-ink:#111214}
+.ckt-board.d-mission .ckt-bh{font-family:var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);font-size:12px;letter-spacing:.01em}
+.ckt-board.d-mission .ckt-cell{width:26px;height:26px}
+.ckt-board.d-mission .ckt-cell .ck-gl{width:14px;height:14px}
+.ckt-board.d-mission .ckt-lr .tt{font-family:var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);font-size:12.5px}
+/* merging back: results, and one conflict put to you */
+.ckt-merge{max-width:680px}
+.ckt-mh{font-size:13.5px;color:var(--ck-ink-2)}
+.ckt-conf{margin-top:8px;padding:10px;border-radius:var(--ck-r-in);background:color-mix(in srgb,#C98A0B 7%,var(--ck-surface));box-shadow:var(--ck-raise)}
+.ckt-cft{display:flex;align-items:flex-start;gap:8px;padding:0 2px 8px;font-size:13.5px;line-height:1.45;color:var(--ck-ink)}
+.ckt-cft .g{flex:none;width:14px;height:14px;margin-top:2px;color:#B57A08}
+.ckt-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ckt-cs{min-width:0;border-radius:var(--ck-r-chip);background:var(--ck-surface);box-shadow:var(--ck-raise);overflow:hidden}
+.ckt-csh{display:flex;align-items:center;gap:6px;height:28px;padding:0 9px;background:var(--ck-band);font-size:12.5px;font-weight:500;color:var(--ck-ink)}
+.ckt-csh .d{font-weight:400;color:var(--ck-ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckt-cs .ckt-code{box-shadow:none;border-radius:0;background:transparent;font-size:12px}
+.ckt-conf .ckt-ask{margin-top:8px;box-shadow:none;background:transparent;padding:4px 0 0}
+.ckt-conf .ckt-ask .ckt-q{padding:0 8px 6px}
+.ckt-kept{display:flex;align-items:center;gap:7px;padding:2px 2px 0;font-size:13px;color:var(--ck-ink-2)}
+.ckt-kept .g{width:12px;height:12px;color:#1E8A4C}
+.ckt-conf.is-settled{background:transparent;box-shadow:none;padding:4px 0 0}
+.ckt-conf.is-settled .ckt-ask,.ckt-conf.is-settled .ckt-cft{display:none}
+@media (max-width:560px){
+  .ckt-lr{display:grid;grid-template-columns:18px minmax(0,1fr) auto;grid-template-areas:"k tt m" ". cells cells";column-gap:10px;row-gap:6px;padding:8px 10px}
+  .ckt-lr .k{grid-area:k}
+  .ckt-lr .tt{grid-area:tt;max-width:none}
+  .ckt-lr .m{grid-area:m}
+  .ckt-lr .cells{grid-area:cells;justify-content:flex-start}
+  .ckt .ckt-cell{width:26px;height:26px}
+  .ckt-board.d-calm .ckt-cell{width:12px;height:12px}
+  .ckt-cmp{grid-template-columns:1fr}
+  .ckt-ad{margin-left:10px}
+  .ckt .ckt-tkh{height:44px}
+  .ckt .ckt-cell::after{content:"";position:absolute;inset:-6px}
+}
+
+/* ---------- the Captain control, its panel and the spend meter (0.5) ---------- */
+.ck-ctl.ck-cap .n{margin-left:-1px;color:var(--ck-ink-3);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.ck-ctl.ck-cap .ic .ck-gl{width:14px;height:14px}
+.ck-meter{display:inline-flex;align-items:baseline;gap:6px;padding:0 6px;font-size:12px;color:var(--ck-ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck-meter[hidden]{display:none}
+.ck-meter .c{color:var(--ck-ink-2);font-weight:500}
+.ck-meter.warn .c{color:#A35F00}
+.ck-meter.over .c{color:#C4321F}
+.ck[data-theme="dark"] .ck-meter.warn .c{color:#E9A93A}
+.ck[data-theme="dark"] .ck-meter.over .c{color:#FF7A66}
+.ck.narrow .ck-meter .tk{display:none}
+.ck-menu.cap{width:340px;max-width:calc(100vw - 16px)}
+.ck-capp{display:flex;flex-direction:column;gap:2px;padding:4px 4px 6px}
+.ck-capb{display:flex;flex-direction:column;gap:2px}
+.ck-capb[hidden]{display:none}
+.ck-cr{display:grid;grid-template-columns:78px 1fr;align-items:center;column-gap:8px;min-height:36px;padding:2px 4px 2px 8px}
+.ck-cr .l{font-size:12.5px;font-weight:500;color:var(--ck-ink-2)}
+.ck-cr .ck-seg{margin-left:0;justify-self:end}
+.ck-cr .d{grid-column:2;justify-self:end;padding:3px 2px 4px;font-size:12px;color:var(--ck-ink-3);text-align:right}
+.ck-capp .ck-seg button{height:28px;padding:0 10px}
+.ck-capp .ck-seg button.on{background:var(--ck-ink);color:var(--ck-surface)}
+.ck-ch{padding:12px 8px 4px;font-size:12px;font-weight:500;color:var(--ck-ink-3)}
+.ck-ctypes{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+.ck .ck-ct,.ck-menu .ck-ct{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:var(--ck-r-chip);font-size:13px;color:var(--ck-ink);text-align:left}
+.ck-menu .ck-ct:hover{background:var(--ck-hover)}
+.ck-menu .ck-ct .ck-gl{width:14px;height:14px;flex:none}
+.ck-menu .ck-ct .ck-sw{transform:scale(.86);transform-origin:right center}
+.ck-menu .ck-mi .meta.kbd,.ck-mi .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.02em}
+.ck-att.link .ico{color:var(--ck-ink-2)}
+.ck-att.link .ico svg:not(.g){width:14px;height:14px}
+@media (max-width:560px){
+  .ck-ctl.ck-cap .v{display:none}
+  .ck-menu.cap{width:auto}
+  .ck-cr{min-height:48px}
+  .ck-capp .ck-seg button{height:40px;padding:0 12px}
+  .ck-menu .ck-ct{height:48px}
+}
+
+/* ---------- two agents at once, handoffs and routing (0.5) ---------- */
+.ckt-pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.ckt-pair>.ckt-turn{min-width:0}
+.ckt-hand{display:flex;align-items:center;gap:7px;min-height:28px;font-size:12.5px;color:var(--ck-ink-3)}
+.ckt-hand svg{width:13px;height:13px;flex:none}
+.ckt-hand .g{color:var(--ck-ink-3)}
+.ckt-hand .f,.ckt-hand .t{color:var(--ck-ink);font-weight:500}
+.ckt-hand .x{margin-left:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckt-route{display:flex;align-items:center;gap:7px;margin:6px 0 2px;font-size:12.5px;color:var(--ck-ink-3);min-width:0}
+.ckt-route .g,.ckt-route svg{width:12px;height:12px;flex:none}
+.ckt-route .q{color:var(--ck-ink-2);font-style:italic;min-width:0;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckt-route .to{color:var(--ck-ink);font-weight:500;font-variant-numeric:tabular-nums}
+.ckt-route .why{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){
+  .ckt-pair{grid-template-columns:minmax(0,1fr);gap:18px}
+  .ckt-route .why{display:none}
+  .ckt-route .q{max-width:60%}
+}
+
+@media (max-width:420px){
+  .ck-meter{display:none}
+  .ck-busy .bstop{display:none}
+  .ck-busy{padding:0 4px}
+}
+
+/* ---------- the swarm at scale: one canvas per lane (0.5) ---------- */
+.ckt-fw{margin:0 10px 10px 38px;min-width:0}
+.ckt-fw canvas{display:block;outline:none;border-radius:2px}
+.ckt-board.is-field .ckt-lr .tt{max-width:none;flex:1}
+
+/* an empty thread says what to do, quietly, where the first message will land */
+.ckt-list:empty::before{content:attr(data-empty);display:block;padding:0 2px 6px;font-size:13.5px;line-height:1.5;color:var(--ck-ink-3)}
