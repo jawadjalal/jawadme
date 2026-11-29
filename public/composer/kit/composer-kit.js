@@ -1,4 +1,4 @@
-/* composer-kit 0.1, MIT. A prompt composer for agent apps, from one config.
+/* composer-kit 1.0, MIT. The message box for an agent app: the field, attach, the model, the Captain, send.
    ComposerKit.create(host, config) builds it; the instance hands you a typed payload on send.
    No dependencies. One clock drives every motion, so a recording can step time frame by frame. */
 (function (root) {
@@ -73,13 +73,7 @@
     x: ['##....##', '###..###', '.######.', '..####..', '..####..', '.######.', '###..###', '##....##'],
     repo: ['..............', '..++########..', '..++########..', '..++##....##..', '..++########..', '..++########..', '..++########..', '..++########..', '..++########..', '..++########..', '..++........##', '..++.#######..', '..............', '..............'],
     branch: ['..............', '..###.........', '..###....###..', '..###....###..', '...#.....###..', '...#......#...', '...#.....##...', '...#....##....', '...#..###.....', '...####.......', '..###.........', '..###.........', '..###.........', '..............'],
-    small: ['..............', '..............', '..............', '..............', '.....++++.....', '....######....', '....######....', '....######....', '....######....', '....######....', '..............', '..............', '..............', '..............'],
-    medium: ['..............', '..............', '....++++++....', '...########...', '...########...', '...########...', '..............', '....++++++....', '...########...', '...########...', '...########...', '..............', '..............', '..............'],
-    large: ['..............', '..++++..++++..', '.#####.#####..', '.#####.#####..', '.#####.#####..', '..............', '..++++..++++..', '.#####.#####..', '.#####.#####..', '.#####.#####..', '..............', '..............', '..............', '..............'],
-    local: ['..............', '..............', '..##########..', '..#++++++++#..', '..#++++++++#..', '..#++++++++#..', '..#++++++++#..', '..##########..', '.############.', '.############.', '..............', '..............', '..............', '..............'],
-    cloud: ['..............', '..............', '..............', '......####....', '.....######...', '..###########.', '.#############', '.#############', '.#############', '..++++++++++..', '..............', '..............', '..............', '..............'],
     screen: ['..............', '.############.', '.##........##.', '.##..####..##.', '.##..####..##.', '.##..####..##.', '.##........##.', '.############.', '......##......', '....++++++....', '..............', '..............', '..............', '..............'],
-    mic: ['..............', '.....####.....', '.....####.....', '.....####.....', '.....####.....', '..#..####..#..', '..#..++++..#..', '..##......##..', '...########...', '......##......', '....######....', '..............', '..............', '..............'],
     plug: ['..............', '....#....#....', '....#....#....', '...########...', '...########...', '...########...', '...++++++++...', '....######....', '......##......', '......##......', '......##......', '..............', '..............', '..............'],
     image: ['..............', '.############.', '.#..........#.', '.#.##.......#.', '.#.##.......#.', '.#.......#..#.', '.#......###.#.', '.#...#.####.#.', '.#.########.#.', '.############.', '..............', '..............', '..............', '..............'],
     ticket: ['..............', '..............', '..............', '.############.', '.############.', '..###########.', '..###.##..##..', '..###.##..##..', '..###########.', '.############.', '.############.', '..............', '..............', '..............'],
@@ -99,7 +93,6 @@
   ICON.chev = CHEV; ICON.right = rot(rot(rot(CHEV))); ICON.left = flipX(ICON.right);
   const G = {};
   for (const k in ICON) G[k] = px(ICON[k], k === 'chev' ? 'g cv' : k === 'up' ? 'g arr' : k === 'x' ? 'g gx' : 'g');
-  G.sandbox = G.medium; G.target = G.cloud;
 
   /* provider marks for the model picker: a distinct 12 px silhouette per provider, in order of appearance */
   const PROV = {
@@ -170,9 +163,9 @@
   }
   const avatar = mark;
 
-  /* ---------- defaults: a config with every part on ---------- */
+  /* ---------- defaults: the field, attach, the model, the Captain, send ---------- */
   const DEFAULTS = {
-    look: { theme: 'light', accent: '#2E5BFF', send: 'inline', density: 'regular', placeholder: 'Describe the task, @ to mention, / for skills', width: 720, radius: 12, glass: .6, depth: .6 },
+    look: { theme: 'light', accent: '#2E5BFF', width: 720, radius: 12 },
     triggers: { mention: '@', skill: '/' },
     mentions: {
       files: [{ id: 'src/Field.tsx', label: 'Field.tsx', desc: 'src' }, { id: 'README.md', label: 'README.md' }],
@@ -181,35 +174,20 @@
       { id: 'review', desc: 'Review the diff against the house rules' },
       { id: 'plan', desc: 'Write a plan before touching code' },
     ],
-    attachments: { image: true, file: true, log: { minLines: 30 }, recording: false, maxMB: 25 },
-    ping: false,
+    attachments: { image: true, file: true, log: { minLines: 30 }, maxMB: 25 },
     model: {
       options: [
-        { id: 'opus-5-5', label: 'Opus 5.5', provider: 'Anthropic', desc: 'Hard, long tasks', context: '1M', price: '$$$' },
-        { id: 'sonnet-5-5', label: 'Sonnet 5.5', provider: 'Anthropic', desc: 'Fast and capable', context: '1M', price: '$$' },
-        { id: 'haiku-5-5', label: 'Haiku 5.5', provider: 'Anthropic', desc: 'Quick edits and lookups', context: '200K', price: '$' },
+        { id: 'opus-5-5', label: 'Opus 5.5', provider: 'Anthropic' },
+        { id: 'sonnet-5-5', label: 'Sonnet 5.5', provider: 'Anthropic' },
+        { id: 'haiku-5-5', label: 'Haiku 5.5', provider: 'Anthropic' },
       ],
-      default: 'opus-5-5', effort: ['low', 'medium', 'high'], defaultEffort: 'medium', custom: true,
+      default: 'opus-5-5', custom: true,
     },
-    voice: { live: true, maxSeconds: 120 },
     queue: true,
-    questions: true,
-    captain: false,
-    meter: false,
-    context: [],
+    captain: true,
     plus: { connectors: [], recent: [] },
     onSubmit: null,
   };
-  const CTX_ICON = { repo: G.repo, branch: G.branch, sandbox: G.sandbox, target: G.target };
-  // a slot's icon can follow its value: sandbox sizes and where it runs each get their own mark
-  function iconFor(c, v, o) {
-    if (o && o.icon) return o.icon; if (c.icon) return c.icon;
-    const s = String(v || '').toLowerCase();
-    if (c.id === 'sandbox') return /^(s|small|xs)/.test(s) ? G.small : /^(l|large|xl)/.test(s) ? G.large : G.medium;
-    if (c.id === 'target') return /local|machine|laptop/.test(s) ? G.local : G.cloud;
-    return CTX_ICON[c.id] || '';
-  }
-  const MODE_LABEL = { send: 'Send as a new task', queue: 'Queue after its turn', steer: 'Steer the live turn', notify: 'Notify, no reply needed' };
 
   function merge(base, over) {
     if (over === undefined) return base;
@@ -223,15 +201,6 @@
   function resolve(cfg = {}) { const C = merge(DEFAULTS, cfg); WHOLE.forEach(k => { if (k in cfg) C[k] = cfg[k]; }); return C; }
 
   /* ---------- the composer ---------- */
-  function optionsOf(c, ctx) {
-    const o = c.options;
-    if (typeof o === 'function') return o(ctx) || [];
-    if (Array.isArray(o)) return o;
-    if (o && typeof o === 'object' && c.dependsOn) return o[ctx[c.dependsOn]] || [];
-    return [];
-  }
-  const isDynamic = c => !Array.isArray(c.options);
-
   function create(host, userConfig = {}) {
     if (typeof host === 'string') host = document.querySelector(host);
     let C = resolve(userConfig);
@@ -243,54 +212,36 @@
     ck.setAttribute('aria-label', 'Composer');
     host.appendChild(ck);
 
-    const S = { atts: [], target: null, mode: 'send', running: false, model: null, effort: null, ctx: {}, last: null, face: 'send', queue: [], asking: null, note: null,
-      offline: false, limitUntil: 0, disabled: false, busyWho: '', busyAgent: null, busyAt: 0, lastTarget: null, conn: {}, composing: false, lifting: false };
-    let field, tray, send, pingBtn, band, shape, menuEl, live, caretEl, mo, body, glass, shade, well, noteEl, askEl, qEl, voiceEl, busyEl, bodyH = 0, hT = null, noSettle = false;
-    const sendMode = L => L.send === 'round' ? 'round' : L.send === 'notch' && C.context && C.context.length ? 'notch' : 'inline';
+    const S = { atts: [], running: false, model: null, last: null, face: 'send', queue: [], note: null, cap: null,
+      offline: false, limitUntil: 0, disabled: false, conn: {}, composing: false, lifting: false };
+    let field, tray, send, shape, menuEl, live, caretEl, mo, body, glass, shade, well, noteEl, qEl, capBtn, bodyH = 0, hT = null, noSettle = false;
 
     function build() {
-      const hasBand = C.context && C.context.length;
       applyLook(C.look);
       S.model = C.model ? (C.model.default || C.model.options[0].id) : null;
-      S.effort = C.model && C.model.effort ? (C.model.defaultEffort || C.model.effort[Math.floor(C.model.effort.length / 2)]) : null;
-      S.ctx = {}; S.conn = {}; S.face = 'send'; S.queue = []; S.asking = null; S.note = null;
-      const K = C.captain; S.cap = K ? { on: K.on !== false, size: K.size || (K.sizes || [6, 12, 24])[1] || 12, autonomy: K.autonomy || 'risk', budget: K.budget != null ? K.budget : (K.budgets || [1, 2, 5])[1], types: (K.types || Object.keys(TYPES).filter(t => t !== 'captain')).slice() } : null;
-      S.spend = S.spend || { usd: 0, tokens: 0 };
-      const notch = sendMode(C.look) === 'notch';
-      const sendHTML = `<button class="ck-send" type="button" aria-label="Send">${G.up}<span class="stop"></span></button>`;
-      const micHTML = C.voice ? `<button class="ck-ctl icon ck-mic" data-k="voice" type="button" aria-label="Record a voice message" aria-pressed="false">${G.mic}</button>` : '';
-      const first = o => o && (o.id != null ? o.id : o);
-      (C.context || []).forEach(c => { if (!isDynamic(c)) S.ctx[c.id] = c.default != null ? c.default : first(c.options[0]); });
-      (C.context || []).forEach(c => { if (isDynamic(c)) S.ctx[c.id] = c.default != null ? c.default : first(optionsOf(c, S.ctx)[0]); });
+      S.conn = {}; S.face = 'send'; S.queue = []; S.note = null;
+      // the Captain is one switch: true shows it on, { on: false } shows it off, false leaves it out
+      S.cap = C.captain ? C.captain.on !== false : null;
       const modelOpt = C.model ? (C.model.options.find(o => o.id === S.model) || C.model.options[0]) : null, modelLab = modelOpt ? modelOpt.label : '';
-      const ctxBtn = c => `<button class="ck-ctl" type="button" data-ctx="${esc(c.id)}" aria-haspopup="listbox" aria-expanded="false" ${c.hideNarrow ? 'data-ctx-hide-narrow' : ''}><span class="ic">${iconFor(c, S.ctx[c.id])}</span><span class="v"><span>${esc(ctxLabel(c, S.ctx[c.id]))}</span></span></button>`;
-      const left = (C.context || []).filter(c => c.align !== 'end'), right = (C.context || []).filter(c => c.align === 'end');
       ck.innerHTML = `
         <svg class="ck-shape ck-shade" aria-hidden="true"><defs><mask id="ckm-${uid}" maskUnits="userSpaceOnUse"><rect class="mw" fill="#fff"/><path class="mk" fill="#000"/></mask></defs><g mask="url(#ckm-${uid})"><path class="sh"/></g></svg>
         <div class="ck-glass"></div>
-        <svg class="ck-shape" aria-hidden="true"><defs><clipPath id="ckc-${uid}"><rect x="0" y="0" width="0" height="0"/></clipPath></defs><path class="f"/><path class="b" clip-path="url(#ckc-${uid})"/><path class="hl" fill="none"/><path class="r" fill="none"/></svg>
+        <svg class="ck-shape" aria-hidden="true"><path class="f"/><path class="hl" fill="none"/><path class="r" fill="none"/></svg>
         <div class="ck-body">
-          <div class="ck-top"><div class="ck-slot ck-note" hidden role="status"></div><div class="ck-slot ck-queue" hidden aria-label="Queued messages"></div><div class="ck-slot ck-ask" hidden role="group" aria-label="Question"></div></div>
+          <div class="ck-top"><div class="ck-slot ck-note" hidden role="status"></div><div class="ck-slot ck-queue" hidden aria-label="Queued messages"></div></div>
           <div class="ck-main">
             <div class="ck-well">
               <div class="ck-tray" aria-label="Attachments"></div>
               <div class="ck-field" contenteditable="true" role="textbox" aria-multiline="true" aria-autocomplete="list" aria-expanded="false" aria-controls="ck-${uid}-menu" aria-label="Message" spellcheck="false"></div>
-              <div class="ck-voice" hidden></div>
             </div>
             <div class="ck-foot">
               ${C.plus ? `<button class="ck-ctl icon" data-k="plus" type="button" aria-label="Add" aria-haspopup="listbox" aria-expanded="false">${G.plus}</button>` : ''}
-              ${C.model ? `<button class="ck-ctl pick" data-k="model" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="ic">${providerMark(modelOpt)}</span><span class="v"><span>${esc(modelLab)}</span></span>${S.effort ? `<span class="ef">${esc(S.effort)}</span>` : ''}${G.chev}</button>` : ''}
-              ${C.captain ? `<button class="ck-ctl pick ck-cap" data-k="captain" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="ic"></span><span class="v"><span></span></span><span class="n ck-num"></span>${G.chev}</button>` : ''}
-              ${C.meter ? '<span class="ck-meter" role="status" aria-label="Spend"><span class="tk ck-num"></span><span class="c ck-num"></span></span>' : ''}
-              <span class="ck-busy" hidden></span>
+              ${C.model ? `<button class="ck-ctl pick" data-k="model" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="ic">${providerMark(modelOpt)}</span><span class="v"><span>${esc(modelLab)}</span></span>${G.chev}</button>` : ''}
+              ${S.cap !== null ? `<button class="ck-ctl pick ck-cap" data-k="captain" type="button" aria-pressed="${S.cap}"><span class="ic">${mark({ id: 'captain', kind: 'agent', glyph: 'captain', color: 'currentColor' }, 14)}</span><span class="v"><span>Captain</span></span></button>` : ''}
               <span class="ck-sp"></span>
-              ${C.ping ? `<button class="ck-ctl pick ck-ping" data-k="ping" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="gl"></span><span class="v"><span></span></span>${G.chev}</button>` : ''}
-              ${micHTML}
-              ${notch ? (hasBand ? '' : '<span class="ck-notchpad"></span>') : sendHTML}
+              <button class="ck-send" type="button" aria-label="Send">${G.up}<span class="stop"></span></button>
             </div>
           </div>
-          ${hasBand ? `<div class="ck-band">${left.map(ctxBtn).join('')}<span class="ck-sp"></span>${right.map(ctxBtn).join('')}${notch ? '<span class="ck-notchpad"></span>' : ''}</div>` : ''}
-          ${notch ? sendHTML : ''}
         </div>
         <div class="ck-drop">Drop to attach</div>
         <div class="ck-live" aria-live="polite"></div>
@@ -298,13 +249,11 @@
         <div class="ck-menu" id="ck-${uid}-menu" role="listbox" aria-label="Suggestions"></div>
         <input type="file" multiple hidden>`;
       field = ck.querySelector('.ck-field'); tray = ck.querySelector('.ck-tray'); send = ck.querySelector('.ck-send');
-      pingBtn = ck.querySelector('[data-k="ping"]'); band = ck.querySelector('.ck-band'); shape = ck.querySelector('.ck-shape:not(.ck-shade)');
+      shape = ck.querySelector('.ck-shape:not(.ck-shade)'); capBtn = ck.querySelector('[data-k="captain"]');
       menuEl = ck.querySelector('.ck-menu'); live = ck.querySelector('.ck-live'); caretEl = ck.querySelector('.ck-caret');
       body = ck.querySelector('.ck-body'); glass = ck.querySelector('.ck-glass'); shade = ck.querySelector('.ck-shade'); bodyH = 0;
-      well = ck.querySelector('.ck-well'); noteEl = ck.querySelector('.ck-note'); askEl = ck.querySelector('.ck-ask'); qEl = ck.querySelector('.ck-queue');
-      voiceEl = ck.querySelector('.ck-voice'); busyEl = ck.querySelector('.ck-busy');
+      well = ck.querySelector('.ck-well'); noteEl = ck.querySelector('.ck-note'); qEl = ck.querySelector('.ck-queue');
       ((C.plus || {}).connectors || []).forEach(connState);
-      capLabel(); meterPaint();
       placeholder();
       wire();
       if (mo) mo.disconnect(); mo = new ResizeObserver(drawShape); mo.observe(ck);
@@ -324,33 +273,22 @@
       const provs = [...new Set(opts.map(key))], same = opts.filter(x => key(x) === key(o));
       return provHTML(PROV_NAMES[Math.max(0, provs.indexOf(key(o))) % PROV_NAMES.length], Math.max(0, same.findIndex(x => x.id === o.id)) % 3);
     }
-    function ctxLabel(c, v) {
-      const o = optionsOf(c, S.ctx).find(x => (x.id || x) === v);
-      return c.format ? c.format(v) : (o && o.label) || v || c.label;
-    }
 
-    /* the look: radius, glass and depth are CSS variables, so a change can ease in without a rebuild */
+    /* the look: the radius is a CSS variable, so a change can ease in without a rebuild */
     function applyLook(L) {
       ck.style.maxWidth = (L.width || 720) + 'px';
-      ck.dataset.theme = resolveTheme(); ck.dataset.send = sendMode(L); ck.dataset.density = L.density;
+      ck.dataset.theme = resolveTheme();
       ck.style.setProperty('--ck-accent', L.accent || '#2E5BFF');
       ck.style.setProperty('--ck-r', (L.radius != null ? L.radius : 12) + 'px');
-      ck.style.setProperty('--ck-glass', L.glass != null ? L.glass : .6);
-      ck.style.setProperty('--ck-depth', L.depth != null ? L.depth : .6);
     }
 
-    /* the outline: one path with a notch cut for send, drawn to size. The shadow only falls outside it,
+    /* the outline: one rounded path, drawn to size. The shadow only falls outside it,
        the glass layer is clipped to it, and its top edge catches a line of light. */
     function drawShape() {
-      const css = getComputedStyle(ck), W = ck.offsetWidth, H = ck.offsetHeight, round = ck.dataset.send !== 'notch';
+      const css = getComputedStyle(ck), W = ck.offsetWidth, H = ck.offsetHeight;
       ck.classList.toggle('narrow', W < 520);
       const r = Math.max(0, Math.min(parseFloat(css.getPropertyValue('--ck-r')) || 0, H / 2 - 1, 24));
-      const n = round ? 0 : 44, r2 = Math.min(r, 8), f = Math.min(6, Math.max(2, r * .6)), bh = band ? band.offsetHeight : 0;
-      const d = round
-        ? `M${r},0 H${W - r} A${r},${r} 0 0 1 ${W},${r} V${H - r} A${r},${r} 0 0 1 ${W - r},${H} H${r} A${r},${r} 0 0 1 0,${H - r} V${r} A${r},${r} 0 0 1 ${r},0 Z`
-        : `M${r},0 H${W - r} A${r},${r} 0 0 1 ${W},${r} V${H - n - r2} A${r2},${r2} 0 0 1 ${W - r2},${H - n}` +
-          ` H${W - n + f} A${f},${f} 0 0 0 ${W - n},${H - n + f} V${H - r2} A${r2},${r2} 0 0 1 ${W - n - r2},${H}` +
-          ` H${r} A${r},${r} 0 0 1 0,${H - r} V${r} A${r},${r} 0 0 1 ${r},0 Z`;
+      const d = `M${r},0 H${W - r} A${r},${r} 0 0 1 ${W},${r} V${H - r} A${r},${r} 0 0 1 ${W - r},${H} H${r} A${r},${r} 0 0 1 0,${H - r} V${r} A${r},${r} 0 0 1 ${r},0 Z`;
       const g = parseFloat(css.getPropertyValue('--ck-glass')) || 0, a = 1 - (ck.dataset.theme === 'dark' ? .22 : .4) * g;
       for (const s of [shape, shade]) { s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('width', W); s.setAttribute('height', H); }
       shape.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
@@ -359,12 +297,10 @@
       const mw = shade.querySelector('.mw'); mw.setAttribute('x', -90); mw.setAttribute('y', -90); mw.setAttribute('width', W + 180); mw.setAttribute('height', H + 180);
       const m = shade.querySelector('mask'); m.setAttribute('x', -90); m.setAttribute('y', -90); m.setAttribute('width', W + 180); m.setAttribute('height', H + 180);
       glass.style.clipPath = `path("${d}")`;
-      const f1 = shape.querySelector('.f'), b1 = shape.querySelector('.b');
+      const f1 = shape.querySelector('.f');
       f1.setAttribute('fill', css.getPropertyValue('--ck-surface').trim()); f1.setAttribute('fill-opacity', a);
-      b1.setAttribute('fill', css.getPropertyValue('--ck-band').trim()); b1.setAttribute('fill-opacity', Math.min(1, a + .1));
       const hl = shape.querySelector('.hl'); hl.setAttribute('d', `M${r + 1},0.5 H${W - r - 1}`); hl.setAttribute('stroke', css.getPropertyValue('--ck-hl').trim());
       shape.querySelector('.r').setAttribute('stroke', css.getPropertyValue(focused ? '--ck-rim-focus' : '--ck-rim').trim());
-      const cr = shape.querySelector('rect'); cr.setAttribute('y', H - bh); cr.setAttribute('width', W); cr.setAttribute('height', bh);
     }
 
     /* the composer eases to its new height instead of jumping */
@@ -417,11 +353,11 @@
     function refresh() {
       if (isEmpty() && field.innerHTML !== '') field.innerHTML = '';
       const has = !isEmpty() || S.atts.some(a => a.state !== 'err');
-      send.classList.toggle('ready', has && canSend() && !S.atts.some(x => x.state === 'err') && !ck.classList.contains('recording'));
-      // while it runs: an empty field makes send a stop square; words make it queue (or go to the Captain)
-      if (S.running) setFace(has ? (C.queue || (S.cap && S.cap.on) ? 'queue' : 'send') : 'stop');
+      send.classList.toggle('ready', has && canSend() && !S.atts.some(x => x.state === 'err'));
+      // while it runs, the button is Stop; Enter adds what you wrote to the task
+      setFace(S.running ? 'stop' : 'send');
       fieldFade();
-      updateTarget(); settle(); emit('change', payload());
+      settle(); emit('change', payload());
     }
     const caretRange = () => { const s = getSelection(); return s.rangeCount && field.contains(s.anchorNode) ? s.getRangeAt(0) : null; };
 
@@ -453,10 +389,8 @@
       trig = { node, start: startAt, end: r.startOffset, ch: m[2], q: m[3] };
       const rr = document.createRange(); rr.setStart(node, startAt); rr.setEnd(node, r.startOffset);
       const rect = rr.getBoundingClientRect();
-      const first = startAt === 0 && (node === field.firstChild);
       const cr = ck.getBoundingClientRect();
-      openMenu({ kind: 'trigger', groups: sourcesFor(m[2]), query: m[3], anchor: { left: Math.max(cr.left, rect.left - 14), ox: rect.left, top: cr.bottom + 8, above: cr.top - 8 }, onPick: pickToken, legend: true,
-        legNote: m[2] === C.triggers.mention && first && C.ping ? 'First mention gets it' : '', two: m[2] === C.triggers.skill });
+      openMenu({ kind: 'trigger', groups: sourcesFor(m[2]), query: m[3], anchor: { left: Math.max(cr.left, rect.left - 14), ox: rect.left, top: cr.bottom + 8, above: cr.top - 8 }, onPick: pickToken, legend: true, two: m[2] === C.triggers.skill });
     }
     function closeTrigger() { trig = null; if (menu.kind === 'trigger') closeMenu(); }
 
@@ -505,33 +439,6 @@
       const w = t.offsetWidth; t.style.width = w + 'px'; t.dataset.gone = '1';
       tween(180, p => { t.style.width = lerp(w, 0, p) + 'px'; t.style.opacity = 1 - p; t.style.transform = `scale(${lerp(1, .85, p)})`; }, ease.out, () => { t.remove(); refresh(); });
     }
-
-    /* ---------- ping: an agent or person first is who it goes to ---------- */
-    function updateTarget() {
-      if (!C.ping) return;
-      let first = field.firstChild;
-      while (first && first.nodeType === 3 && !first.data.replace(/ /g, '').trim()) first = first.nextSibling;
-      const all = [...((C.mentions || {}).agents || []).map(x => ({ ...x, kind: 'agent' })), ...((C.mentions || {}).people || []).map(x => ({ ...x, kind: 'person' }))];
-      const t = first && first.classList && first.classList.contains('ck-tok') && /agent|person/.test(first.dataset.kind) ? all.find(x => x.id === first.dataset.id) : null;
-      if ((t && t.id) === (S.target && S.target.id)) return;
-      S.target = t;
-      if (t) {
-        const modes = C.ping.modes;
-        S.mode = t.status === 'running' && modes.includes('queue') ? 'queue' : t.kind === 'person' && modes.includes('notify') ? 'notify' : modes[0];
-        pingLabel(); pingBtn.classList.add('on');
-        tween(220, p => { pingBtn.style.opacity = p; pingBtn.style.transform = `translateX(${lerp(-6, 0, p)}px)`; }, ease.spring);
-        say(`${pingText()}${t.status === 'running' ? ', it is running' : ''}`);
-      } else { S.mode = C.ping.modes[0]; pingBtn.classList.remove('on'); }
-    }
-    function pingText() {
-      const n = S.target ? S.target.label : '';
-      return { send: `New task for ${n}`, queue: `Queue for ${n}`, steer: `Steer ${n}`, notify: `Notify ${n}` }[S.mode];
-    }
-    const pingLabel = () => {
-      roll(pingBtn, pingText());
-      const gl = pingBtn.querySelector('.gl'), html = S.target ? mark(S.target, 14) : '';
-      if (gl.dataset.id !== (S.target && S.target.id)) { gl.innerHTML = html; gl.dataset.id = S.target ? S.target.id : ''; }
-    };
 
     /* ---------- attachments ---------- */
     let seq = 0;
@@ -635,12 +542,12 @@
     }
 
     /* ---------- menus: one component for every list ---------- */
-    const menu = { open: false, kind: null, groups: [], flat: [], active: 0, moved: false, query: '', onPick: null, opener: null, stack: [], panel: null, search: false, legNote: '', anchor: null, footer: null };
-    function openMenu({ kind, groups, query = '', anchor, onPick, opener, checked, hint = '', two = false, legend = false, search = false, legNote = '', footer = null, panel = null, title = '' }) {
+    const menu = { open: false, kind: null, groups: [], flat: [], active: 0, moved: false, query: '', onPick: null, opener: null, stack: [], panel: null, search: false, anchor: null, footer: null };
+    function openMenu({ kind, groups, query = '', anchor, onPick, opener, checked, hint = '', two = false, legend = false, search = false, footer = null, panel = null, title = '' }) {
       const wasOpen = menu.open && menu.kind === kind && menu.opener === opener;
-      Object.assign(menu, { open: true, kind, groups, query, onPick, opener, checked, hint, two, legend, search, legNote, anchor, footer });
+      Object.assign(menu, { open: true, kind, groups, query, onPick, opener, checked, hint, two, legend, search, anchor, footer });
       if (!wasOpen) { menu.active = 0; menu.moved = false; menu.stack = []; menu.panel = panel; menu.title = title; [...menuEl.children].forEach(c => c.remove()); }
-      menuEl.classList.toggle('narrow', /^(model|ctx|ping)/.test(kind)); menuEl.classList.toggle('cap', kind === 'captain');
+      menuEl.classList.toggle('narrow', kind === 'model');
       menuEl.classList.toggle('trig', kind === 'trigger');
       menuEl.style.maxHeight = '';
       menuEl.classList.toggle('manual', clock.manual);
@@ -688,7 +595,7 @@
     // the list ends on a whole row, never partway into the next one; pinned legend or footer sit under it
     function fitRows(limit) {
       if (menuEl.scrollHeight <= limit) return;
-      const rows = [...menuEl.querySelectorAll('.ck-mi')], pin = menuEl.querySelector('.ck-mleg,.ck-eff');
+      const rows = [...menuEl.querySelectorAll('.ck-mi')], pin = menuEl.querySelector('.ck-mleg');
       const tail = pin ? pin.offsetHeight : 6;
       let cut = 0;
       for (const r of rows) { const b = r.offsetTop + r.offsetHeight; if (b + tail + 2 <= limit) cut = b; }
@@ -746,7 +653,6 @@
       if (menu.panel) {
         if (menu.stack.length) { const b = document.createElement('div'); b.className = 'ck-mback'; b.innerHTML = G.left + '<span></span>'; b.lastChild.textContent = menu.title || 'Back'; b.setAttribute('aria-label', 'Back'); b.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); back(); }); menuEl.appendChild(b); }
         if (menu.panel === 'custom') customPanel(menuEl);
-        if (menu.panel === 'captain') capPanel(menuEl);
         menuEl.classList.add('on'); return;
       }
       if (menu.stack.length) { const b = document.createElement('div'); b.className = 'ck-mback'; b.innerHTML = G.left + '<span></span>'; b.lastChild.textContent = menu.title || 'Back'; b.setAttribute('aria-label', 'Back'); b.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); back(); }); menuEl.appendChild(b); }
@@ -785,8 +691,7 @@
       }
       if (menu.legend && menu.flat.length && !menu.stack.length) {
         const lg = document.createElement('div'); lg.className = 'ck-mleg'; lg.setAttribute('aria-hidden', 'true');
-        lg.innerHTML = `<span><kbd>↑↓</kbd> move</span><span><kbd>↵</kbd> ${menu.kind === 'trigger' ? 'pick' : 'select'}</span>${menu.stack.length ? '<span><kbd>←</kbd> back</span>' : menu.flat.some(x => x.children) ? '<span><kbd>→</kbd> open</span>' : ''}<span><kbd>esc</kbd> close</span>${menu.legNote ? '<span class="nt"></span>' : ''}`;
-        if (menu.legNote) lg.querySelector('.nt').textContent = menu.legNote;
+        lg.innerHTML = `<span><kbd>↑↓</kbd> move</span><span><kbd>↵</kbd> ${menu.kind === 'trigger' ? 'pick' : 'select'}</span>${menu.stack.length ? '<span><kbd>←</kbd> back</span>' : menu.flat.some(x => x.children) ? '<span><kbd>→</kbd> open</span>' : ''}<span><kbd>esc</kbd> close</span>`;
         menuEl.appendChild(lg);
       }
       if (!menu.flat.length) {
@@ -826,7 +731,7 @@
     const below = el => { const r = el.getBoundingClientRect(), c = ck.getBoundingClientRect(); return { left: el.dataset.k === 'plus' ? c.left : r.left - 4, ox: r.left + r.width / 2, top: c.bottom + 8, above: c.top - 8 }; };
     function toggle(el, cfg) { if (menu.open && menu.opener === el) { closeMenu(); return; } openMenu({ ...cfg, opener: el, anchor: below(el) }); }
 
-    /* ---------- the top stack: a note, a question card, the queue ----------
+    /* ---------- the top stack: a note, the queue ----------
        Each part opens and closes on its own height, so the composer grows around it. */
     function slot(el, show) {
       if (!el || show === !el.hidden) return;
@@ -839,8 +744,8 @@
       }
     }
 
-    /* notes: offline, rate limited, stopped, the microphone, paused. One at a time. */
-    const NOTE_ICON = { offline: G.cloudOff, limit: G.clock, stopped: G.stopsq, error: G.warn, mic: G.mic, disabled: G.clock, info: G.warn };
+    /* notes: offline, rate limited, stopped, paused. One at a time. */
+    const NOTE_ICON = { offline: G.cloudOff, limit: G.clock, stopped: G.stopsq, error: G.warn, disabled: G.clock, info: G.warn };
     let noteT = null;
     function note(kind, text, opts = {}) {
       if (noteT) { anims.delete(noteT); noteT = null; }
@@ -885,11 +790,8 @@
     const canSend = () => !S.disabled && !S.limitUntil;
     // a refused send shakes once, the way a locked door answers
     function nudge() { tween(320, t => { send.style.transform = `translateX(${Math.sin(t * Math.PI * 5) * 3 * (1 - t)}px)`; }, ease.lin, () => { send.style.transform = ''; }); }
-    function placeholder() { busyLabel();
-      field.dataset.ph = S.asking ? 'Type an answer, or press a number'
-        : S.running && S.cap && S.cap.on ? 'The Captain is working. Anything you send goes to it.'
-        : S.running && C.queue ? (S.busyWho ? `${S.busyWho} is working. A follow-up sends next.` : 'Working. A follow-up sends next.') : (C.look.placeholder || '');
-    }
+    // the empty field says who gets it: the Captain, or with it off, the model you picked
+    function placeholder() { field.dataset.ph = S.running ? 'Add to the task' : C.look.placeholder || (S.cap ? 'Ask the Captain' : C.model ? 'Ask ' + modelLabel() : 'Message'); }
 
     /* ---------- queued messages: follow-ups wait in a stack you can edit, reorder, send now or drop ---------- */
     function enqueue(p, why) {
@@ -902,15 +804,15 @@
       say(`Queued${why ? ' ' + why : ''}. ${S.queue.length} waiting`); emit('queue', S.queue.map(x => x.p));
     }
     function drainQueue() {
-      if (S.running || S.offline || S.asking || !S.queue.length) return;
+      if (S.running || S.offline || !S.queue.length) return;
       const q = S.queue.shift(); renderQueue(); dispatch({ ...q.p, queued: true });
     }
     function renderQueue(added) {
       if (!qEl) return;
       const n = S.queue.length;
       if (!n) { slot(qEl, false); return; }
-      const why = S.offline ? 'sends when you’re back online' : S.running ? `sends after ${S.busyWho || 'this turn'}` : 'sending now';
-      qEl.innerHTML = `<div class="ck-qi"><div class="ck-qh">${S.running && S.busyAgent ? mark({ ...S.busyAgent, kind: 'agent', status: 'running' }, 12) : ''}<span class="n"><span class="ck-num"></span> queued</span><span class="w"></span><button type="button" class="ck-qc">Clear</button></div>` +
+      const why = S.offline ? 'sends when you’re back online' : S.running ? 'sends after this turn' : 'sending now';
+      qEl.innerHTML = `<div class="ck-qi"><div class="ck-qh"><span class="n"><span class="ck-num"></span> queued</span><span class="w"></span><button type="button" class="ck-qc">Clear</button></div>` +
         S.queue.map(q => `<div class="ck-qr" data-q="${q.id}" tabindex="0"><span class="grip" aria-hidden="true">${G.grip}</span><span class="qt"></span><span class="qa"><button type="button" data-a="edit" aria-label="Edit">${G.pen}</button><button type="button" data-a="now" aria-label="Send now">${G.up}</button><button type="button" data-a="rm" aria-label="Delete">${G.x}</button></span></div>`).join('') + '</div>';
       qEl.querySelector('.w').textContent = why;
       { const ne = qEl.querySelector('.ck-num'); digits(ne, String(S.qShown || n)); digits(ne, String(n)); S.qShown = n; }
@@ -927,7 +829,7 @@
         const a = e.target.closest('[data-a]'); if (!a) return;
         const i = idx(); if (i < 0) return;
         if (a.dataset.a === 'rm') { tween(180, p => { r.style.opacity = 1 - p; r.style.transform = `translateX(${lerp(0, 12, p)}px)`; }, ease.out, () => { S.queue.splice(idx(), 1); renderQueue(); }); say('Removed from the queue'); }
-        else if (a.dataset.a === 'now') { const q = S.queue.splice(i, 1)[0]; renderQueue(); dispatch({ ...q.p, mode: q.p.to.length ? 'steer' : q.p.mode }, true); }
+        else if (a.dataset.a === 'now') { const q = S.queue.splice(i, 1)[0]; renderQueue(); dispatch(q.p); }
         else if (a.dataset.a === 'edit') editRow(r, i);
       });
       r.addEventListener('dblclick', e => { if (!e.target.closest('[data-a]')) editRow(r, idx()); });
@@ -965,167 +867,9 @@
       t.addEventListener('keydown', keys); t.addEventListener('blur', blur);
     }
 
-    /* ---------- questions: an agent asks, the card pages through them, keyboard first ---------- */
-    function ask(qs, opt = {}) {
-      if (!C.questions) return Promise.resolve([]);
-      const list = Array.isArray(qs) ? qs : [qs];
-      const agents = (C.mentions || {}).agents || [];
-      const from = opt.from ? agents.find(a => a.id === opt.from || a.label === opt.from) : S.lastTarget;
-      return new Promise(res => {
-        S.asking = { qs: list.map(q => typeof q === 'string' ? { text: q } : q), i: 0, act: 0, answers: [], from: from ? from.label : (opt.from || ''), who: from, res };
-        placeholder(); renderAsk(0); say(`${S.asking.from || 'The agent'} asks: ${S.asking.qs[0].text}`);
-      });
-    }
-    function renderAsk(dir) {
-      const A = S.asking; if (!A) { slot(askEl, false); return; }
-      const h0 = askEl.hidden ? 0 : askEl.offsetHeight;
-      const q = A.qs[A.i], n = A.qs.length, opts = q.options || [];
-      const whoMark = A.who ? mark({ ...A.who, kind: 'agent' }, 14) : providerMark(C.model ? C.model.options.find(x => x.id === S.model) : null);
-      askEl.innerHTML = `<div class="ck-ai"><div class="ck-ah"><span class="wm">${whoMark}</span><span class="ck-aq"></span>${busyEl && !busyEl.hidden ? '' : `${n > 1 ? `<span class="pg">${A.i + 1}/${n}</span>` : ''}${n > 1 ? `<button type="button" class="nav" data-d="-1" aria-label="Previous question"${A.i ? '' : ' disabled'}>${G.left}</button><button type="button" class="nav" data-d="1" aria-label="Next question"${A.i < n - 1 ? '' : ' disabled'}>${G.right}</button>` : ''}<button type="button" class="skip">Skip<kbd>esc</kbd></button>`}</div>` +
-        `<div class="ck-ab">${opts.length ? `<div class="ck-ao" role="listbox">${opts.map((o, j) => `<div class="ck-aopt" role="option" data-j="${j}"><kbd>${j + 1}</kbd><span class="l"></span><span class="d"></span></div>`).join('')}</div>` : ''}</div></div>`;
-      askEl.setAttribute('aria-label', `${A.from || 'Claude'} asks`);
-      askEl.querySelector('.ck-aq').textContent = q.text;
-      askEl.querySelectorAll('.ck-aopt').forEach((r, j) => { const o = opts[j]; r.querySelector('.l').textContent = typeof o === 'string' ? o : o.label; r.querySelector('.d').textContent = (o && o.desc) || ''; });
-      paintAsk(); busyLabel();
-      askEl.querySelectorAll('.ck-aopt').forEach(r => { r.addEventListener('mousedown', e => { e.preventDefault(); A.act = +r.dataset.j; pickOption(); }); r.addEventListener('mousemove', () => { A.act = +r.dataset.j; paintAsk(); }); });
-      askEl.querySelectorAll('.nav').forEach(b => b.addEventListener('mousedown', e => { e.preventDefault(); page(+b.dataset.d); }));
-      const sk = askEl.querySelector('.skip'); if (sk) sk.addEventListener('mousedown', e => { e.preventDefault(); answer(null); });
-      if (askEl.hidden) slot(askEl, true);
-      else if (dir) {
-        const b = askEl.querySelector('.ck-ab');
-        askEl.style.height = ''; const h1 = askEl.offsetHeight; askEl.style.height = h0 + 'px';
-        tween(300, p => { const s = Math.min(1, p); b.style.transform = `translateX(${lerp(18 * dir, 0, s)}px)`; b.style.opacity = Math.min(1, p * 1.8); askEl.style.height = lerp(h0, h1, s) + 'px'; }, ease.spring, () => { b.style.transform = ''; askEl.style.height = ''; bodyH = body.offsetHeight; drawShape(); });
-      }
-      drawShape();
-    }
-    // while a turn runs, the question's place in the set and Skip live in the status line, so the card holds only the question
-    function busyLabel() { ck.classList.toggle('asking', !!S.asking); if (!busyEl || busyEl.hidden) return; const w = busyEl.querySelector('.w'), A = S.asking, b = busyEl.querySelector('.bstop');
-      if (w) w.textContent = A ? (A.qs.length > 1 ? `Question ${A.i + 1} of ${A.qs.length}` : 'Waiting for you') : S.busyAgent ? S.busyAgent.label : 'Working';
-      if (b) { b.textContent = A ? 'Skip' : 'Stop'; b.setAttribute('aria-label', A ? 'Skip this question (Esc)' : 'Stop'); } }
-    function paintAsk() { const A = S.asking; askEl.querySelectorAll('.ck-aopt').forEach((r, j) => r.classList.toggle('act', j === A.act)); }
-    function page(d) { const A = S.asking; const j = A.i + d; if (j < 0 || j >= A.qs.length) return; A.i = j; A.act = 0; renderAsk(d); }
-    function pickOption() {
-      const A = S.asking, q = A.qs[A.i], o = (q.options || [])[A.act]; if (!o) return;
-      const r = askEl.querySelector(`.ck-aopt[data-j="${A.act}"]`); r.classList.add('hit');
-      after(130, () => answer({ option: typeof o === 'string' ? o : (o.id || o.label) }));
-    }
-    function answer(val) {
-      const A = S.asking; if (!A) return;
-      A.answers[A.i] = val; emit('answer', { index: A.i, question: A.qs[A.i], answer: val });
-      if (A.answers.filter(x => x !== undefined).length >= A.qs.length) { S.asking = null; slot(askEl, false); placeholder(); emit('answers', A.answers); A.res(A.answers); say('Answers sent'); drainQueue(); return; }
-      let j = A.i + 1; while (j < A.qs.length && A.answers[j] !== undefined) j++;
-      if (j >= A.qs.length) j = A.answers.findIndex((x, k) => x === undefined && k < A.qs.length);
-      A.i = j; A.act = 0; renderAsk(1); say(`${A.qs[A.i].text}`);
-    }
-    // keys while a question is open: digits pick, arrows move, Enter answers, Escape skips
-    function askKeys(e) {
-      const A = S.asking; if (!A) return false;
-      const empty = isEmpty(), opts = A.qs[A.i].options || [];
-      if (empty && /^[1-9]$/.test(e.key) && +e.key <= opts.length) { e.preventDefault(); A.act = +e.key - 1; paintAsk(); pickOption(); return true; }
-      if (empty && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && opts.length) { e.preventDefault(); A.act = (A.act + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; paintAsk(); return true; }
-      if (empty && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && A.qs.length > 1) { e.preventDefault(); page(e.key === 'ArrowLeft' ? -1 : 1); return true; }
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        if (!empty) { const text = serialize().text; noSettle = true; field.innerHTML = ''; refresh(); noSettle = false; answer({ text }); }
-        else if (opts.length) pickOption();
-        return true;
-      }
-      if (e.key === 'Escape' && !menu.open) { e.preventDefault(); answer(null); return true; }
-      return false;
-    }
-
-    /* ---------- voice: tap to toggle, hold to talk; a live waveform, a timer, cancel and done ---------- */
-    let rec = null;
-    function wireVoice(btn) {
-      let holdT = null, held = false, viaPointer = false;
-      btn.addEventListener('pointerdown', e => { if (e.button) return; viaPointer = true; held = false; if (rec) return; holdT = setTimeout(() => { held = true; startVoice('hold'); }, 280); });
-      const release = keep => { clearTimeout(holdT); if (held) { held = false; stopVoice(keep); return true; } return false; };
-      btn.addEventListener('pointerup', () => { if (release(true)) return; if (rec) stopVoice(true); else startVoice('tap'); });
-      btn.addEventListener('pointerleave', () => release(true));
-      btn.addEventListener('click', e => { if (viaPointer) { viaPointer = false; return; } if (rec) stopVoice(true); else startVoice('tap'); });
-    }
-    async function startVoice(mode) {
-      if (rec || S.disabled) return;
-      const V = typeof C.voice === 'object' && C.voice ? C.voice : {};
-      rec = { mode, t0: clock.now(), bars: new Array(VBARS).fill(0), last: 0, text: '', sim: !!V.simulate || clock.manual || V.live === false };
-      showVoice(true);
-      if (rec.sim) return;
-      const r = rec;
-      if (typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return failVoice('none');
-      try { r.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-      catch (err) { return failVoice(err && (err.name === 'NotAllowedError' || err.name === 'SecurityError') ? 'denied' : 'none'); }
-      if (rec !== r) { r.stream.getTracks().forEach(t => t.stop()); return; }
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) { r.ac = new AC(); r.an = r.ac.createAnalyser(); r.an.fftSize = 512; r.ac.createMediaStreamSource(r.stream).connect(r.an); r.buf = new Uint8Array(r.an.fftSize); }
-      if (V.transcribe && window.MediaRecorder) { r.chunks = []; r.mr = new MediaRecorder(r.stream); r.mr.ondataavailable = e => r.chunks.push(e.data); r.mr.start(); }
-      else {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SR) { r.sr = new SR(); r.sr.interimResults = true; r.sr.continuous = true; r.sr.onresult = ev => { r.text = [...ev.results].map(x => x[0].transcript).join(' ').trim(); const vt = voiceEl.querySelector('.vt'); if (vt) vt.textContent = r.text; }; try { r.sr.start(); } catch (e) {} }
-      }
-    }
-    function failVoice(kind) {
-      const r = rec; rec = null; if (r && r.stream) r.stream.getTracks().forEach(t => t.stop());
-      showVoice(false);
-      const b = ck.querySelector('[data-k="voice"]'); if (b) { b.classList.add('nomic'); after(4000, () => b.classList.remove('nomic')); }
-      note('mic', kind === 'denied' ? 'Microphone access is blocked. Allow it in the site settings, then try again.' : 'No microphone found. Plug one in, or type instead.', { ms: 6000 });
-    }
-    async function stopVoice(keep) {
-      const r = rec; if (!r) return; rec = null; showVoice(false);
-      if (r.sr) try { r.sr.stop(); } catch (e) {}
-      const stopAll = () => { if (r.stream) r.stream.getTracks().forEach(t => t.stop()); if (r.ac) r.ac.close(); };
-      if (!keep) { stopAll(); say('Recording discarded'); return; }
-      let text = r.text;
-      if (r.mr) {
-        r.mr.stop(); await new Promise(res => { r.mr.onstop = res; }); stopAll();
-        note('info', 'Turning that into text…');
-        try { text = await C.voice.transcribe(new Blob(r.chunks, { type: r.mr.mimeType })); note(null); }
-        catch (e) { note('error', 'Could not turn that into text. Try again.', { ms: 4000 }); return; }
-      } else stopAll();
-      if (!text && r.sim) text = (C.voice && C.voice.demoText) || 'Check why the field drops the first key after a paste';
-      if (!text && !r.sim && !r.sr && !r.mr) { note('mic', 'This browser can’t turn speech into text. Pass voice.transcribe to use your own service.', { ms: 6000 }); return; }
-      if (!text) { note('mic', 'Nothing came through. Try again a little closer to the mic.', { ms: 4000 }); return; }
-      typeIn(text);
-    }
-    // the transcript writes itself into the field instead of appearing all at once
-    function typeIn(text) {
-      field.focus(); placeEnd();
-      const tn = document.createTextNode((needsSpace() ? ' ' : '') + ''), full = tn.data + text;
-      const r = getSelection().getRangeAt(0); r.insertNode(tn); placeEnd();
-      tween(Math.min(900, 180 + text.length * 12), p => { tn.data = full.slice(0, Math.round(p * full.length)); if (document.activeElement === field) placeEnd(); }, ease.out, () => { tn.data = full; placeEnd(); refresh(); say('Transcript added'); });
-    }
-    const VBARS = 240;
-    function showVoice(on) {
-      const b = ck.querySelector('[data-k="voice"]');
-      if (b) { b.classList.toggle('rec', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Stop recording' : 'Record a voice message'); }
-      ck.classList.toggle('recording', on); ck.classList.toggle('rec-tap', on && !(rec && rec.mode === 'hold')); send.classList.toggle('ready', !on && (!isEmpty() || S.atts.some(a => a.state !== 'err')) && canSend());
-      if (on) {
-        const hold = rec && rec.mode === 'hold';
-        // hold: one quiet strip. tap: the words get their own line, and the finish is the black square where send sits
-        voiceEl.innerHTML = hold ? `<span class="bars">${'<i></i>'.repeat(VBARS)}</span><span class="vt"></span><span class="tm">0:00</span><span class="hint">Release to finish</span>`
-          : `<div class="vt" aria-live="polite"></div><div class="vrow"><span class="bars">${'<i></i>'.repeat(VBARS)}</span><span class="tm">0:00</span><button type="button" class="vb vx">Cancel</button><button type="button" class="vb vd" title="Stop and insert the text (Enter)">Insert</button></div>`;
-        if (!hold) { voiceEl.querySelector('.vx').onmousedown = e => { e.preventDefault(); stopVoice(false); }; voiceEl.querySelector('.vd').onmousedown = e => { e.preventDefault(); stopVoice(true); }; }
-        voiceEl.hidden = false;
-        tween(240, p => { voiceEl.style.opacity = Math.min(1, p * 1.5); voiceEl.style.transform = `translateY(${lerp(4, 0, p)}px)`; }, ease.out, () => { voiceEl.style.transform = ''; });
-        say(hold ? 'Recording. Release to finish' : 'Recording. Enter finishes, Escape cancels');
-      } else if (!voiceEl.hidden) tween(160, p => { voiceEl.style.opacity = 1 - p; }, ease.out, () => { voiceEl.hidden = true; voiceEl.style.opacity = ''; });
-    }
-    function voiceTick(now) {
-      if (!rec || voiceEl.hidden) return;
-      const s = Math.floor((now - rec.t0) / 1000);
-      const tm = voiceEl.querySelector('.tm'); if (tm) tm.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-      if (s >= ((C.voice && C.voice.maxSeconds) || 120)) { stopVoice(true); return; }
-      if (now - rec.last < 60) return; rec.last = now;
-      let lvl;
-      if (rec.an) { rec.an.getByteTimeDomainData(rec.buf); let sum = 0; for (const v of rec.buf) sum += (v - 128) * (v - 128); lvl = Math.min(1, Math.sqrt(sum / rec.buf.length) / 40); }
-      else { const t = now / 1000, k = Math.floor(now / 60); lvl = Math.max(.06, (.35 + .45 * Math.abs(Math.sin(t * 3.1)) * Math.abs(Math.sin(t * .9 + 1))) * (.55 + .45 * ((k * 2654435761 >>> 0) % 100) / 100)); if (Math.sin(t * 1.3) > .94) lvl *= .35; }
-      rec.bars.push(lvl); rec.bars.shift();
-      if (rec.sim) { const words = ((C.voice && C.voice.demoText) || 'Check why the field drops the first key after a paste').split(' '), n = Math.min(words.length, Math.floor((now - rec.t0) / 380)); const vt = voiceEl.querySelector('.vt'); if (vt && n) vt.textContent = words.slice(0, n).join(' '); }
-      voiceEl.querySelectorAll('.bars i').forEach((b, i) => { const v = Math.round(rec.bars[i] * 11); b.style.height = v ? (2 + v * 2) + 'px' : ''; b.style.opacity = v ? 1 : ''; });
-    }
-
-    /* ---------- the model picker: grouped by provider, searchable, effort, and a custom endpoint ---------- */
+    /* ---------- the model picker: grouped by provider, searchable, and a custom endpoint ---------- */
     function modelItems() {
-      const M = C.model, opts = M.options.map(o => ({ ...o, icon: providerMark(o), meta: [o.context, o.price].filter(Boolean).join(' · ') }));
+      const M = C.model, opts = M.options.map(o => ({ ...o, icon: providerMark(o), desc: '' }));
       const provs = [...new Set(opts.map(o => o.provider).filter(Boolean))];
       const groups = provs.length ? provs.map(p => { const its = opts.filter(o => o.provider === p); return { label: p, mark: its[0].icon, items: its.map(o => ({ ...o, icon: '' })) }; }).concat(opts.some(o => !o.provider) ? [{ label: 'Other', items: opts.filter(o => !o.provider) }] : []) : [{ items: opts }];
       if (M.custom) groups.push({ label: '', items: [{ id: '__custom', label: 'Add a custom model', desc: 'OpenAI-compatible API', icon: G.plus, panel: 'custom' }] });
@@ -1137,21 +881,9 @@
     }
     function setModel(id) {
       S.model = id; const b = ck.querySelector('[data-k="model"]'); if (!b) return;
-      roll(b, modelLabel());
+      roll(b, modelLabel()); placeholder();
       const o = C.model.options.find(x => x.id === id); swapIcon(b, providerMark(o));
       emit('change', payload());
-    }
-    function effortFooter(el) {
-      const E = C.model.effort; if (!E) return;
-      const f = document.createElement('div'); f.className = 'ck-eff';
-      f.innerHTML = `<span>Effort</span><span class="ck-seg">${E.map(x => `<button type="button" data-e="${esc(x)}" class="${x === S.effort ? 'on' : ''}">${esc(x[0].toUpperCase() + x.slice(1))}</button>`).join('')}</span>`;
-      f.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); setEffort(b.dataset.e); }));
-      el.appendChild(f);
-    }
-    function setEffort(x) {
-      S.effort = x; menuEl.querySelectorAll('.ck-eff button').forEach(b => b.classList.toggle('on', b.dataset.e === x));
-      const ef = ck.querySelector('[data-k="model"] .ef'); if (ef) { ef.textContent = x; tween(220, p => { ef.style.transform = `translateY(${lerp(5, 0, p)}px)`; ef.style.opacity = p; }, ease.spring); }
-      say(`Effort ${x}`); emit('change', payload());
     }
     function customPanel(el) {
       el.insertAdjacentHTML('beforeend', `<div class="ck-form"><label>Name<input data-f="name" placeholder="My fine-tune" autocomplete="off"></label><label>Endpoint<input data-f="url" placeholder="https://api.example.com/v1" inputmode="url" autocomplete="off"></label><label>API key<input data-f="key" type="password" placeholder="Kept in this browser, never in the payload" autocomplete="off"></label><div class="ck-ferr" aria-live="polite"></div><button type="button" class="ck-fbtn">Add model</button></div>`);
@@ -1171,74 +903,6 @@
       setTimeout(() => { const i = f.querySelector('input'); if (i) i.focus(); }, 0);
     }
 
-    /* ---------- the Captain: one lead that plans and fans the work out to a swarm ---------- */
-    const AUTO = { ask: ['Ask me', 'Asks before each step that writes'], risk: ['On risk', 'Asks only before deletes, deploys and spend'], full: ['Full send', 'Never stops to ask; you can still stop it'] };
-    const nlab = n => n >= 1000 ? (n / 1000) + 'k' : String(n);
-    const usd = v => v >= 10 ? '$' + Math.round(v) : '$' + (+v).toFixed(2).replace(/\.00$/, '');
-    function capLabel() {
-      const b = ck.querySelector('[data-k="captain"]'); if (!b || !S.cap) return;
-      const on = S.cap.on, ic = b.querySelector('.ic');
-      const html = on ? mark({ id: 'captain', kind: 'agent', glyph: 'captain', color: 'currentColor' }, 14) : G.chat;
-      if (!ic.innerHTML) ic.innerHTML = html; else swapIcon(b, html);
-      const v = b.querySelector('.v > span'), lab = on ? 'Captain' : 'One agent';
-      if (v.textContent && v.textContent !== lab) roll(b, lab); else v.textContent = lab;
-      const n = b.querySelector('.n'); n.hidden = !on; if (on) digits(n, '×' + nlab(S.cap.size));
-      b.setAttribute('aria-label', on ? `Captain, ${S.cap.size} agents, ${AUTO[S.cap.autonomy][0]}, budget ${usd(S.cap.budget)}` : 'One agent');
-    }
-    function capSet(k, v) {
-      S.cap[k] = v; capLabel(); meterPaint();
-      if (menu.open && menu.panel === 'captain') { const sc = menuEl.scrollTop; render(); menuEl.scrollTop = sc; }
-      emit('captain', { ...S.cap, types: S.cap.types.slice() }); emit('change', payload());
-    }
-    function capPanel(el) {
-      const K = C.captain, T = S.cap, seg = (k, opts, lab) => `<span class="ck-seg" role="radiogroup" aria-label="${lab}">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${String(T[k]) === String(v)}" data-ck="${k}" data-v="${esc(String(v))}" class="${String(T[k]) === String(v) ? 'on' : ''}">${esc(l)}</button>`).join('')}</span>`;
-      const types = (K.allTypes || Object.keys(TYPES).filter(t => t !== 'captain'));
-      const box = document.createElement('div'); box.className = 'ck-capp';
-      box.innerHTML = `
-        <div class="ck-cr"><span class="l">Lead</span>${seg('on', [[true, 'Captain'], [false, 'One agent']], 'Lead')}</div>
-        <div class="ck-capb"${T.on ? '' : ' hidden'}>
-          <div class="ck-cr"><span class="l">Swarm</span>${seg('size', (K.sizes || [6, 12, 24]).map(n => [n, nlab(n)]), 'Swarm size')}</div>
-          <div class="ck-cr two"><span class="l">Autonomy</span>${seg('autonomy', Object.keys(AUTO).map(k => [k, AUTO[k][0]]), 'Autonomy')}<span class="d">${esc(AUTO[T.autonomy][1])}</span></div>
-          <div class="ck-cr two"><span class="l">Budget</span>${seg('budget', (K.budgets || [1, 2, 5]).map(n => [n, usd(n)]), 'Budget cap')}<span class="d">${S.spend.usd ? `${usd(S.spend.usd)} spent so far, stops at ${usd(T.budget)}` : `Stops and asks at ${usd(T.budget)}`}</span></div>
-          <div class="ck-ch">Agents it may use</div>
-          <div class="ck-ctypes">${types.map(t => `<button type="button" class="ck-ct" data-t="${esc(t)}" role="switch" aria-checked="${T.types.includes(t)}">${mark({ id: t, kind: 'agent', glyph: (TYPES[t] || {}).glyph, color: (TYPES[t] || {}).color }, 14)}<span class="lab">${esc(typeLabel(t))}</span><span class="ck-sw${T.types.includes(t) ? ' on' : ''}"><i></i></span></button>`).join('')}</div>
-        </div>`;
-      box.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', e => {
-        e.preventDefault(); e.stopPropagation();
-        const kb = !e.detail, k = b.dataset.ck, raw = b.dataset.v, v = k === 'on' ? raw === 'true' : k === 'autonomy' ? raw : +raw;
-        capSet(k, v); say(k === 'on' ? (v ? 'Captain leads, with a swarm' : 'One agent') : k === 'size' ? `Swarm of ${v}` : k === 'budget' ? `Budget ${usd(v)}` : AUTO[v][0]);
-        // the panel re-rendered: keep keyboard focus on the same control
-        if (kb) { const nb = menuEl.querySelector(`[data-ck="${k}"][data-v="${CSS.escape(String(v))}"]`); if (nb) nb.focus(); }
-      }));
-      box.querySelectorAll('.ck-ct').forEach(b => b.addEventListener('click', e => {
-        e.preventDefault(); e.stopPropagation();
-        const t = b.dataset.t, has = T.types.includes(t);
-        if (has && T.types.length === 1) { say('The Captain needs at least one kind of agent'); return; }
-        const sw = b.querySelector('.ck-sw'); sw.classList.toggle('on', !has); b.setAttribute('aria-checked', String(!has));
-        S.cap.types = has ? T.types.filter(x => x !== t) : T.types.concat(t);
-        emit('captain', { ...S.cap, types: S.cap.types.slice() }); emit('change', payload()); say(`${typeLabel(t)} agents ${has ? 'off' : 'on'}`);
-      }));
-      box.addEventListener('mousedown', e => { e.stopPropagation(); if (e.target.closest('button')) e.preventDefault(); });
-      // keyboard: Tab moves through the panel, Escape closes it and returns to the Captain control
-      box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const o = menu.opener; closeMenu(); if (o) o.focus(); } });
-      el.appendChild(box);
-    }
-    // the meter: tokens and spend by the model picker; it warns near the cap and turns red past it
-    function meterPaint() {
-      const m = ck.querySelector('.ck-meter'); if (!m) return;
-      const cap = S.cap && S.cap.on ? S.cap.budget : (C.meter && C.meter.budget) || 0, u = S.spend.usd, k = S.spend.tokens;
-      m.hidden = !u && !k && !(C.meter && C.meter.always);
-      digits(m.querySelector('.tk'), k >= 1e6 ? (k / 1e6).toFixed(1) + 'M' : k >= 1e3 ? (k / 1e3).toFixed(k >= 1e5 ? 0 : 1) + 'k' : String(k));
-      digits(m.querySelector('.c'), usd(u) + (cap ? ' / ' + usd(cap) : ''));
-      m.classList.toggle('warn', !!cap && u >= cap * .8 && u < cap); m.classList.toggle('over', !!cap && u >= cap);
-      m.title = `${k.toLocaleString()} tokens, ${usd(u)} spent${cap ? `, cap ${usd(cap)}` : ''}`;
-    }
-    function setSpend(o) {
-      const was = S.spend.usd, cap = S.cap && S.cap.on ? S.cap.budget : 0;
-      S.spend = { usd: o.usd != null ? o.usd : S.spend.usd, tokens: o.tokens != null ? o.tokens : S.spend.tokens };
-      meterPaint();
-      if (cap && was < cap && S.spend.usd >= cap) { emit('budget', { ...S.spend, cap }); say(`Budget of ${usd(cap)} reached`); }
-    }
     // a pasted link becomes a card: your unfurl() fills title and site, or the kit reads the URL itself
     function unfurl(url) {
       let u; try { u = new URL(url); } catch (e) { document.execCommand('insertText', false, url); return; }
@@ -1299,11 +963,9 @@
     function wire() {
       field.addEventListener('keydown', e => {
         if (e.isComposing || e.keyCode === 229 || S.composing) return;
-        if (rec) { if (e.key === 'Enter') { e.preventDefault(); stopVoice(true); } else if (e.key === 'Escape') { e.preventDefault(); stopVoice(false); } else if (!e.metaKey && !e.ctrlKey) e.preventDefault(); return; }
         if (S.lifting && !e.metaKey && !e.ctrlKey && e.key !== 'Escape') { e.preventDefault(); return; }
         if (menu.open && menuKeys(e)) return;
-        if (S.asking && askKeys(e)) return;
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (e.altKey && S.target && C.ping && C.ping.modes.includes('steer')) { S.mode = 'steer'; pingLabel(); } submit(); return; }
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); return; }
         if ((e.metaKey || e.ctrlKey) && e.key === '.') { e.preventDefault(); stop(); return; }
         if (e.key === 'Escape' && S.running) { e.preventDefault(); stop(); say('Stopped'); return; }
         // up in an empty field brings back the last message to edit
@@ -1351,7 +1013,6 @@
       ck.addEventListener('dragover', e => e.preventDefault());
       ck.addEventListener('drop', e => { e.preventDefault(); depth = 0; ck.classList.remove('drop'); [...(e.dataTransfer?.files || [])].forEach(f => attachFile(f)); });
       send.addEventListener('click', () => S.face === 'stop' ? stop() : submit());
-      const micBtn = ck.querySelector('[data-k="voice"]'); if (micBtn) wireVoice(micBtn);
       const fileIn = ck.querySelector('input[type=file]');
       fileIn.addEventListener('change', e => { [...e.target.files].forEach(f => attachFile(f)); e.target.value = ''; });
 
@@ -1360,43 +1021,21 @@
       const modelBtn = ck.querySelector('[data-k="model"]');
       if (modelBtn) modelBtn.addEventListener('click', () => toggle(modelBtn, {
         kind: 'model', two: false, checked: S.model, groups: modelItems(), search: C.model.search != null ? !!C.model.search : C.model.options.length > 4,
-        footer: C.model.effort ? effortFooter : null,
         onPick: it => { closeMenu(); setModel(it.id); say(`Model ${it.label}`); },
       }));
-      const capBtn = ck.querySelector('[data-k="captain"]');
-      if (capBtn) capBtn.addEventListener('click', e => {
-        toggle(capBtn, { kind: 'captain', groups: [], panel: 'captain', title: 'Captain', onPick: () => {} });
-        // opened from the keyboard: focus goes into the panel, on the control that is on
-        if (!e.detail && menu.open && menu.kind === 'captain') { const f = menuEl.querySelector('.ck-capp .on') || menuEl.querySelector('.ck-capp button'); if (f) f.focus(); }
-      });
-      if (pingBtn) pingBtn.addEventListener('click', () => toggle(pingBtn, {
-        kind: 'ping', checked: S.mode,
-        groups: [{ label: S.target ? (S.target.status === 'running' ? `${S.target.label} is running` : `How ${S.target.label} gets it`) : '', items: C.ping.modes.map(m => ({ id: m, label: MODE_LABEL[m] })) }],
-        onPick: it => { S.mode = it.id; pingLabel(); closeMenu(); say(MODE_LABEL[it.id]); },
-      }));
-      ck.querySelectorAll('[data-ctx]').forEach(b => b.addEventListener('click', () => {
-        const c = C.context.find(x => x.id === b.dataset.ctx);
-        const items = optionsOf(c, S.ctx).map(o => typeof o === 'string' ? { id: o, label: o } : o).map(o => ({ ...o, icon: o.icon || (c.id === 'sandbox' || c.id === 'target' ? iconFor(c, o.id, o) : '') }));
-        toggle(b, {
-          kind: 'ctx-' + c.id, checked: S.ctx[c.id], groups: [{ label: typeof c.heading === 'function' ? c.heading(S.ctx) : String(c.heading || c.label).replace('{' + c.dependsOn + '}', S.ctx[c.dependsOn] || ''), items }],
-          onPick: it => {
-            S.ctx[c.id] = it.id; closeMenu(); roll(b, ctxLabel(c, it.id)); swapIcon(b, iconFor(c, it.id, it));
-            // a slot that depends on this one resets to its first option
-            C.context.filter(d => d.dependsOn === c.id).forEach(d => {
-              const opts = optionsOf(d, S.ctx).map(o => o.id || o);
-              S.ctx[d.id] = opts[0]; roll(ck.querySelector(`[data-ctx="${d.id}"]`), ctxLabel(d, opts[0]));
-            });
-            say(`${c.label} ${it.label}`); emit('change', payload());
-          },
-        });
-      }));
+      if (capBtn) capBtn.addEventListener('click', () => { setCaptain(!S.cap); say(S.cap ? 'Captain on' : 'Captain off'); });
+    }
+    // the Captain switch: on, the Captain plans and fans the work out; off, one agent takes it
+    function setCaptain(on) {
+      if (S.cap === null || S.cap === !!on) return;
+      S.cap = !!on; capBtn.setAttribute('aria-pressed', String(S.cap)); placeholder();
+      emit('captain', S.cap); emit('change', payload());
     }
     function swapIcon(b, html) {
       const ic = b.querySelector('.ic'); if (!ic || ic.innerHTML === html) return;
       ic.innerHTML = html; tween(260, p => { ic.style.transform = `scale(${lerp(.6, 1, p)})`; ic.style.opacity = Math.min(1, p * 2); }, ease.spring, () => { ic.style.transform = ''; });
     }
     function docKeys(e) {
-      if (rec && ck.contains(document.activeElement) && document.activeElement !== field && (e.key === 'Escape' || e.key === 'Enter')) { e.preventDefault(); stopVoice(e.key === 'Enter'); return; }
       if (menu.open && menu.kind !== 'trigger' && document.activeElement !== field && !menuEl.contains(document.activeElement) && ck.isConnected) menuKeys(e);
     }
     function docDown(e) { if (menu.open && !menuEl.contains(e.target) && !(menu.opener && menu.opener.contains(e.target))) closeMenu(); }
@@ -1405,7 +1044,6 @@
       const A = C.attachments || {}, P2 = C.plus || {}, add = [];
       if (A.image || A.file) add.push({ id: 'attach', icon: A.file ? G.file : G.image, label: 'Attach a file', desc: A.image && A.file ? 'Images, PDFs, code' : A.image ? 'Images and screenshots' : 'Docs and code' });
       if ((C.mentions || {}).files && C.mentions.files.length && C.triggers.mention) add.push({ id: 'files', icon: G.repo, label: 'Files and folders', desc: 'Mention from the repo' });
-      if (A.recording) { add.push({ id: 'screen', icon: G.screen, label: 'Record screen', desc: 'Show the bug instead' }); add.push({ id: 'audio', icon: G.mic, label: 'Record audio', desc: 'Say it instead of typing' }); }
       const ctx = [];
       if (P2.connectors && P2.connectors.length) {
         const on = P2.connectors.filter(c => { const s = connState(c); return s.on && s.status === 'connected'; }), bad = P2.connectors.filter(c => /auth|error/.test(connState(c).status)).length;
@@ -1427,8 +1065,6 @@
       else if (it.kind === 'skillpick') { ins(C.triggers.skill + it.id); if (trig) pickToken({ ...it, kind: 'skill' }); }
       else if (it.kind === 'doc') addAtt({ kind: 'file', name: it.label, size: it.size || 'recent' });
       else if (it.kind === 'log') addAtt({ kind: 'log', name: it.label, size: it.size || 'log', first: it.first || '' });
-      else if (it.id === 'audio') { startVoice('tap'); return; }
-      else if (it.id === 'screen') say('Recording asks the browser for screen access');
       field.focus();
     }
     function placeEnd() { const r = document.createRange(); r.selectNodeContents(field); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
@@ -1451,12 +1087,10 @@
       return {
         version: 1, text, tokens,
         attachments: S.atts.filter(a => a.state !== 'err').map(a => ({ kind: a.kind, name: a.name, size: a.size, ...(a.remote ? { url: a.remote } : {}) })),
-        to: S.target ? [{ id: S.target.id, kind: S.target.kind }] : [],
-        mode: S.target ? S.mode : 'send',
+        mode: 'send',
         ...(skill ? { skill: { id: skill.id } } : {}),
-        ...(S.model ? { model: { id: S.model, ...(S.effort ? { effort: S.effort } : {}) } } : {}),
-        ...(C.context && C.context.length ? { context: { ...S.ctx } } : {}),
-        ...(S.cap && S.cap.on ? { captain: { size: S.cap.size, autonomy: S.cap.autonomy, budget: S.cap.budget, types: S.cap.types.slice() } } : {}),
+        ...(S.model ? { model: { id: S.model } } : {}),
+        ...(S.cap !== null ? { captain: S.cap } : {}),
         ...((C.plus || {}).connectors && C.plus.connectors.length ? { connectors: C.plus.connectors.filter(c => { const s = S.conn[c.id]; return s && s.on && s.status === 'connected'; }).map(c => c.id) } : {}),
       };
     }
@@ -1464,18 +1098,17 @@
     /* send: the words lift away, the arrow flies out, the stop square settles in */
     function submit() {
       if (S.composing || S.lifting) return;
-      if (S.asking && !isEmpty()) { const text = serialize().text; noSettle = true; field.innerHTML = ''; refresh(); noSettle = false; answer({ text }); return; }
       if (isEmpty() && !S.atts.length) { say('Write a message first'); return; }
       if (S.atts.some(a => a.state === 'up')) { nudge(); say('Waiting for the upload to finish'); return; }
       if (S.atts.some(a => a.state === 'err')) { nudge(); say('Retry or remove the file that failed'); return; }
       const p = payload(); S.lastHTML = field.innerHTML;
       if (!p.text && !p.attachments.length) { nudge(); say('Remove the failed attachment, or add a message'); return; }
       if (!canSend()) { nudge(); say(S.disabled ? 'Sending is paused' : 'Rate limited, wait a moment'); return; }
-      // with the Captain leading, a message sent mid-run goes to it now; it decides which agent gets it
-      const toLead = S.running && S.cap && S.cap.on && !S.offline && !S.asking;
-      if (C.queue && !toLead && (S.running || S.offline || S.asking)) { enqueue(p, S.offline ? 'until you are back online' : ''); return; }
+      // with the Captain on, what you add mid-run goes to it now; it decides which agent gets it
+      const toLead = S.running && S.cap && !S.offline;
+      if (C.queue && !toLead && (S.running || S.offline)) { enqueue(p, S.offline ? 'until you are back online' : ''); return; }
       if (S.offline) { nudge(); setOffline(true); return; }
-      if (S.running && !toLead) { nudge(); say(`${S.busyWho || 'The agent'} is still working`); return; }
+      if (S.running && !toLead) { nudge(); say('Still working'); return; }
       const main = ck.querySelector('.ck-main');
       S.lifting = true;
       tween(150, q => { main.style.opacity = 1 - q * .92; main.style.transform = `translateY(${lerp(0, -6, q)}px)`; }, ease.out, () => {
@@ -1487,50 +1120,34 @@
       });
       dispatch(p);
     }
-    const allTargets = () => [...((C.mentions || {}).agents || []).map(x => ({ ...x, kind: 'agent' })), ...((C.mentions || {}).people || []).map(x => ({ ...x, kind: 'person' }))];
-    // hand the payload over; while a turn runs, a message sent now steers it instead of starting another
+    // hand the payload over; while a turn runs, what you add steers it instead of starting another
     function dispatch(p) {
       if (S.running) {
         const q = { ...p, mode: 'steer' }; S.last = q;
-        say(`Sent to ${S.busyWho || 'the agent'} now`); emit('submit', q); if (typeof C.onSubmit === 'function') C.onSubmit(q); return;
+        say('Added to the task'); emit('submit', q); if (typeof C.onSubmit === 'function') C.onSubmit(q); return;
       }
       S.last = p;
-      const ag = p.to && p.to.length ? allTargets().find(x => x.id === p.to[0].id) : null;
-      if (ag) S.lastTarget = ag;
-      busy(true, ag ? ag.label : '', ag && ag.kind === 'agent' ? ag : null);
+      busy(true);
       tween(360, t => { send.style.transform = `scale(${1 - .08 * Math.sin(Math.min(1, t * 1.6) * Math.PI) * (1 - t)})`; }, ease.lin, () => { send.style.transform = ''; });
-      say(p.to && p.to.length && S.target ? `${pingText()}, sent` : 'Sent');
+      say('Sent');
       emit('submit', p);
       if (typeof C.onSubmit === 'function') C.onSubmit(p);
       if (C.runFor !== 0) S.runT = after(C.runFor || 1600, () => finish());
     }
-    // the send face: an arrow to send, a square to stop, the arrow again to queue while it runs
+    // the send face: an arrow to send, a square to stop
     function setFace(f) {
-      if (S.face === f) return; const was = S.face; S.face = f;
+      if (S.face === f) return; S.face = f;
       const arr = send.querySelector('.arr'), sq = send.querySelector('.stop');
-      send.classList.toggle('running', f === 'stop'); send.classList.toggle('queue', f === 'queue');
-      send.setAttribute('aria-label', f === 'stop' ? 'Stop' : f === 'queue' ? 'Queue this message' : 'Send');
+      send.classList.toggle('running', f === 'stop');
+      send.setAttribute('aria-label', f === 'stop' ? 'Stop' : 'Send');
       if (f === 'stop') {
         tween(260, q => { arr.style.transform = `translateY(${lerp(0, -16, q)}px)`; arr.style.opacity = 1 - q; }, ease.out);
         tween(320, q => { sq.style.opacity = Math.min(1, q * 1.5); sq.style.transform = `scale(${lerp(.4, 1, q)})`; }, ease.spring);
-      } else if (was === 'stop') {
+      } else {
         tween(220, q => { sq.style.opacity = 1 - q; sq.style.transform = `scale(${lerp(1, .5, q)})`; arr.style.transform = `translateY(${lerp(10, 0, q)}px)`; arr.style.opacity = q; }, ease.out);
       }
     }
-    function busy(on, who, agent) {
-      S.running = on; S.busyWho = on ? (who || '') : ''; S.busyAgent = on ? agent : null; S.busyAt = clock.now();
-      setFace('send');
-      if (busyEl) {
-        if (on) { busyEl.innerHTML = `${agent ? mark({ ...agent, status: 'running' }, 14) : ''}<span class="w"></span><span class="tm ck-num"></span><button type="button" class="bstop">Stop</button>`; digits(busyEl.querySelector('.tm'), '0:00'); busyEl.querySelector('.bstop').onmousedown = e => { e.preventDefault(); if (S.asking) answer(null); else stop(); }; busyEl.querySelector('.w').textContent = agent ? agent.label : 'Working'; }
-        if (on !== !busyEl.hidden) { busyEl.hidden = !on; if (on) tween(240, p => { busyEl.style.opacity = p; busyEl.style.transform = `translateX(${lerp(-4, 0, p)}px)`; }, ease.out, () => { busyEl.style.transform = ''; }); }
-      }
-      placeholder(); renderQueue(); refresh();
-    }
-    function busyTick(now) {
-      if (!S.running || !busyEl || busyEl.hidden) return;
-      const s = Math.floor((now - S.busyAt) / 1000), tm = busyEl.querySelector('.tm');
-      digits(tm, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
-    }
+    function busy(on) { S.running = on; placeholder(); renderQueue(); refresh(); }
     function finish() {
       if (!S.running) return;
       if (S.runT) { anims.delete(S.runT); S.runT = null; }
@@ -1560,7 +1177,7 @@
       caretEl.style.left = rect.left + 'px'; caretEl.style.top = (rect.top + 1) + 'px'; caretEl.style.height = Math.max(16, rect.height - 2) + 'px';
     }
     tickers.add(caretTick);
-    const featTick = now => { limitTick(now); voiceTick(now); busyTick(now); };
+    const featTick = now => { limitTick(now); };
     tickers.add(featTick);
 
     let mq = null;
@@ -1579,15 +1196,12 @@
       get config() { return C; },
       payload,
       focus() { field.focus(); placeEnd(); },
-      clear() { closeMenu(); field.innerHTML = ''; tray.innerHTML = ''; S.atts = []; S.target = null; if (pingBtn) pingBtn.classList.remove('on'); refresh(); trayFade(); },
-      // an agent asks; resolves with one answer per question ({ option } or { text }, null when skipped)
-      ask(questions, opts) { return ask(questions, opts); },
-      // a turn your app runs: the send button becomes stop, follow-ups queue behind it
-      setBusy(on, who, ms) {
+      clear() { closeMenu(); field.innerHTML = ''; tray.innerHTML = ''; S.atts = []; refresh(); trayFade(); },
+      // a turn your app runs: send becomes Stop, and what you add goes to the task
+      setBusy(on, ms) {
         if (!on) { finish(); return; }
-        const ag = allTargets().find(x => x.id === who || x.label === who);
         if (S.running && S.runT) { anims.delete(S.runT); S.runT = null; }
-        busy(true, ag ? ag.label : (who || ''), ag && ag.kind === 'agent' ? ag : null);
+        busy(true);
         if (ms) S.runT = after(ms, () => finish());
       },
       finish() { finish(); },
@@ -1601,35 +1215,31 @@
       // add an attachment from your own source; bytes over attachments.maxMB fail the size check, fail: 1 fails the first upload
       attach(a) { addAtt({ kind: a.kind || 'file', name: a.name, size: a.size || (a.bytes ? fmt(a.bytes) : ''), bytes: a.bytes, url: a.url, fail: a.fail, error: a.error, first: a.first }); },
       insertText(t) { field.focus(); placeEnd(); document.execCommand('insertText', false, (needsSpace() ? ' ' : '') + t); refresh(); },
-      voice(on) { if (on === false) stopVoice(true); else if (!rec) startVoice('tap'); },
       setTheme(t) { C.look.theme = t; ck.dataset.theme = resolveTheme(); watchTheme(); drawShape(); },
-      // change only the look: radius, glass and depth ease to their new values, the rest switches at once
+      // change only the look: the radius eases to its new value, the rest switches at once
       look(next) {
-        const cs = getComputedStyle(ck), from = { r: parseFloat(cs.getPropertyValue('--ck-r')) || 0, g: +cs.getPropertyValue('--ck-glass') || 0, d: +cs.getPropertyValue('--ck-depth') || 0 };
+        const from = parseFloat(getComputedStyle(ck).getPropertyValue('--ck-r')) || 0;
         C.look = { ...C.look, ...next }; const L = C.look;
-        applyLook({ ...L, radius: from.r, glass: from.g, depth: from.d }); field.dataset.ph = L.placeholder || ''; watchTheme();
-        const to = { r: L.radius != null ? L.radius : 12, g: L.glass != null ? L.glass : .6, d: L.depth != null ? L.depth : .6 };
-        tween(280, p => { ck.style.setProperty('--ck-r', lerp(from.r, to.r, p) + 'px'); ck.style.setProperty('--ck-glass', lerp(from.g, to.g, p)); ck.style.setProperty('--ck-depth', lerp(from.d, to.d, p)); drawShape(); }, ease.out);
+        applyLook({ ...L, radius: from }); placeholder(); watchTheme();
+        const to = L.radius != null ? L.radius : 12;
+        tween(280, p => { ck.style.setProperty('--ck-r', lerp(from, to, p) + 'px'); drawShape(); }, ease.out);
       },
       update(next) {
-        if (rec) stopVoice(false);
         if (S.runT) { anims.delete(S.runT); S.runT = null; }
-        C = resolve(next); closeMenu(); S.atts = []; S.target = null; S.running = false; S.busyWho = ''; S.busyAgent = null; S.ctx = {}; S.offline = false; S.limitUntil = 0; S.disabled = false;
-        if (S.asking) { S.asking.res([]); S.asking = null; }
+        C = resolve(next); closeMenu(); S.atts = []; S.running = false; S.offline = false; S.limitUntil = 0; S.disabled = false;
         build(); watchTheme();
         tween(240, p => { body.style.opacity = Math.min(1, .35 + p); body.style.transform = `translateY(${lerp(3, 0, p)}px)`; }, ease.out, () => { body.style.transform = ''; body.style.opacity = ''; });
       },
       pasteFile(file, label) { attachFile(file, label); },
-      // tokens and dollars so far; the meter warns at 80% of the Captain's budget
-      spend(o) { setSpend(o || {}); },
-      get captain() { return S.cap ? { ...S.cap, types: S.cap.types.slice() } : null; },
-      setCaptain(next) { if (!S.cap) return; Object.keys(next).forEach(k => { S.cap[k] = next[k]; }); capLabel(); meterPaint(); emit('change', payload()); },
+      // the Captain switch: true, false, or null when the composer has none
+      get captain() { return S.cap; },
+      setCaptain(on) { setCaptain(on); },
       // keep a draft per thread: draft('t1') saves what is in the field and restores t1's
       draft(id) { draft(id); },
       pasteText(text) { const dt = new DataTransfer(); dt.setData('text/plain', text); field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); },
       on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); return api; },
       destroy() {
-        closeMenu(); if (rec) stopVoice(false); tickers.delete(caretTick); tickers.delete(featTick); if (mo) mo.disconnect();
+        closeMenu(); tickers.delete(caretTick); tickers.delete(featTick); if (mo) mo.disconnect();
         document.removeEventListener('keydown', docKeys); document.removeEventListener('mousedown', docDown);
         if (typeof window !== 'undefined') { window.removeEventListener('online', onNet); window.removeEventListener('offline', onNet); }
         ck.remove();
@@ -2202,7 +1812,7 @@
   }
 
   root.ComposerKit = {
-    version: '0.5.0',
+    version: '1.0.0',
     create,
     /** The conversation above the composer: user turns, streaming replies, tool calls, diffs, questions and retries. */
     thread,

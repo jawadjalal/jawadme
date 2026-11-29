@@ -77,7 +77,7 @@ td code{font-size:12px}
   <nav class="toc" aria-label="On this page"><a href="#install">Install</a><a href="#quick-start">Quick start</a><a href="#with-the-vercel-ai-sdk">With the Vercel AI SDK</a><a href="#parts">Parts</a><a href="#headless">Headless</a><a href="#theming">Theming</a><a href="#accessibility">Accessibility</a><a href="#size">Size</a><a href="#recipes">Recipes</a><a href="#develop">Develop</a></nav>
   <main>
     <h1>Composer for React</h1>
-    <p class="lede">The message box for an agent app: mentions, skills, files, a model picker, the Captain swarm control, a queue for follow-ups while a turn runs, and stop. It has a typed headless core, composable styled parts, and an adapter for the Vercel AI SDK. It is safe for SSR and the App Router, and works with React 18.2 and 19.</p>
+    <p class="lede">The message box for an agent app, and nothing else: the field (with <code>@</code> mentions and <code>/</code> skills), attach, the model, a Captain toggle, and send, which becomes stop while the Captain works. Status, spend and the plan live in your thread, not here. It has a typed headless core, composable styled parts, and an adapter for the Vercel AI SDK. It is safe for SSR and the App Router, and works with React 18.2 and 19.</p>
     <div class="cmd"><code id="cmd">npx shadcn@latest add https://jawadjalal.com/composer/r/composer.json</code><button type="button" id="copy">Copy</button></div>
 <h2 id="install">Install</h2>
 <p>With shadcn (any project with a <code>components.json</code>):</p>
@@ -129,14 +129,14 @@ export function Chat() {
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage } from &#39;ai&#39;;
 
 export async function POST(req: Request) {
-  const { messages, model, captain } = (await req.json()) as { messages: UIMessage[]; model?: string; captain?: { enabled: boolean; size: number } };
+  const { messages, model, captain } = (await req.json()) as { messages: UIMessage[]; model?: string; captain?: boolean };
   const result = streamText({ model: model ?? &#39;anthropic/claude-sonnet-5-5&#39;, messages: await convertToModelMessages(messages) });
   return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) });
 }
 </code></pre>
 <p>The adapter is typed against the shape of <code>useChat()</code>, not the package, so it adds no dependency and keeps working across AI SDK minor versions.</p>
-<p><a href="https://github.com/jawadjalal/composer/tree/main/examples/t3"><code>examples/t3</code></a> is the whole Captain family on create-t3-app: this composer, the <a href="https://github.com/jawadjalal/transcript">transcript</a> drawing the Captain&#39;s plan, swarm and tests as blocks, and the <a href="https://github.com/jawadjalal/loaders">thinking loader</a> while a turn waits, each installed from its own registry. With <code>MORPH_API_KEY</code> it streams DeepSeek V4.1 Flash on Morph (first token about 0.4 s); without, it replays a recorded Morph run with its real timings.</p>
-<pre><code class="language-tsx">&lt;CaptainComposer {...fromChat(chat)} brands={[deepseek]} thinking={&lt;Thinking size={18} /&gt;} /&gt;
+<p><a href="https://github.com/jawadjalal/composer/tree/main/examples/t3"><code>examples/t3</code></a> is the whole Captain family on create-t3-app: this composer and the <a href="https://github.com/jawadjalal/transcript">transcript</a> drawing the Captain&#39;s plan, swarm and tests as blocks, each installed from its own registry. With <code>MORPH_API_KEY</code> it streams DeepSeek V4.1 Flash on Morph (first token about 0.4 s); without, it replays a recorded Morph run with its real timings.</p>
+<pre><code class="language-tsx">&lt;CaptainComposer {...fromChat(chat)} brands={[deepseek]} agentLabel=&quot;Captain&quot; /&gt;
 </code></pre>
 <h2 id="parts">Parts</h2>
 <p>Every part reads the state from <code>Composer.Root</code>, so put them inside it in any order. Event handlers you pass to a part (<code>onKeyDown</code>, <code>onPaste</code>, <code>onClick</code>, <code>onDrop</code>...) run first; the composer&#39;s own handler runs after, unless yours calls <code>preventDefault()</code>.</p>
@@ -150,8 +150,8 @@ export async function POST(req: Request) {
   &lt;Composer.Toolbar&gt;
     &lt;Composer.AttachButton /&gt;
     &lt;Composer.ModelPicker /&gt;
+    &lt;Composer.Captain /&gt;
     &lt;Composer.Spacer /&gt;
-    &lt;Composer.Status /&gt;
     &lt;Composer.Send /&gt;
   &lt;/Composer.Toolbar&gt;
 &lt;/Composer.Root&gt;
@@ -219,7 +219,7 @@ export async function POST(req: Request) {
 <td><code>queue</code></td>
 <td><code>boolean</code></td>
 <td><code>true</code></td>
-<td>Messages sent while a turn runs wait and go out in order. After Stop or an error they keep waiting. With <code>false</code>, Enter during a turn keeps the draft.</td>
+<td>Enter while a turn runs adds the message to the task: it waits and goes out in order when the turn ends. After Stop or an error it keeps waiting. With <code>false</code>, Enter during a turn keeps the draft.</td>
 </tr>
 <tr>
 <td><code>triggers</code></td>
@@ -241,9 +241,9 @@ export async function POST(req: Request) {
 </tr>
 <tr>
 <td><code>captain</code> / <code>defaultCaptain</code> / <code>onCaptainChange</code></td>
-<td><code>CaptainSettings</code></td>
-<td>on, 12 agents, ask on risk, $2</td>
-<td>Controlled or uncontrolled.</td>
+<td><code>boolean</code></td>
+<td>on</td>
+<td>The Captain toggle. On, the Captain plans and decides the swarm; off, one agent answers.</td>
 </tr>
 <tr>
 <td><code>accept</code></td>
@@ -326,14 +326,9 @@ export async function POST(req: Request) {
 <td>Pushes what follows to the end.</td>
 </tr>
 <tr>
-<td><code>Composer.Footer</code></td>
-<td>any <code>div</code> attribute</td>
-<td>The band under the box, such as the repo and branch.</td>
-</tr>
-<tr>
 <td><code>Composer.Send</code></td>
 <td>any <code>button</code> attribute</td>
-<td>Send, Queue message, or Stop, by state.</td>
+<td>Send, and Stop while a turn runs.</td>
 </tr>
 <tr>
 <td><code>Composer.AttachButton</code></td>
@@ -348,30 +343,20 @@ export async function POST(req: Request) {
 <tr>
 <td><code>Composer.ModelPicker</code></td>
 <td><code>className</code></td>
-<td>A button and a listbox of models, with real brand marks.</td>
+<td>The model&#39;s name and mark; opens a listbox of models.</td>
 </tr>
 <tr>
 <td><code>Composer.Captain</code></td>
-<td><code>sizes</code> ([6, 12, 24, 200, 1000]), <code>budgets</code> ([1, 2, 5]), <code>types</code></td>
-<td>The Captain: one agent or a swarm, size, autonomy, budget, agent types. A non-modal dialog.</td>
-</tr>
-<tr>
-<td><code>Composer.Meter</code></td>
-<td><code>usage: { tokens?, usd? }</code></td>
-<td>Tokens and spend.</td>
-</tr>
-<tr>
-<td><code>Composer.Status</code></td>
-<td><code>label</code>, <code>thinking</code></td>
-<td>How long the turn has run, as plain type. <code>thinking</code> (a loader, say) shows until the first token.</td>
+<td><code>className</code></td>
+<td>One toggle (<code>aria-pressed</code>). The Captain decides the plan, the swarm and when to ask.</td>
 </tr>
 <tr>
 <td><code>Composer.Queue</code></td>
 <td><code>className</code></td>
-<td>Waiting messages, which can be edited or removed.</td>
+<td>Messages added during a turn, waiting for it to end; each can be edited or removed. Renders nothing when empty.</td>
 </tr>
 </tbody></table>
-<p><code>CaptainComposer</code> takes the Root props plus <code>placeholder</code>, <code>usage</code>, <code>footer</code>, <code>noCaptain</code> and <code>thinking</code>. It shows all 20 logos unless you pass <code>brands</code>.</p>
+<p><code>CaptainComposer</code> takes the Root props plus <code>placeholder</code> (by default &quot;Ask the Captain&quot;, &quot;Ask <model>&quot; with the Captain off, &quot;Add to the task&quot; while it works) and <code>noCaptain</code>. It shows all 20 logos unless you pass <code>brands</code>.</p>
 <h2 id="headless">Headless</h2>
 <p><code>useComposer(options)</code> is the whole behaviour with no markup: state, keyboard, the trigger menu, files, the queue, and announcements. It returns prop getters to spread on your own elements.</p>
 <pre><code class="language-tsx">import { useComposer } from &#39;@/components/captain-composer-core&#39;;
@@ -408,11 +393,11 @@ function Bare({ onSubmit }) {
 <h2 id="accessibility">Accessibility</h2>
 <ul>
 <li>The field is a textarea with <code>aria-autocomplete=&quot;list&quot;</code>, <code>aria-controls</code> and <code>aria-activedescendant</code> while the menu is open, so focus never leaves it.</li>
-<li>The model list is a <code>listbox</code>; the Captain is a <code>dialog</code> of radio groups (roving tabindex, arrow keys follow the reading direction in RTL) and switches.</li>
+<li>The model list is a <code>listbox</code>; the Captain is a toggle button (<code>aria-pressed</code>).</li>
 <li>A polite live region says &quot;Sent. Captain is thinking.&quot;, &quot;Captain is responding.&quot;, &quot;Captain finished.&quot;, &quot;Queued. 2 waiting.&quot; and &quot;Stopped&quot;.</li>
-<li>Escape closes the open menu or dialog and returns focus to its button; with nothing open, it stops the running turn.</li>
+<li>Escape closes the open menu and returns focus to its button; with nothing open, it stops the running turn.</li>
 <li>Touch targets grow to 44px on coarse pointers. Under <code>prefers-reduced-motion</code> every duration is 0.</li>
-<li>CI runs axe on the unit render and in Chromium, with colour contrast, in light, dark, RTL and a running turn, with each menu and the dialog open.</li>
+<li>CI runs axe on the unit render and in Chromium, with colour contrast, in light, dark, RTL and a running turn, with each menu open and the Captain off.</li>
 </ul>
 <table>
 <thead>
@@ -423,7 +408,7 @@ function Bare({ onSubmit }) {
 </thead>
 <tbody><tr>
 <td>Enter</td>
-<td>Send, or queue while a turn runs</td>
+<td>Send, or add to the task while a turn runs</td>
 </tr>
 <tr>
 <td>Shift+Enter</td>
@@ -458,13 +443,13 @@ function Bare({ onSubmit }) {
 </thead>
 <tbody><tr>
 <td><code>{ Composer, fromChat }</code>: every part and the styles, with only the logos you pass</td>
-<td>15.0 kB</td>
-<td>15 kB</td>
+<td>12.7 kB</td>
+<td>13 kB</td>
 </tr>
 <tr>
 <td><code>CaptainComposer</code> with all 20 logos</td>
-<td>22.8 kB</td>
-<td>24 kB</td>
+<td>20.6 kB</td>
+<td>21 kB</td>
 </tr>
 <tr>
 <td><code>useComposer</code> from <code>/core</code>, headless</td>

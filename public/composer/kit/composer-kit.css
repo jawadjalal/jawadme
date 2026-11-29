@@ -1,7 +1,6 @@
-/* composer-kit 0.5, MIT. One composer: mentions, skills, the + menu, attachments, model, context, routing.
-   Everything is scoped under .ck. Three dials shape the material: --ck-r (corner radius of the shell; the inner
-   parts step down from it), --ck-glass (0 to 1: how much the shell and menus frost what is behind them) and
-   --ck-depth (0 to 1: how deep the well, pickers and tray sit in the surface). */
+/* composer-kit 1.0, MIT. The message box for an agent app: the field, attach, the model, the Captain, send.
+   Everything is scoped under .ck. --ck-r sets the corner radius of the shell; the inner parts step down from it.
+   --ck-glass and --ck-depth are the material (how much the shell frosts, how deep the well sits), fixed at .6. */
 @property --ck-glass{syntax:"<number>";inherits:true;initial-value:.6}
 @property --ck-depth{syntax:"<number>";inherits:true;initial-value:.6}
 .ck{
@@ -51,7 +50,6 @@
   --ck-menu-shadow:0 1px 2px rgba(0,0,0,.45),0 16px 40px rgba(0,0,0,.55);
   color-scheme:dark;
 }
-.ck[data-density="compact"]{--ck-size:14.5px;--ck-pad:6px}
 .ck *,.ck *::before,.ck *::after{box-sizing:border-box}
 .ck *:focus,.ck *:focus-visible{outline:none}
 .ck button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
@@ -75,7 +73,7 @@
 .ck-body{position:relative;display:flex;flex-direction:column}
 .ck-main{padding:var(--ck-pad) var(--ck-pad) 0;display:flex;flex-direction:column}
 .ck-well{position:relative;border-radius:var(--ck-r-in);background:var(--ck-sink-r);box-shadow:var(--ck-sink-shadow-r);display:flex;flex-direction:column;transition:box-shadow .2s ease,background-color .2s ease}
-.ck.focus .ck-well,.ck.recording .ck-well{background:var(--ck-sink);box-shadow:var(--ck-sink-shadow)}
+.ck.focus .ck-well{background:var(--ck-sink);box-shadow:var(--ck-sink-shadow)}
 .ck.off .ck-well{opacity:.6}
 /* attachments sit in one row that scrolls sideways, fading at whichever edge has more */
 .ck-tray{scroll-snap-type:x proximity;scroll-padding:0 10px;display:flex;gap:16px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:10px 10px 4px;scrollbar-width:none;--fl:1;--fr:1;
@@ -133,36 +131,14 @@
 .ck-ctl.pick:hover,.ck-ctl.pick:focus-visible,.ck-ctl.pick[aria-expanded="true"]{background:var(--ck-hover);box-shadow:none}
 .ck-ctl.pick .ic{display:grid;place-items:center;width:14px;height:14px;color:var(--ck-ink-2)}
 .ck-ctl .pv,.ck-mi .pv{width:12px;height:12px}
-.ck-ctl .ef{font-size:12px;font-weight:400;color:var(--ck-ink-3);margin-left:-1px;display:inline-block}
-.ck.narrow .ck-ctl .ef{display:none}
 .ck-ctl .v{display:inline-grid;overflow:hidden;height:18px;line-height:18px}
 .ck-ctl .v>span{grid-area:1/1}
-.ck-ping{display:none}
-.ck-ping.pick{color:var(--ck-ink-2)}
-.ck-ping.pick:hover,.ck-ping.pick[aria-expanded="true"]{color:var(--ck-accent-ink)}
-.ck-ping .ck-gl{width:14px;height:14px}
-.ck-ping.on{display:flex}
-.ck-band{position:relative;display:flex;align-items:center;height:44px;padding:0 calc(var(--ck-pad) - 2px);gap:10px;box-shadow:inset 0 1px 0 var(--ck-rim-soft),inset 0 3px 4px -3px rgba(17,18,20,calc(.08 * var(--ck-depth)))}
-.ck[data-theme="dark"] .ck-band{box-shadow:inset 0 1px 0 rgba(0,0,0,.35),inset 0 3px 5px -3px rgba(0,0,0,calc(.5 * var(--ck-depth)))}
-.ck-band .ck-ctl{height:28px;font-size:12.5px;font-weight:400;gap:5px;padding:0 7px;color:var(--ck-ink-2)}
-.ck-band .ck-ctl .g{color:var(--ck-ink-3)}
-.ck-band .ck-ctl:hover .g{color:var(--ck-ink-2)}
 .ck-sp{flex:1}
-.ck-notchpad{width:46px;flex:none;margin-left:-10px}
-/* send sits at the end of the model row; the notch variant cuts it into the corner when a context row is under it */
-.ck-send{position:relative;flex:none;width:30px;height:30px;margin-left:2px;border-radius:var(--ck-r-chip);display:grid;place-items:center;background:var(--ck-press);color:var(--ck-ink-3);overflow:hidden;transition:background-color .16s ease,color .16s ease,transform .16s cubic-bezier(.3,1.5,.5,1)}
-.ck[data-send="round"] .ck-send{border-radius:50%}
-.ck[data-send="notch"] .ck-send{position:absolute;right:0;bottom:0;width:40px;height:40px;margin:0;border-radius:var(--ck-r-in)}
-.ck-mic.rec,.ck-mic.rec:hover{background:transparent;color:var(--ck-ink)}
-.ck.recording .ck-send{opacity:.3;pointer-events:none}
-.ck-mic.nomic{color:var(--ck-danger)}
-.ck-busy{display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;font-size:12.5px;color:var(--ck-ink-2);font-weight:500;white-space:nowrap}
-.ck-busy .tm{color:var(--ck-ink-3);font-weight:400;font-variant-numeric:tabular-nums}
+/* send sits at the end of the model row */
+.ck-send{position:relative;flex:none;width:30px;height:30px;margin-left:2px;border-radius:var(--ck-r-chip);display:grid;place-items:center;background:transparent;color:var(--ck-ink-3);overflow:hidden;transition:background-color .16s ease,color .16s ease,transform .16s cubic-bezier(.3,1.5,.5,1)}
 .ck-num{display:inline-flex;font-variant-numeric:tabular-nums}
 .ck-num .dg{display:inline-grid;overflow:hidden;height:1.25em;line-height:1.25em}
 .ck-num .dg>span{grid-area:1/1}
-.ck-busy .ck-gl{width:14px;height:14px}
-.ck.narrow .ck-busy .w{display:none}
 .ck-send:hover{transform:translateY(-1px)}
 .ck-send:active{transform:scale(.9)}
 .ck-send.ready,.ck-send.running{background:var(--ck-send);color:var(--ck-send-ink)}
@@ -220,8 +196,6 @@
 .ck-msearch{display:flex;align-items:center;gap:8px;height:32px;margin:0 0 6px;padding:0 9px;border-radius:var(--ck-r-chip);background:var(--ck-sink);box-shadow:var(--ck-sink-shadow);color:var(--ck-ink-3);cursor:text}
 .ck-msearch input{flex:1;min-width:0;height:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--ck-ink);outline:none}
 .ck-msearch input::placeholder{color:var(--ck-ink-3)}
-/* effort: a recessed segmented row pinned under the list */
-.ck-eff{position:sticky;bottom:-6px;z-index:2;display:flex;align-items:center;gap:10px;margin:6px -6px -6px;padding:7px 8px 7px 14px;font-size:12px;color:var(--ck-ink-3);box-shadow:inset 0 1px 0 var(--ck-rim-soft);background:var(--ck-surface);border-radius:0 0 var(--ck-r-menu) var(--ck-r-menu);z-index:1}
 .ck-seg{display:flex;gap:2px;margin-left:auto}
 .ck-seg button{height:24px;padding:0 8px;border-radius:max(2px,calc(var(--ck-r-chip) - 1px));font-size:12.5px;font-weight:500;color:var(--ck-ink-3);transition:background-color .14s ease,color .14s ease,box-shadow .14s ease,transform .14s cubic-bezier(.3,1.5,.5,1)}
 .ck-seg button:hover{color:var(--ck-ink)}
@@ -291,64 +265,19 @@
 .ck-qr .qa button:hover{background:var(--ck-hover);color:var(--ck-ink)}
 .ck-qr .qa button:active{transform:scale(.9)}
 .ck-qr .qa .g.arr{width:12px;height:12px}
-/* the question: docked on the input, one header line, the options as a tight list in an inset well */
-.ck-ai{padding:2px 0 0}
-.ck-ah{display:flex;align-items:center;gap:8px;min-height:30px;padding:2px 2px 2px 12px;font-size:12px;color:var(--ck-ink-3)}
-.ck-ah .wm{display:grid;place-items:center;width:14px;height:14px}
-.ck-ah .wm .ck-gl,.ck-ah .wm .g{width:14px;height:14px}
-.ck-ah .who{color:var(--ck-ink-2);font-weight:500}
-.ck-ah .pg{font-variant-numeric:tabular-nums}
-.ck-ah .nav{width:22px;height:22px;display:grid;place-items:center;border-radius:var(--ck-r-chip);color:var(--ck-ink)}
-.ck-ah .nav .g{width:12px;height:12px}
-.ck-ah .nav:hover{background:var(--ck-hover);color:var(--ck-ink)}
-.ck-ah .nav:disabled{opacity:.35;cursor:default;background:none}
-.ck-ah .skip{display:flex;align-items:center;gap:6px;height:22px;padding:0 6px;margin-left:2px;border-radius:var(--ck-r-chip);font-size:12px;font-weight:500;color:var(--ck-ink-2)}
-.ck-ah .skip kbd{font:inherit;font-weight:400;color:var(--ck-ink-3)}
-.ck-ah .skip:hover{background:var(--ck-hover);color:var(--ck-ink)}
-.ck-aq{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.35;color:var(--ck-ink);text-wrap:pretty}
-.ck-ao{display:flex;flex-direction:column;padding:0 0 4px}
-.ck-aopt{position:relative;display:flex;align-items:center;gap:10px;height:30px;padding:0 8px 0 12px;border-radius:var(--ck-r-chip);cursor:pointer;font-size:13.5px}
-.ck-aopt::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ck-sink);opacity:0;transition:opacity .08s ease}
-.ck-aopt.act::before{opacity:1}
-.ck-aopt.hit::before{opacity:1;background:var(--ck-accent-tint);box-shadow:none}
-.ck-aopt>*{position:relative}
-.ck-aopt kbd{flex:none;width:10px;font:inherit;font-size:12px;font-weight:500;color:var(--ck-ink-3);font-variant-numeric:tabular-nums;transition:color .12s ease}
-.ck-aopt.act kbd{color:var(--ck-ink)}
-.ck-aopt.hit kbd{color:var(--ck-accent-ink)}
-.ck-aopt .l{color:var(--ck-ink);font-weight:500;white-space:nowrap}
-.ck-aopt .d{color:var(--ck-ink-3);font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ck-ask{padding-bottom:0}
-/* voice: the strip lies over the well while it listens */
-.ck-voice{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 6px 0 12px;border-radius:inherit;background:var(--ck-surface);box-shadow:var(--ck-sink-shadow);z-index:2}
-.ck-voice .bars{display:flex;align-items:center;justify-content:flex-end;gap:2px;height:28px;flex:1;min-width:0;overflow:hidden}
-.ck-voice .bars i{width:2px;height:2px;background:var(--ck-ink);flex:none}
-.ck-voice .bars{gap:1px}
-.ck-voice .bars i{width:2px;height:1px;opacity:.45}
-.ck-voice .tm{flex:none;width:34px;text-align:right;font-size:12.5px;color:var(--ck-ink-2);font-variant-numeric:tabular-nums}
-.ck-voice .vt{flex:0 1 auto;max-width:40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:var(--ck-ink-3)}
-.ck-voice .hint{font-size:12px;color:var(--ck-ink-3);padding-right:6px}
-.ck-voice .vb{flex:none;display:flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:var(--ck-r-chip);font-size:12.5px;font-weight:500;color:var(--ck-ink-2);transition:background-color .12s ease,transform .14s cubic-bezier(.3,1.5,.5,1)}
-.ck-voice .vb:hover{background:var(--ck-hover);color:var(--ck-ink)}
-.ck-voice .vb:active{transform:scale(.95)}
-.ck-voice .vd{background:var(--ck-send);color:var(--ck-send-ink);border-radius:4px}
-.ck-voice .vd:hover{background:var(--ck-send);color:var(--ck-send-ink);opacity:.9}
-.ck-voice .vd .g{width:12px;height:12px}
-.ck.narrow .ck-voice .vt{display:none}
-.ck.narrow .ck-voice .vb.vx{display:none}
 
 .ck-caret{position:fixed;width:1.5px;background:var(--ck-ink);z-index:6;pointer-events:none;display:none}
 .ck-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ck.manual .ck-ctl,.ck.manual .ck-send,.ck.manual .ck-mi::before,.ck.manual .ck-well,.ck.manual .ck-sw,.ck.manual .ck-sw i,.ck.manual .ck-qr,.ck.manual .ck-aopt::before{transition:none}
+.ck.manual .ck-ctl,.ck.manual .ck-send,.ck.manual .ck-mi::before,.ck.manual .ck-well,.ck.manual .ck-sw,.ck.manual .ck-sw i,.ck.manual .ck-qr{transition:none}
 .ck.narrow .ck-tray{padding:8px 8px 4px}
 
 @media (max-width:520px){
-  .ck-band [data-ctx-hide-narrow] .v{display:none}
   .ck-menu .ck-mi .desc{display:none}
   .ck-menu .ck-mi.two .desc{display:block}
   .ck-menu.trig{min-width:280px}
 }
 @media (prefers-reduced-motion:reduce){
-  .ck-ctl,.ck-send,.ck-mi::before,.ck-att .x,.ck-well,.ck-sw,.ck-sw i,.ck-qr,.ck-qr .qa,.ck-seg button,.ck-aopt::before{transition:none}
+  .ck-ctl,.ck-send,.ck-mi::before,.ck-att .x,.ck-well,.ck-sw,.ck-sw i,.ck-qr,.ck-qr .qa,.ck-seg button{transition:none}
   .ck-mi .dots i{animation:none}
   .ck-ctl:active,.ck-send:active,.ck-send:hover{transform:none}
 }
@@ -361,7 +290,6 @@
 .ck[data-theme="dark"] .bm.dk path{fill:currentColor}
 .ck-mi .cta,.ck-ni .na{text-decoration-color:var(--ck-ink-3)}
 .ck-menu::-webkit-scrollbar{display:none}
-.ck.recording .ck-foot [data-k="plus"],.ck.recording .ck-foot [data-k="model"]{opacity:.35;pointer-events:none}
 .ck-att.img{box-shadow:none}
 .ck-att{scroll-snap-align:start}
 .ck-mi .lab{font-weight:400}
@@ -370,9 +298,7 @@
 .ck[data-theme="dark"] .ck-sw,.ck-menu[data-theme="dark"] .ck-sw{background:#3A3D42}
 .ck[data-theme="dark"] .ck-sw.on,.ck-menu[data-theme="dark"] .ck-sw.on{background:#C9CCD1}
 .ck[data-theme="dark"] .ck-sw.on i,.ck-menu[data-theme="dark"] .ck-sw.on i{background:#24252B}
-.ck-menu .ck-eff,.ck-menu .ck-mleg{z-index:3}
-.ck.rec-tap .ck-foot{display:none}
-.ck-voice{background:transparent;box-shadow:none}
+.ck-menu .ck-mleg{z-index:3}
 .ck-mg{display:flex;align-items:center;gap:7px}
 .ck-mg .g.bm{width:13px;height:13px}
 .ck-mi .ic .g.bm{width:16px;height:16px}
@@ -380,31 +306,12 @@
 .ck[data-theme="dark"] .ck-sw i{background:#6B6F77}
 .ck[data-theme="dark"] .ck-sw.on{background:#F2F3F5}
 .ck[data-theme="dark"] .ck-sw.on i{background:#111214}
-.ck.recording .ck-field{visibility:hidden}
-.ck-busy .bstop{height:22px;padding:0 4px;margin-left:4px;font-size:12.5px;font-weight:500;color:var(--ck-ink);text-decoration:underline;text-decoration-color:var(--ck-ink-3);text-underline-offset:3px;border-radius:var(--ck-r-chip)}
-.ck-busy .bstop:hover{background:var(--ck-hover)}
-.ck-voice .vt{color:var(--ck-ink-2)}
-.ck.asking .ck-qr{display:none}
-.ck.asking .ck-queue{display:none}
 .ck-att .sl{display:flex;align-items:baseline;gap:8px;min-width:0}
 .ck-att .sl .rt{height:auto;padding:0;margin:0;font-size:11.5px}
 .ck-att.err .rt{margin-right:0}
 .ck-att.err{padding-right:24px}
-.ck-voice .vt{flex:1 1 auto;max-width:58%;direction:rtl;text-align:left}
-.ck-voice .bars{flex:0 1 38%}
 .ck-qr .qt{color:var(--ck-ink-2)}
-.ck.asking .ck-busy .tm{display:none}
 
-/* tap to record: the transcript reads like typing on its own line; under it the level, the time, Cancel, and a black check where send sits */
-.ck.rec-tap .ck-field{display:none}
-.ck.rec-tap .ck-voice{position:relative;inset:auto;flex-direction:column;align-items:stretch;gap:6px;padding:11px 6px 6px 12px}
-.ck.rec-tap .ck-voice .vt{max-width:none;flex:none;direction:ltr;white-space:normal;overflow:visible;font-size:var(--ck-size);line-height:1.55;color:var(--ck-ink);min-height:1.55em;padding-right:6px}
-.ck.rec-tap .ck-voice .vt:empty::before{content:"Listening";color:var(--ck-ink-3)}
-.ck.rec-tap .ck-voice .vrow{display:flex;align-items:center;gap:10px}
-.ck.rec-tap .ck-voice .bars{flex:1 1 auto}
-.ck.rec-tap .ck-voice .vd{padding:0 12px;justify-content:center;background:var(--ck-send);color:var(--ck-send-ink);text-decoration:none;border-radius:var(--ck-r-chip)}
-.ck.rec-tap .ck-voice .vd .g{width:14px;height:14px}
-.ck.narrow.rec-tap .ck-voice .vt{display:block}
 /* remove is always there, quiet, on every tile: touch has no hover, and a still should show it */
 .ck-att .x{opacity:1;transform:none}
 .ck-mg .g.bm{color:var(--ck-ink)}
@@ -414,7 +321,6 @@
 .ck-more{position:absolute;right:8px;top:12px;height:30px;padding:0 6px;border-radius:var(--ck-r-chip);display:flex;align-items:center;font-size:12px;font-weight:500;color:var(--ck-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ck-more:hover{background:var(--ck-hover);color:var(--ck-ink)}
 .ck-more[hidden]{display:none}
-.ck.rec-tap .ck-voice .bars i{opacity:0}
 /* dark switches: the off track and knob read against the panel */
 .ck[data-theme="dark"] .ck-sw,.ck-menu[data-theme="dark"] .ck-sw{background:rgba(255,255,255,.2)}
 .ck[data-theme="dark"] .ck-sw i,.ck-menu[data-theme="dark"] .ck-sw i{background:#9A9EA6}
@@ -541,13 +447,11 @@
 .ck-menu.sheet .ck-sw{width:36px;height:22px}
 .ck-menu.sheet .ck-sw i{width:18px;height:18px}
 .ck-menu.sheet .ck-sw.on i{transform:translateX(14px)}
-.ck-menu.sheet .ck-ct .ck-sw{transform:none}
 @media (max-width:560px){
   .ck-ctl{height:44px;min-width:44px;justify-content:center;padding:0 10px}
   .ck-send{width:44px;height:44px}
   .ck-att .x{width:28px;height:28px;top:0;right:0}
   .ck-qr .qa button{width:44px;height:44px}
-  .ck-aopt{min-height:44px;height:auto}
   .ck-menu.trig .ck-mi{height:44px}
   .ckt .ckt-th{height:44px}
   .ckt .ckt-opt{min-height:44px}
@@ -556,10 +460,7 @@
   .ckt-bub{max-width:90%}
   .ckt-tbi{padding-left:6px}
   .ckt .ckt-jump{width:44px;height:44px}
-  .ck-busy .bstop{height:44px;padding:0 8px;margin-left:0}
-  .ck-busy{padding:0 2px 0 6px}
 }
-@media (max-width:400px){ .ck-busy .tm{display:none} }
 
 /* ---------- the Captain and its swarm (0.5) ---------- */
 .ckt-st{display:inline-flex;align-items:center;gap:6px;color:var(--ck-ink-3)}
@@ -659,43 +560,14 @@
   .ckt .ckt-cell::after{content:"";position:absolute;inset:-6px}
 }
 
-/* ---------- the Captain control, its panel and the spend meter (0.5) ---------- */
-.ck-ctl.ck-cap .n{margin-left:-1px;color:var(--ck-ink-3);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+/* ---------- the Captain switch ---------- */
+.ck-ctl.ck-cap{margin-left:4px}
+.ck-cap[aria-pressed="false"]{color:var(--ck-ink-3)}
+.ck-cap[aria-pressed="false"] .ck-gl{opacity:.55}
 .ck-ctl.ck-cap .ic .ck-gl{width:14px;height:14px}
-.ck-meter{display:inline-flex;align-items:baseline;gap:6px;padding:0 6px;font-size:12px;color:var(--ck-ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ck-meter[hidden]{display:none}
-.ck-meter .c{color:var(--ck-ink-2);font-weight:500}
-.ck-meter.warn .c{color:#A35F00}
-.ck-meter.over .c{color:#C4321F}
-.ck[data-theme="dark"] .ck-meter.warn .c{color:#E9A93A}
-.ck[data-theme="dark"] .ck-meter.over .c{color:#FF7A66}
-.ck.narrow .ck-meter .tk{display:none}
-.ck-menu.cap{width:340px;max-width:calc(100vw - 16px)}
-.ck-capp{display:flex;flex-direction:column;gap:2px;padding:4px 4px 6px}
-.ck-capb{display:flex;flex-direction:column;gap:2px}
-.ck-capb[hidden]{display:none}
-.ck-cr{display:grid;grid-template-columns:78px 1fr;align-items:center;column-gap:8px;min-height:36px;padding:2px 4px 2px 8px}
-.ck-cr .l{font-size:12.5px;font-weight:500;color:var(--ck-ink-2)}
-.ck-cr .ck-seg{margin-left:0;justify-self:end}
-.ck-cr .d{grid-column:2;justify-self:end;padding:3px 2px 4px;font-size:12px;color:var(--ck-ink-3);text-align:right}
-.ck-capp .ck-seg button{height:28px;padding:0 10px}
-.ck-capp .ck-seg button.on{background:var(--ck-ink);color:var(--ck-surface)}
-.ck-ch{padding:12px 8px 4px;font-size:12px;font-weight:500;color:var(--ck-ink-3)}
-.ck-ctypes{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
-.ck .ck-ct,.ck-menu .ck-ct{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:var(--ck-r-chip);font-size:13px;color:var(--ck-ink);text-align:left}
-.ck-menu .ck-ct:hover{background:var(--ck-hover)}
-.ck-menu .ck-ct .ck-gl{width:14px;height:14px;flex:none}
-.ck-menu .ck-ct .ck-sw{transform:scale(.86);transform-origin:right center}
 .ck-menu .ck-mi .meta.kbd,.ck-mi .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.02em}
 .ck-att.link .ico{color:var(--ck-ink-2)}
 .ck-att.link .ico svg:not(.g){width:14px;height:14px}
-@media (max-width:560px){
-  .ck-ctl.ck-cap .v{display:none}
-  .ck-menu.cap{width:auto}
-  .ck-cr{min-height:48px}
-  .ck-capp .ck-seg button{height:40px;padding:0 12px}
-  .ck-menu .ck-ct{height:48px}
-}
 
 /* ---------- two agents at once, handoffs and routing (0.5) ---------- */
 .ckt-pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
@@ -716,11 +588,6 @@
   .ckt-route .q{max-width:60%}
 }
 
-@media (max-width:420px){
-  .ck-meter{display:none}
-  .ck-busy .bstop{display:none}
-  .ck-busy{padding:0 4px}
-}
 
 /* ---------- the swarm at scale: one canvas per lane (0.5) ---------- */
 .ckt-fw{margin:0 10px 10px 38px;min-width:0}
@@ -730,5 +597,3 @@
 /* an empty thread says what to do, quietly, where the first message will land */
 .ckt-list:empty::before{content:attr(data-empty);display:block;padding:0 2px 6px;font-size:13.5px;line-height:1.5;color:var(--ck-ink-3)}
 
-/* while a turn runs, the send button is the stop square; the text link stays only as Skip for a waiting question */
-.ck:not(.asking) .ck-busy .bstop{display:none}
