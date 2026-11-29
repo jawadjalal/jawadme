@@ -33,7 +33,7 @@ function makeGhost(p: Piece) {
   const s = document.createElement("span");
   s.textContent = p.title;
   g.append(img, s);
-  document.body.append(g);
+  (document.querySelector(".v4") ?? document.body).append(g);
   return g;
 }
 
@@ -144,7 +144,10 @@ export function Tile({ p, index }: { p: Piece; index: number }) {
       data-title={p.title}
       onPointerDown={onPointerDown}
     >
-      <div className={`t-media n${p.media.length}`}>
+      <div
+        className={`t-media n${p.media.length}`}
+        {...(p.media.length > 2 ? { tabIndex: 0, role: "region", "aria-label": `${p.title}, scroll for more` } : {})}
+      >
         {p.media.map((m, i) => (
           <MediaView key={i} m={m} piece={p.id} lead={lead && i === 0} />
         ))}

@@ -108,7 +108,7 @@ body:has(.v4) {
   color: var(--ink);
 }
 .col-foot {
-  margin: auto 0 0;
+  margin: -16px 0 0;
   font-size: 15px;
   color: var(--ink-2);
 }
@@ -643,6 +643,9 @@ html.dragging iframe {
     right: 8px;
     bottom: calc(8px + env(safe-area-inset-bottom));
     z-index: 50;
+  }
+  .ask textarea {
+    font-size: 16px;
   }
   .ask-skin {
     filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.08)) drop-shadow(0 10px 24px rgb(0 0 0 / 0.16));

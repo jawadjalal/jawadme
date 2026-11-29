@@ -89,7 +89,7 @@ export function membrane(path: SVGPathElement, host: HTMLElement, radius = 6): M
         const vx = gx - p.x, vy = gy - p.y;
         const dist = Math.hypot(vx, vy) || 1;
         const facing = Math.max(0, (vx * p.nx + vy * p.ny) / dist);
-        t = 30 * near * near * facing * Math.exp(-(dist * dist) / (2 * 150 * 150));
+        t = 46 * near * near * facing * Math.exp(-(dist * dist) / (2 * 170 * 170));
       }
       if (inside) t += 5;
       const lap = pts[(i - 1 + n) % n].o + pts[(i + 1) % n].o - 2 * p.o;

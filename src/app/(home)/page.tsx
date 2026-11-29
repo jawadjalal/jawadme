@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { title: TITLE, description: DESCRIPTION, images: ["/opengraph-image"] },
-  twitter: { title: TITLE, description: DESCRIPTION, images: ["/twitter-image"] },
+  openGraph: { title: TITLE, description: DESCRIPTION },
+  twitter: { title: TITLE, description: DESCRIPTION },
 };
 
 export default function Page() {

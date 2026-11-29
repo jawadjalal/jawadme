@@ -165,7 +165,7 @@ export function Ask() {
               rows={2}
               maxLength={4000}
               value={message}
-              placeholder="tell me what you're making, or what you're hiring for"
+              placeholder="tell me what you're making, or hiring for"
               onChange={(e) => setMessage(e.target.value)}
               onFocus={() => {
                 setOpen(true);

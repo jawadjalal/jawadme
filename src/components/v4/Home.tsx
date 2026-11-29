@@ -18,7 +18,7 @@ export function Home() {
             <a href={LINKS.cv} target="_blank" rel="noreferrer">cv</a>
           </nav>
         </div>
-        <h1 className="line">i&apos;m jawad, i&apos;m fifteen. i design things, build them, and get them seen.</h1>
+        <h1 className="line">i&apos;m jawad, i&apos;m fifteen. i&nbsp;design things, build them, and get them&nbsp;seen.</h1>
         <Ask />
         <ul className="proof">
           <li>

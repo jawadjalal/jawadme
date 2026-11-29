@@ -30,9 +30,9 @@ export const PIECES: Piece[] = [
     title: "soft trash",
     design: "a trash button with a membrane. drag a card in and it swallows it; undo spits it back out. open source.",
     href: "https://soft-trash.vercel.app",
-    media: [{ kind: "live", src: "https://soft-trash.vercel.app", poster: "/v4/soft-trash.webp", title: "soft trash, live" }],
+    media: [{ kind: "live", src: "https://soft-trash.vercel.app", poster: "/v4/soft-trash-live.webp", title: "soft trash, live" }],
     shape: "full",
-    thumb: "/v4/soft-trash.webp",
+    thumb: "/v4/soft-trash-live.webp",
   },
   {
     id: "composer",
