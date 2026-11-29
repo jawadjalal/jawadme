@@ -139,11 +139,17 @@ export function Tile({ p, index }: { p: Piece; index: number }) {
   return (
     <article
       ref={root}
+      id={p.id}
       className={`tile t-${p.shape}`}
       data-piece={p.id}
       data-title={p.title}
       onPointerDown={onPointerDown}
     >
+      {p.big ? (
+        <p className="t-big" aria-hidden="true">
+          {p.big}
+        </p>
+      ) : null}
       <div
         className={`t-media n${p.media.length}`}
         {...(p.media.length > 2 ? { tabIndex: 0, role: "region", "aria-label": `${p.title}, scroll for more` } : {})}
@@ -153,17 +159,22 @@ export function Tile({ p, index }: { p: Piece; index: number }) {
         ))}
       </div>
       <div className="t-cap">
+        <div className="t-head">
         <h3>
           <a href={p.href} target={p.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" onClick={() => track("work_open", { piece: p.id })}>
             {p.title}
           </a>
         </h3>
+        {p.big ? <p className="sr">{p.big}</p> : null}
         {p.result ? <p className="t-result">{p.result}</p> : null}
+        </div>
+        <div className="t-body">
         {p.source ? <p className="t-source">{p.source}</p> : null}
         <p className="t-design">{p.design}</p>
         <button type="button" className="t-ask" onClick={askAbout}>
           ask about this
         </button>
+        </div>
       </div>
     </article>
   );

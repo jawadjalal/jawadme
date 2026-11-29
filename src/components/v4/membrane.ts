@@ -91,7 +91,11 @@ export function membrane(path: SVGPathElement, host: HTMLElement, radius = 6): M
         const facing = Math.max(0, (vx * p.nx + vy * p.ny) / dist);
         t = 46 * near * near * facing * Math.exp(-(dist * dist) / (2 * 170 * 170));
       }
-      if (inside) t += 5;
+      if (inside) {
+        // The piece is in: the edge nearest it swells round it, the rest breathes.
+        const d = Math.hypot(gx - p.x, gy - p.y);
+        t += 5 + 20 * Math.exp(-(d * d) / (2 * 110 * 110));
+      }
       const lap = pts[(i - 1 + n) % n].o + pts[(i + 1) % n].o - 2 * p.o;
       const a = K * (t - p.o) - C * p.v + L * lap;
       p.v += a * dt;

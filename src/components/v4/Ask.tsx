@@ -38,6 +38,24 @@ export function Ask() {
   const [open, setOpen] = useState(false);
   const [near, setNear] = useState<string | null>(null);
   const [armed, setArmed] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const [docked, setDocked] = useState(false);
+  const [space, setSpace] = useState(0);
+
+  // On a phone the ask sits under the line until it scrolls away, then docks
+  // to the bottom of the screen so it is never out of reach.
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const mq = matchMedia("(max-width: 959px)");
+    const io = new IntersectionObserver(([en]) => {
+      const past = mq.matches && !en.isIntersecting && en.boundingClientRect.top < 0;
+      if (past) setSpace(el.offsetHeight);
+      setDocked(past);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // The membrane follows the box's size.
   useEffect(() => {
@@ -123,7 +141,8 @@ export function Ask() {
   const cal = `${LINKS.cal}?metadata[src]=${encodeURIComponent("site-" + kind.replace(" ", "-"))}`;
 
   return (
-    <div className={"ask" + (open ? " is-open" : "") + (armed ? " is-armed" : "")} data-ask>
+    <div ref={wrap} className="ask-wrap" style={docked ? { minHeight: space } : undefined}>
+    <div className={"ask" + (open ? " is-open" : "") + (armed ? " is-armed" : "") + (docked ? " is-docked" : "")} data-ask>
       <div className="ask-box" ref={box}>
         <svg className="ask-skin" aria-hidden="true">
           <path ref={path} />
@@ -205,6 +224,7 @@ export function Ask() {
       <button type="button" className="ask-close" onClick={() => setOpen(false)}>
         close
       </button>
+    </div>
     </div>
   );
 }

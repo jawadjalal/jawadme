@@ -1,4 +1,5 @@
 import { Ask } from "./Ask";
+import { Index } from "./Index";
 import { Tile } from "./Tile";
 import { LINKS, PIECES, TOOLS } from "./work";
 
@@ -20,19 +21,9 @@ export function Home() {
         </div>
         <h1 className="line">i&apos;m jawad, i&apos;m fifteen. i&nbsp;design things, build them, and get them&nbsp;seen.</h1>
         <Ask />
-        <ul className="proof">
-          <li>
-            <a href="/composer">theo, on my composer post: &ldquo;the type of post that should get you a job&rdquo;</a>
-          </li>
-          <li>
-            <a href="https://github.com/jawadjalal/composer" target="_blank" rel="noreferrer">the composer, open source on github</a>
-          </li>
-          <li>
-            <a href="https://jawadjalal.com/launchpoint" target="_blank" rel="noreferrer">90 posts in 13.2 seconds, from my post factory</a>
-          </li>
-        </ul>
+        <Index />
         <p className="col-foot">
-          or <a href={LINKS.cal} target="_blank" rel="noreferrer">book 15 minutes</a> with me.
+          or <a href={LINKS.cal} target="_blank" rel="noreferrer">book 15 minutes</a>. hiring? <a href={LINKS.cv} target="_blank" rel="noreferrer">here&apos;s my cv</a>.
         </p>
       </aside>
 
