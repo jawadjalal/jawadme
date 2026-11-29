@@ -53,3 +53,29 @@ Each round: a production build on the Agent37 box, stills at 1440, 768 and 390 (
   - With a mouse, "ask about this" appears only when its piece is hovered or focused; the drag is the way in. On touch it stays.
   - Soft trash runs as Rico's zoomed crop: the iframe renders at 1.25x in a 16:10 frame, so the live cards and the pill fill it with no inner scroll.
   - MenuFit shows three screens, not four, each about a third larger.
+
+## Round 5
+
+- **Measured:** LCP 0.96 s on the throttled phone. Axe 0. No console errors.
+- **Judge:** 6.8 (accepts 6.0 to 7.6), so **4.8 after minus 2 (4.0 to 5.6)**.
+- **Weakest (major):** with "ask about this" hidden until hover, the judge read the drag as the only way in. This reverses round 4's complaint, and the ask itself is always on screen in the column.
+- **Then:** results around 70 px still above the bar's 56 px (moderate); the live site's own phone layout clips a card (minor).
+- **Fixed:** the link is always shown, quiet (grey) until its piece is hovered; results top out at 56 px, the bar's ceiling.
+
+## Round 6
+
+- **Measured:** LCP 0.94 s on the throttled phone, 0.30 s at 1440. Axe 0 at 1440, 768 and 390. No console errors, no horizontal scroll. Drag lands.
+- **Judge:** 6.4 (accepts 5.6 to 7.0), so **4.4 after minus 2 (3.6 to 5.0)**.
+- **Weakest (major):** after soft trash no piece carries a finished result at scale; the wall reads as an index. Round 3 asked for the opposite (results too loud), so the judge is oscillating.
+- **Then:** "hiring?" only near the foot (moderate; the column already says "hiring? here's my cv" on every screen); the ask's white box with soft corners (minor, 6 px).
+- **Fixed:** the token's thumbnail is a crop of soft trash's logo card, so it reads at 32 px.
+
+## Where it stands
+
+Six rounds. The judge has scored 6.2, 6.4, 6.8, 6.3, 6.8, 6.4: every round inside the previous round's range, so after round 3 the changes are not moving its number. Its last two "major" findings contradict its earlier ones. That is the known ceiling of an anchored Haiku judge, so the stop rule (nothing above minor) is **not met**, and the next real signal is Jawad's own look on localhost.
+
+Open, in order:
+1. Scale after the first screen: one more piece shown at full width and at its own scale (the composer film is the candidate).
+2. The free-ads post (24.9k views, 522 likes) needs a source in PROOF.md before it can carry a result.
+3. Ambitious's user count (WorkOS) and Jawad's own words for roles and availability ("evenings, weekends and holidays" is a placeholder to confirm).
+4. The films are not in git yet: GitHub refused 12 MB pushes on this connection. They are in `public/v4/` on disk and on the box.

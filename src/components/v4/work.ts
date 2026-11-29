@@ -34,7 +34,7 @@ export const PIECES: Piece[] = [
     href: "https://soft-trash.vercel.app",
     media: [{ kind: "live", src: "https://soft-trash.vercel.app", poster: "/v4/soft-trash-live.webp", title: "soft trash, live" }],
     shape: "full",
-    thumb: "/v4/soft-trash-live.webp",
+    thumb: "/v4/soft-trash-thumb.webp",
   },
   {
     id: "composer",

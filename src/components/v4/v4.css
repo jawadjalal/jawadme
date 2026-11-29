@@ -383,7 +383,7 @@ body:has(.v4) {
 .t-big {
   grid-column: 1 / -1;
   margin: 0 0 20px;
-  font-size: clamp(44px, 5vw, 76px);
+  font-size: clamp(40px, 3.9vw, 56px);
   line-height: 0.95;
   font-weight: 520;
   letter-spacing: -0.045em;
@@ -542,12 +542,12 @@ body:has(.v4) {
    hovered or focused; on touch it is always there. */
 @media (hover: hover) and (pointer: fine) {
   .t-ask {
-    opacity: 0;
-    transition: opacity 150ms ease, text-decoration-color 150ms ease;
+    color: var(--ink-3);
+    transition: color 150ms ease, text-decoration-color 150ms ease;
   }
   .tile:hover .t-ask,
   .tile:focus-within .t-ask {
-    opacity: 1;
+    color: var(--ink);
   }
 }
 /* Rico's zoomed crop: the live piece runs at 1.25x, so it fills its frame. */
