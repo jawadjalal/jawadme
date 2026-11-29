@@ -78,4 +78,4 @@ Open, in order:
 1. Scale after the first screen: one more piece shown at full width and at its own scale (the composer film is the candidate).
 2. The free-ads post (24.9k views, 522 likes) needs a source in PROOF.md before it can carry a result.
 3. Ambitious's user count (WorkOS) and Jawad's own words for roles and availability ("evenings, weekends and holidays" is a placeholder to confirm).
-4. The films are not in git yet: GitHub refused 12 MB pushes on this connection. They are in `public/v4/` on disk and on the box.
+4. The films (about 9 MB in `public/v4/`) are committed; before merging, consider moving them to Blob so the repo stays light.
