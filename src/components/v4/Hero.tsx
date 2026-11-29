@@ -36,9 +36,6 @@ export function Hero({ variant = "a" }: { variant?: "a" | "b" }) {
           ))}
         </ul>
         <Ask />
-        <p className="desk-hint">
-          drag a piece into the box, or just type. <span className="tap">tap a piece to add it.</span>
-        </p>
       </div>
     </header>
   );

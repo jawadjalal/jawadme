@@ -103,7 +103,7 @@ body:has(.v4) {
 /* The desk: the work set out large, the ask under it. */
 .desk {
   display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px 40px;
   align-items: end;
 }
@@ -127,12 +127,10 @@ body:has(.v4) {
   transform: rotate(var(--r, 0deg));
   transition: transform 200ms var(--out), box-shadow 200ms var(--out);
 }
-.card:nth-child(1) { --r: -1.2deg; }
-.card:nth-child(2) { --r: 0.8deg; }
-.card:nth-child(3) { --r: -0.5deg; }
 .card img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: auto;
+  aspect-ratio: 20 / 19;
   object-fit: cover;
   object-position: center top;
   border-radius: 2px;
@@ -857,15 +855,11 @@ html.dragging iframe {
     display: none;
   }
   .cards {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
-  .card:first-child {
-    grid-row: span 2;
-  }
-  .card:first-child img {
-    aspect-ratio: auto;
-    height: calc(100% - 30px);
+  .card img {
+    aspect-ratio: 4 / 5;
   }
   .card {
     padding: 6px 6px 2px;

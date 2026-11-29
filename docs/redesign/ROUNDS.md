@@ -111,3 +111,16 @@ Open, in order:
   - It still reads as three framed pictures on a desk, not one art-directed scene: aside has a sky and the running app, carter a lit 3D object, artemii a full-bleed photograph.
   - The composer card is a light UI screenshot and is the weakest of the three.
   - Lower on the page, the stages hold up next to trebacki's large work, but the live embeds show their own page grounds (soft trash's install line, button maker's empty field), so they read as demos.
+
+## Round 10
+
+- **Judge on round 9 (side by side with the references):** 5.5 (accepts 4.5 to 6.5), so **3.5 after minus 2 (2.5 to 4.5)**. Lower than the solo rounds, and more honest.
+- **Its gap:** aside and interfere run their product on the first screen; ours shows three still pictures, so the work reads as pictures, not software.
+- **Weakest (major):** no live, usable piece above the fold. Not fixed this round. A live iframe in a card renders the UI at about 40% size, which reads no better than the picture. It is a design call: the ask itself is the running piece on the first screen.
+- **Fixed:**
+  - The orphaned hint line is gone.
+  - Cards sit straight (the uneven tilt read as casual).
+  - On the phone, three cards in one row, so the line, the work and the ask all fit the first screen and soft trash's cards peek below.
+  - The thumbnails' height attribute was overriding their aspect ratio; fixed.
+- **Measured:** LCP 1.98 s on the throttled phone (under 2 s, just), 0.28 s at 1440. Axe 0. No console errors. Drag lands.
+- **Not judged again yet.** The next score that matters is Jawad's.
