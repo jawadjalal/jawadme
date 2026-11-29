@@ -41,6 +41,10 @@ const nextConfig = {
       { source: "/composer/demo", destination: "/composer/demo.html" },
       { source: "/magnitude", destination: "https://magnitude-game.vercel.app/magnitude" },
       { source: "/magnitude/:path*", destination: "https://magnitude-game.vercel.app/magnitude/:path*" },
+      // the Launchpoint post factory: its own deployment, served under the same base path; the model key and access
+      // code stay in that project's functions
+      { source: "/launchpoint", destination: "https://launchpoint-posts.vercel.app/launchpoint" },
+      { source: "/launchpoint/:path*", destination: "https://launchpoint-posts.vercel.app/launchpoint/:path*" },
     ];
   },
 };
