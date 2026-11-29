@@ -88,6 +88,15 @@ export async function POST(request: Request) {
   const email = String(body.email ?? "").trim().slice(0, MAX.email);
   const message = String(body.message ?? "").trim().slice(0, MAX.message);
 
+  // Where the enquiry came from, for the funnel. Free text from the browser,
+  // so each is held to a short allowlist or a short slug before it is used.
+  const TYPES = ["project", "design role", "growth role"];
+  const type = TYPES.includes(String(body.type)) ? String(body.type) : "";
+  const slug = (v: unknown) => String(v ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+  const piece = slug(body.piece);
+  const src = slug(body.src);
+  const tags = [type, piece && `about ${piece}`, src && `from ${src}`].filter(Boolean).join(", ");
+
   if (!name || !email || !message) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
   }
@@ -123,12 +132,12 @@ export async function POST(request: Request) {
       to,
       // The visitor's address, so replying in the inbox reaches them directly.
       replyTo: email,
-      subject: `${name} via jawadjalal.com`,
-      text: `${name} <${email}>\n\n${message}`,
+      subject: `${name} via jawadjalal.com${tags ? ` (${tags})` : ""}`,
+      text: `${name} <${email}>${tags ? `\n${tags}` : ""}\n\n${message}`,
       html:
         `<p style="margin:0 0 4px"><strong>${esc(name)}</strong> ` +
         `&lt;${esc(email)}&gt;</p>` +
-        `<p style="margin:0 0 16px;color:#6b6b64;font-size:13px">via jawadjalal.com</p>` +
+        `<p style="margin:0 0 16px;color:#6b6b64;font-size:13px">via jawadjalal.com${tags ? ` · ${esc(tags)}` : ""}</p>` +
         `<div style="white-space:pre-wrap;line-height:1.6">${esc(message)}</div>`,
     });
 
