@@ -74,7 +74,7 @@ td code{font-size:12px}
   <a href="https://github.com/jawadjalal/composer">GitHub</a>
 </header>
 <div class="wrap">
-  <nav class="toc" aria-label="On this page"><a href="#install">Install</a><a href="#quick-start">Quick start</a><a href="#with-the-vercel-ai-sdk">With the Vercel AI SDK</a><a href="#parts">Parts</a><a href="#headless">Headless</a><a href="#theming">Theming</a><a href="#accessibility">Accessibility</a><a href="#recipes">Recipes</a><a href="#develop">Develop</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#install">Install</a><a href="#quick-start">Quick start</a><a href="#with-the-vercel-ai-sdk">With the Vercel AI SDK</a><a href="#parts">Parts</a><a href="#headless">Headless</a><a href="#theming">Theming</a><a href="#accessibility">Accessibility</a><a href="#size">Size</a><a href="#recipes">Recipes</a><a href="#develop">Develop</a></nav>
   <main>
     <h1>Composer for React</h1>
     <p class="lede">The message box for an agent app: mentions, skills, files, a model picker, the Captain swarm control, a queue for follow-ups while a turn runs, and stop. It has a typed headless core, composable styled parts, and an adapter for the Vercel AI SDK. It is safe for SSR and the App Router, and works with React 18.2 and 19.</p>
@@ -134,7 +134,10 @@ export async function POST(req: Request) {
   return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) });
 }
 </code></pre>
-<p>The adapter is typed against the shape of <code>useChat()</code>, not the package, so it adds no dependency and keeps working across AI SDK minor versions. <a href="https://github.com/jawadjalal/composer/tree/main/examples/t3"><code>examples/t3</code></a> is a full app: create-t3-app, this registry, and a streaming route.</p>
+<p>The adapter is typed against the shape of <code>useChat()</code>, not the package, so it adds no dependency and keeps working across AI SDK minor versions.</p>
+<p><a href="https://github.com/jawadjalal/composer/tree/main/examples/t3"><code>examples/t3</code></a> is the whole Captain family on create-t3-app: this composer, the <a href="https://github.com/jawadjalal/transcript">transcript</a> drawing the Captain&#39;s plan, swarm and tests as blocks, and the <a href="https://github.com/jawadjalal/loaders">thinking loader</a> while a turn waits, each installed from its own registry. With <code>MORPH_API_KEY</code> it streams DeepSeek V4.1 Flash on Morph (first token about 0.4 s); without, it replays a recorded Morph run with its real timings.</p>
+<pre><code class="language-tsx">&lt;CaptainComposer {...fromChat(chat)} brands={[deepseek]} thinking={&lt;Thinking size={18} /&gt;} /&gt;
+</code></pre>
 <h2 id="parts">Parts</h2>
 <p>Every part reads the state from <code>Composer.Root</code>, so put them inside it in any order. Event handlers you pass to a part (<code>onKeyDown</code>, <code>onPaste</code>, <code>onClick</code>, <code>onDrop</code>...) run first; the composer&#39;s own handler runs after, unless yours calls <code>preventDefault()</code>.</p>
 <pre><code class="language-tsx">import { Composer } from &#39;@/components/captain-composer&#39;;
@@ -284,6 +287,12 @@ export async function POST(req: Request) {
 <td><code>false</code></td>
 <td>Skip the built-in stylesheet.</td>
 </tr>
+<tr>
+<td><code>brands</code></td>
+<td><code>Brand[]</code></td>
+<td>none</td>
+<td>The logos the model picker can show. Import only the ones you use: <code>import { claude, openai } from &#39;@/components/captain-composer-brands&#39;</code>. Each is a few hundred bytes.</td>
+</tr>
 </tbody></table>
 <p><code>ComposerMessage</code> is <code>{ text, mentions, attachments, model?, captain?, queued? }</code>.</p>
 <p><code>TriggerConfig</code> is <code>{ char, items, startOnly?, limit? }</code>. <code>items</code> is a list, or a function of the query that returns one, sync or async.</p>
@@ -299,7 +308,7 @@ export async function POST(req: Request) {
 <tbody><tr>
 <td><code>Composer.Input</code></td>
 <td><code>maxHeight</code> (240), <code>placeholder</code>, any <code>textarea</code> attribute</td>
-<td>The field. A real textarea that grows with the text.</td>
+<td>The field. A real textarea that grows with the text; picked mentions are drawn as tokens on a layer under it, so the caret and selection stay native.</td>
 </tr>
 <tr>
 <td><code>Composer.Menu</code></td>
@@ -353,8 +362,8 @@ export async function POST(req: Request) {
 </tr>
 <tr>
 <td><code>Composer.Status</code></td>
-<td><code>label</code></td>
-<td>What the turn is doing, as plain type.</td>
+<td><code>label</code>, <code>thinking</code></td>
+<td>How long the turn has run, as plain type. <code>thinking</code> (a loader, say) shows until the first token.</td>
 </tr>
 <tr>
 <td><code>Composer.Queue</code></td>
@@ -362,7 +371,7 @@ export async function POST(req: Request) {
 <td>Waiting messages, which can be edited or removed.</td>
 </tr>
 </tbody></table>
-<p><code>CaptainComposer</code> takes the Root props plus <code>placeholder</code>, <code>usage</code>, <code>footer</code> and <code>noCaptain</code>.</p>
+<p><code>CaptainComposer</code> takes the Root props plus <code>placeholder</code>, <code>usage</code>, <code>footer</code>, <code>noCaptain</code> and <code>thinking</code>. It shows all 20 logos unless you pass <code>brands</code>.</p>
 <h2 id="headless">Headless</h2>
 <p><code>useComposer(options)</code> is the whole behaviour with no markup: state, keyboard, the trigger menu, files, the queue, and announcements. It returns prop getters to spread on your own elements.</p>
 <pre><code class="language-tsx">import { useComposer } from &#39;@/components/captain-composer-core&#39;;
@@ -383,7 +392,7 @@ function Bare({ onSubmit }) {
   );
 }
 </code></pre>
-<p>It also returns <code>value</code>, <code>setValue</code>, <code>status</code>, <code>busy</code>, <code>model</code>, <code>setModel</code>, <code>captain</code>, <code>setCaptain</code>, <code>attachments</code>, <code>addFiles</code>, <code>removeAttachment</code>, <code>queue</code>, <code>removeQueued</code>, <code>editQueued</code>, <code>menu</code>, <code>pick</code>, <code>closeMenu</code>, <code>canSend</code>, <code>sendMode</code>, <code>submit</code>, <code>stop</code>, <code>say</code> and <code>focus</code>. The pure helpers <code>findTrigger</code>, <code>filterItems</code> and <code>mentionsIn</code> are exported for tests and servers.</p>
+<p>It also returns <code>mentions</code> (the picked mentions in the text), <code>sent</code> (a count, to key a send animation), <code>value</code>, <code>setValue</code>, <code>status</code>, <code>busy</code>, <code>model</code>, <code>setModel</code>, <code>captain</code>, <code>setCaptain</code>, <code>attachments</code>, <code>addFiles</code>, <code>removeAttachment</code>, <code>queue</code>, <code>removeQueued</code>, <code>editQueued</code>, <code>menu</code>, <code>pick</code>, <code>closeMenu</code>, <code>canSend</code>, <code>sendMode</code>, <code>submit</code>, <code>stop</code>, <code>say</code> and <code>focus</code>. The pure helpers <code>findTrigger</code>, <code>filterItems</code> and <code>mentionsIn</code> are exported for tests and servers.</p>
 <h2 id="theming">Theming</h2>
 <p>Every value is a <code>--captain-*</code> CSS variable from <a href="https://github.com/jawadjalal/composer/blob/main/TOKENS.md">TOKENS.md</a>: colour, type, space, radius, glass and motion. Light is the default. Dark applies under <code>.dark</code> or <code>[data-theme=&quot;dark&quot;]</code>, and <code>[data-theme=&quot;system&quot;]</code> follows the OS. The tokens sit in <code>:where()</code>, so any rule of yours wins.</p>
 <pre><code class="language-css">:root {
@@ -426,13 +435,49 @@ function Bare({ onSubmit }) {
 </tr>
 <tr>
 <td>↑ in an empty field</td>
-<td>Bring back the last message</td>
+<td>Bring back the last message, with its mentions</td>
+</tr>
+<tr>
+<td>Backspace after a mention</td>
+<td>Remove the whole mention</td>
 </tr>
 <tr>
 <td>↑ ↓, Enter or Tab</td>
 <td>Move through the menu and pick</td>
 </tr>
 </tbody></table>
+<h2 id="size">Size</h2>
+<p>CI measures each import with size-limit (minified and gzipped, React excluded) and fails if one grows past its budget.</p>
+<table>
+<thead>
+<tr>
+<th>Import</th>
+<th>gzip</th>
+<th>Budget</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{ Composer, fromChat }</code>: every part and the styles, with only the logos you pass</td>
+<td>15.0 kB</td>
+<td>15 kB</td>
+</tr>
+<tr>
+<td><code>CaptainComposer</code> with all 20 logos</td>
+<td>22.8 kB</td>
+<td>24 kB</td>
+</tr>
+<tr>
+<td><code>useComposer</code> from <code>/core</code>, headless</td>
+<td>4.1 kB</td>
+<td>4.5 kB</td>
+</tr>
+<tr>
+<td><code>fromChat</code> from <code>/ai-sdk</code></td>
+<td>0.4 kB</td>
+<td>1 kB</td>
+</tr>
+</tbody></table>
+<p>Logos are separate exports (<code>import { claude, openai } from &#39;@captain/composer/brands&#39;</code>), so a bundle carries only the marks it names. <code>dist</code> ships unminified so the <code>/* @__PURE__ */</code> marks survive and your bundler drops the parts you don&#39;t use.</p>
 <h2 id="recipes">Recipes</h2>
 <p><strong>Controlled text</strong> (drafts saved per thread):</p>
 <pre><code class="language-tsx">const [draft, setDraft] = useState(saved);
