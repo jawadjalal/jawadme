@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="Mentions, skills, voice, a model picker, queued follow-ups, questions and connectors. Open source, MIT.">
 <meta name="twitter:image" content="https://jawadjalal.com/composer/og.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="kit/composer-kit.css?v=37">
+<link rel="stylesheet" href="kit/composer-kit.css?v=40">
 <style>
 :root{
   --sw-off:#DCDFE4; --sw-on:#111214; --ground:#F6F7F9; --panel:#FBFBFC; --ink:#111214; --ink-1:#33363C; --ink-2:#5B5F67; --ink-3:#7B8089;
@@ -55,7 +55,7 @@ a{color:inherit;text-decoration:none}
 .app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
 
 /* the control surface */
-.cfg{position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel);box-shadow:inset -1px 0 0 var(--rule);padding:14px 18px 24px;scrollbar-width:thin;transition:background-color .25s ease}
+.cfg{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;background:var(--panel);box-shadow:inset -1px 0 0 var(--rule);padding:14px 18px 24px;scrollbar-width:thin;transition:background-color .25s ease}
 .brand{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;letter-spacing:-.01em;height:32px}
 .brand svg{width:16px;height:16px;fill:currentColor}
 .brand .v{color:var(--ink-3);font-weight:400;font-size:12.5px}
@@ -201,7 +201,7 @@ a{color:inherit;text-decoration:none}
 .intro{padding:2vh 48px 0;max-width:880px}
 .intro h1{margin:0;font-size:30px;line-height:1.12;font-weight:500;letter-spacing:-.024em}
 .intro p{margin:10px 0 0;max-width:none;color:var(--ink-2);font-size:15px;line-height:1.5}
-.stage{position:relative;margin:8px 0 0;padding:40px 48px 26px;min-height:400px;display:flex;flex-direction:column;align-items:center;
+.stage{position:relative;margin:8px 0 0;padding:8px 48px 26px;min-height:400px;display:flex;flex-direction:column;align-items:center;
     box-shadow:inset 0 1px 0 var(--rule),inset 0 -1px 0 var(--rule)}
 #composer{position:relative;width:100%;display:flex;justify-content:center}
 .thread{width:100%;max-width:var(--cw,720px);display:flex;flex-direction:column;gap:10px;margin:0 0 22px;font-size:14px;line-height:1.5}
@@ -255,43 +255,100 @@ pre.src .s{color:var(--accent-ink)}
 .files a:hover{color:var(--ink)}
 
 @media (max-width:960px){
-  .app{grid-template-columns:1fr}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .out{min-width:0}
   .cfg{position:static;height:auto;box-shadow:inset 0 1px 0 var(--rule);order:2;padding:18px 16px 40px}
   .out{order:1}
   .head{justify-content:space-between;padding:0 16px}
   .intro{padding:8px 16px 0}
-  .stage{padding:40px 16px 20px;min-height:360px}
+  .stage{padding:16px 16px 20px;min-height:360px}
   .code{padding:8px 16px 40px}
 }
 @media (max-width:560px){ .try{flex-direction:column;align-items:flex-start;gap:4px} }
 @media (min-width:961px){ .head .brand{display:none} }
 @media (max-width:960px){ .cfg .brand{display:none} }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+
+.ddm.sheet{left:0!important;right:0;top:auto!important;bottom:0;width:auto;min-width:0;max-width:none;max-height:72dvh;overflow:auto;padding:22px 8px calc(12px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -1px 0 var(--rule),0 -18px 48px rgba(10,11,13,.24)}
+.ddm.sheet::before{content:"";position:sticky;top:-14px;display:block;width:36px;height:4px;margin:-12px auto 8px;border-radius:2px;background:var(--ink-3);opacity:.35;z-index:2}
+.ddm.sheet .o{min-height:48px;font-size:15px}
+@media (max-width:400px){ .head #share{display:none} }
+/* the conversation and the composer, one column */
+.chat{width:100%;max-width:var(--cw,720px);display:flex;flex-direction:column}
+#thread{display:flex;flex-direction:column;height:clamp(320px,56vh,560px);margin:0 0 6px}
+#thread .ckt{flex:1}
+.sheetbar,.cfgscrim,.cust{display:none}
+@media (max-width:960px){
+  .cust{display:inline-block}
+  .cfg{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;height:auto;max-height:86vh;max-height:86dvh;order:0;padding:0 16px calc(28px + env(safe-area-inset-bottom));
+    border-radius:16px 16px 0 0;box-shadow:0 -1px 0 var(--rule),0 -18px 48px rgba(10,11,13,.2);transform:translateY(104%);visibility:hidden;
+    transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s linear .38s;overscroll-behavior:contain}
+  .cfg.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.2,.9,.25,1),visibility 0s}
+  .sheetbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;height:52px;margin:0 -16px 4px;padding:0 10px 0 16px;background:var(--panel);font-weight:500;font-size:15px}
+  .sheetbar::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--ink-3);opacity:.35}
+  .sheetbar .tlink{height:44px;padding:0 12px;font-size:14px;color:var(--ink);font-weight:500}
+  .cfgscrim{display:block;position:fixed;inset:0;z-index:59;background:rgba(10,11,13,.32);opacity:0;pointer-events:none;transition:opacity .3s ease}
+  .cfgscrim.on{opacity:1;pointer-events:auto}
+  .head .tlink{height:44px;display:inline-flex;align-items:center}
+}
+@media (max-width:560px){
+  .intro h1{font-size:24px}
+  .intro p{font-size:14px}
+  .stage{padding:12px 12px 16px;min-height:0}
+  #thread{height:max(320px,calc(100dvh - 330px))}
+  .states{gap:0}
+  .states button{height:44px;padding:0 8px}
+  .head .links .tlink[href="demo.html"]{display:none}
+  .head{padding:0 6px 0 12px}
+  .head .brand{white-space:nowrap;font-size:14px}
+  .head .links{display:flex;white-space:nowrap}
+  .head .tlink{padding:5px 7px}
+  /* every target in the panel is at least 44px tall */
+  .row,.tog,.item{min-height:44px}
+  .dd{height:40px}
+  .num{height:36px}
+  .icon-btn{width:44px;height:44px}
+  .add{height:44px}
+  .swt{width:32px;height:32px}
+  .field{min-height:44px;font-size:16px}
+  .quietbtn{height:40px}
+  .cyc{height:36px;padding:0 8px}
+  .paper,.quiet{height:44px}
+  .seg button{height:40px;padding:0 10px}
+  .ptabs button{height:44px}
+  .sw::before{content:"";position:absolute;inset:-13px -8px}
+  .states .reset{margin-left:0}
+  .tabs{flex-wrap:wrap;height:auto;padding:6px 0;row-gap:4px}
+  #dl{display:none}
+  .code{padding:8px 12px 40px}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="cfg" aria-label="Composer settings">
+  <div class="cfgscrim" id="cfgscrim"></div>
+  <aside class="cfg" id="cfg" aria-label="Composer settings">
+    <div class="sheetbar"><span>Customise</span><button type="button" class="tlink" id="cfgdone">Done</button></div>
     <div class="brand"><svg viewBox="0 0 14 14"><path d="M1 1h12v9H6l-3 3v-3H1z"/></svg>composer-kit <span class="v">0.3</span></div>
     <div id="controls"></div>
   </aside>
   <main class="out">
     <div class="head">
       <div class="brand"><svg viewBox="0 0 14 14"><path d="M1 1h12v9H6l-3 3v-3H1z"/></svg>composer-kit</div>
-      <div class="links"><a class="tlink" href="demo.html">Demo</a><a class="tlink" href="https://github.com/jawadjalal/composer">GitHub</a><button class="tlink" id="share" type="button">Copy link</button></div>
+      <div class="links"><button class="tlink cust" id="custom" type="button" aria-controls="cfg" aria-expanded="false">Customise</button><a class="tlink" href="demo.html">Demo</a><a class="tlink" href="https://github.com/jawadjalal/composer">GitHub</a><button class="tlink" id="share" type="button">Copy link</button></div>
     </div>
     <div class="intro">
       <h1>The input box for your agent app</h1>
       <p>Shape it in the panel, try each state, copy the code. One JS file, one CSS file, MIT.</p>
     </div>
     <div class="stage" id="stage">
-      <div class="thread" aria-hidden="true">
-        <div class="msg me">The first key after a paste goes missing in Field.tsx. Can you find out why?</div>
-        <div class="msg">The caret goes back to a token node that was just removed, so the next key lands nowhere. I have a fix with a test.</div>
+      <div class="chat" id="chat">
+        <div id="thread"></div>
+        <div id="composer"></div>
       </div>
-      <div id="composer"></div>
       <div class="states" id="states" aria-label="Try a state">
-        <button type="button" data-state="busy">Working</button><button type="button" data-state="ask">Questions</button><button type="button" data-state="offline">Offline</button><button type="button" data-state="limit">Rate limited</button><button type="button" data-state="fail">Failed upload</button><button type="button" data-state="big">Too large</button><button type="button" data-state="many">Many files</button><button type="button" data-state="long">Long text</button><button type="button" data-state="paused">Paused</button><button type="button" id="clear" class="reset">Reset</button>
+        <button type="button" data-state="replay">Replay chat</button><button type="button" data-state="busy">Working</button><button type="button" data-state="ask">Questions</button><button type="button" data-state="offline">Offline</button><button type="button" data-state="limit">Rate limited</button><button type="button" data-state="fail">Failed upload</button><button type="button" data-state="big">Too large</button><button type="button" data-state="many">Many files</button><button type="button" data-state="long">Long text</button><button type="button" data-state="paused">Paused</button><button type="button" id="clear" class="reset">Reset</button>
       </div>
     </div>
     <section class="code" id="code" aria-label="Code">
@@ -306,13 +363,13 @@ pre.src .s{color:var(--accent-ink)}
       <div class="files">Kit files: <a href="kit/composer-kit.js" download>composer-kit.js</a><a href="kit/composer-kit.css" download>composer-kit.css</a><a href="kit/composer-kit.d.ts" download>composer-kit.d.ts</a><a href="kit/README.md" download>README.md</a></div>
     </section>
     <section class="film" aria-label="The film">
-      <video src="media/composer-demo.mp4" autoplay muted loop playsinline preload="metadata"></video>
-      <p>The composer in 20 seconds, light then dark: a skill, a file, a pasted log and screenshot, a branch, send; then the + menu, a mention and another model. The source is on <a href="https://github.com/jawadjalal/composer">GitHub</a>, MIT.</p>
+      <video src="media/composer-transcript-16x9.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <p>The composer and its thread in 37 seconds: a prompt with a file mention, a model switch, send; the reply streams with tool calls, a diff, a failed run and a retry; a follow-up waits in the queue, a question is answered in place, and the same playground at phone width. The source is on <a href="https://github.com/jawadjalal/composer">GitHub</a>, MIT.</p>
     </section>
   </main>
 </div>
 
-<script src="kit/composer-kit.js?v=37"></script>
+<script src="kit/composer-kit.js?v=40"></script>
 <script>
 const $ = s => document.querySelector(s);
 const slug = s => String(s).trim().toLowerCase().replace(/[^a-z0-9./_-]+/g, '-').replace(/^-|-$/g, '');
@@ -524,11 +581,14 @@ function dropdown(btn, groups, value, onPick) {
   m.addEventListener('mousemove', e => { const o = e.target.closest('.o'); if (o) { act = +o.dataset.i; paintA(); } });
   m.addEventListener('mousedown', e => { const o = e.target.closest('.o'); if (o) { e.preventDefault(); onPick(flat[+o.dataset.i].v); closePop(); } });
   document.body.appendChild(m); paintA();
+  // phones: the list rises from the bottom edge instead of hanging off the button
+  if (innerWidth <= 560) { m.classList.add('sheet'); btn.setAttribute('aria-expanded', 'true'); m.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)' }); }
   const r = btn.getBoundingClientRect();
+  if (m.classList.contains('sheet')) {} else {
   const up = r.bottom + 6 + m.offsetHeight > innerHeight - 8 && r.top - m.offsetHeight - 6 > 8;
   m.style.left = Math.min(r.left, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = (up ? r.top - 6 - m.offsetHeight : r.bottom + 6) + 'px';
   m.style.transformOrigin = up ? 'bottom left' : 'top left';
-  btn.setAttribute('aria-expanded', 'true');
+  btn.setAttribute('aria-expanded', 'true'); }
   const keys = e => {
     if (e.key === 'ArrowDown') { act = (act + 1) % flat.length; paintA(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { act = (act - 1 + flat.length) % flat.length; paintA(); e.preventDefault(); }
@@ -719,24 +779,76 @@ function pageTheme() {
   const t = st.look.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : st.look.theme;
   document.documentElement.dataset.theme = t;
 }
-// the sample thread above the composer matches what the preset is for
+// the thread above the composer: a scripted conversation per preset, then real replies to what you send
 const THREADS = {
-  code: ['The first key after a paste goes missing in Field.tsx. Can you find out why?', 'The caret goes back to a token node that was just removed, so the next key lands nowhere. I have a fix with a test.'],
   design: ['The empty state on Billing feels heavy. Can you try a lighter one?', 'I made two frames: one with a small illustration, one with just a line and a button.'],
   support: ['Hi, I was charged twice for November. Can you help?', 'Draft: I can see both charges. I have refunded the second one, and it will be back on your card in 3 to 5 days.'],
   chat: ['What is a good way to learn sight reading on piano?', 'Ten minutes a day on music a little below your level works better than long sessions. Start with one hand, then both.'],
 };
-function threadFor() { const m = document.querySelectorAll('.thread .msg'), t = THREADS[preset] || THREADS.code; if (m.length === 2) { m[0].textContent = t[0]; m[1].textContent = t[1]; } }
+const REC = /[?&]rec=1/.test(location.search);
+let th = null, run = 0;
+const modelLabel = p => { const o = cfg.model && cfg.model.options || []; const m = p && p.model && o.find(x => x.id === p.model.id); return m ? m.label : cfg.model ? (o.find(x => x.id === cfg.model.default) || o[0] || {}).label || 'Agent' : 'Assistant'; };
+const who = p => ({ label: modelLabel(p), model: modelLabel(p) });
+const FIELD = ['function onPaste(e: ClipboardEvent) {', "  const text = e.clipboardData?.getData('text/plain') ?? '';", '  const sel = saveSelection(field);', '  removeToken(sel.anchorNode);', '  insertText(text);', '  restoreSelection(sel);', '}'];
+async function playCode(my) {
+  const live = () => my === run;
+  th.user('The first key after a paste goes missing in @Field.tsx. Can you find out why?');
+  ck.setBusy(true);
+  const a = th.agent(who());
+  await a.think(1300); if (!live()) return;
+  await a.tool({ kind: 'read', target: 'src/Field.tsx', ms: 700, body: { start: 112, lines: FIELD, count: '7 lines' } }); if (!live()) return;
+  await a.tool({ kind: 'search', target: 'restoreSelection', ms: 650, body: { found: '3 results', lines: ['src/Field.tsx:117   restoreSelection(sel);', 'src/caret.ts:24    export function restoreSelection(s: Saved) {', 'src/caret.ts:31      range.setStart(s.anchorNode, s.offset);'] } }); if (!live()) return;
+  await a.say('Found it. `removeToken` detaches the node the caret was in, then `restoreSelection` puts the caret back on that detached node, so the next key has nowhere to land.'); if (!live()) return;
+  await a.diff({ file: 'src/Field.tsx', start: 114, lines: [[' ', '  const sel = saveSelection(field);'], ['-', '  removeToken(sel.anchorNode);'], ['+', '  const after = removeToken(sel.anchorNode);'], [' ', '  insertText(text);'], ['-', '  restoreSelection(sel);'], ['+', '  placeCaret(after ?? field, sel.offset);']] }); if (!live()) return;
+  await a.tool({ kind: 'run', target: 'pnpm test field', ms: 1100, body: { status: 'exited', lines: ['$ vitest run field', 'Worker 2 exited unexpectedly (SIGKILL)'] } }); if (!live()) return;
+  const retry = a.fail('The test runner was killed before it finished. Nothing was changed.', { after: 'The test runner was killed once. Retried.' });
+  if (!REC) setTimeout(() => { if (my === run && a.retry) a.retry(); }, 2600);
+  await retry; if (!live()) return;
+  await a.tool({ kind: 'run', target: 'pnpm test field', ms: 1300, body: { status: 'passed', lines: ['$ vitest run field', '✓ paste keeps the next key  12ms', '✓ removing a token moves the caret  4ms', '✓ 14 passed'] } }); if (!live()) return;
+  const ans = await a.ask({ text: 'Which branch should the fix land on?', options: [{ label: 'fix/paste-keys', desc: 'where the bug was found' }, { label: 'main', desc: 'ship it today' }, { label: 'A new branch', desc: 'keep it apart' }] }); if (!live()) return;
+  await a.say(`Committed to **${ans.option.label}** with a test for the paste case.`, { cps: 110 }); if (!live()) return;
+  a.done(); ck.finish();
+}
+async function playSimple(my, t) {
+  th.user(t[0]); ck.setBusy(true);
+  const a = th.agent(who());
+  await a.think(900); if (my !== run) return;
+  await a.say(t[1]); if (my !== run) return;
+  a.done(); ck.finish();
+}
+function play() {
+  const my = ++run; th.clear(); ck.finish();
+  if (THREADS[preset]) playSimple(my, THREADS[preset]); else playCode(my);
+}
+// what you send gets an answer: it reads what you mentioned, then says what it would do
+async function reply(p) {
+  if (p.mode === 'steer') return;
+  const my = run, a = th.agent(who(p)), tok = (p.tokens || []).find(x => x.kind === 'file');
+  await a.think(800); if (my !== run) return;
+  if (tok) { await a.tool({ kind: 'read', target: tok.id, ms: 600, body: { start: 1, lines: ['// ' + tok.id, 'export function ' + (tok.id.split('/').pop().split('.')[0] || 'main') + '() {', '  …', '}'] } }); if (my !== run) return; }
+  const n = (p.attachments || []).length;
+  await a.say(p.queued ? 'Picked this up from the queue. ' + (tok ? `I read \`${tok.id}\` and can make the change now.` : 'On it now.')
+    : n ? `I have the ${n === 1 ? 'file' : n + ' files'}. ` + (tok ? `With \`${tok.id}\` open, I can make the change.` : 'Tell me what to change and I will.')
+    : tok ? `I read \`${tok.id}\`. Want me to make the change?` : 'This is the playground, so the replies are canned, but every part of the composer is real. Try a question, a queued message or the model picker.'); if (my !== run) return;
+  a.done(); if (!ck.queue.length) ck.finish(); else ck.finish();
+}
+let playedFor = null;
 function apply() {
-  cfg = toConfig(st); threadFor();
-  const live = { ...cfg, runFor: 2600, voice: cfg.voice ? { simulate: !st.voice.live, demoText: st.voice.demoText } : false }, shape = shapeOf(cfg) + JSON.stringify(st.voice);
+  let rebuilt = false;
+  cfg = toConfig(st);
+  const live = { ...cfg, runFor: 0, voice: cfg.voice ? { simulate: !st.voice.live, demoText: st.voice.demoText } : false }, shape = shapeOf(cfg) + JSON.stringify(st.voice);
   pageTheme();
   if (!ck) {
+    th = ComposerKit.thread('#thread', { theme: st.look.theme, agent: { label: 'Agent' } });
     ck = ComposerKit.create('#composer', live);
     ck.on('submit', p => { lastPayload = p; if (tab === 'payload') show(); });
+    th.bind(ck, reply);
+    rebuilt = true;
     ck.on('change', () => { if (tab === 'payload' && !lastPayload) show(); });
   } else if (shape === lastShape) ck.look(cfg.look);
-  else { ck.update(live); resetStates(); }
+  else { ck.update(live); resetStates(); rebuilt = true; }
+  th.setTheme(st.look.theme);
+  if (rebuilt || preset !== playedFor) { playedFor = preset; play(); }
   lastShape = shape;
   $('#stage').style.setProperty('--cw', (cfg.look.width || 720) + 'px');
   tryLine(); show(); save();
@@ -784,6 +896,7 @@ const LONG = 'The paste handler drops the first key when the field is empty and 
 const STATES = {
   busy: b => { b.setAttribute('aria-pressed', 'true'); const off = () => b.setAttribute('aria-pressed', 'false'); ck.on('done', off).on('stop', off); ck.setBusy(true, agentId(), 12000); ck.focus(); },
   ask: askSample,
+  replay: () => play(),
   offline: b => { flags.offline = !flags.offline; ck.setOffline(flags.offline); b.setAttribute('aria-pressed', String(flags.offline)); },
   limit: () => ck.limit(15),
   fail: () => ck.attach({ kind: 'file', name: 'design-review.pdf', size: '2.4 MB', fail: 1 }),
@@ -794,6 +907,16 @@ const STATES = {
 };
 document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => STATES[b.dataset.state](b));
 
+
+/* narrow screens: the panel is a sheet that never grows past the viewport */
+{
+  const cfgEl = $('#cfg'), scr = $('#cfgscrim'), btn = $('#custom');
+  const sheet = on => { cfgEl.classList.toggle('open', on); scr.classList.toggle('on', on); btn.setAttribute('aria-expanded', String(on)); if (!on) closePop(); };
+  btn.onclick = () => sheet(!cfgEl.classList.contains('open'));
+  $('#cfgdone').onclick = () => sheet(false);
+  scr.onclick = () => sheet(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cfgEl.classList.contains('open') && !openPop) sheet(false); });
+}
 $('#clear').onclick = () => { ck.clear(); lastPayload = null; if (tab === 'payload') show(); ck.focus(); };
 const tabs = $('#tabs');
 tabs.querySelectorAll('button').forEach(b => b.onclick = () => {

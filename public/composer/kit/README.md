@@ -1,6 +1,6 @@
 # composer-kit
 
-A message composer for agent products: mentions, skills, attachments, voice, a model picker, queued follow-ups, questions from the agent, connectors, and a context row. One JS file, one CSS file, no dependencies. MIT.
+A message composer for agent products, and the conversation above it: mentions, skills, attachments, voice, a model picker, queued follow-ups, questions from the agent, connectors, a context row, and a thread with streamed replies, tool calls, diffs, questions and retries. One JS file, one CSS file, no dependencies. MIT.
 
 Configure it and copy the code in the playground (`index.html` in the repo).
 
@@ -38,6 +38,34 @@ In React, create it in an effect and destroy it on unmount. The playground's Rea
 - The context row holds any slots you define (repo and branch by default). A slot's options can depend on another slot.
 - Light, dark or auto. The accent colour, send shape, density, placeholder and width are all settings.
 - Every list is a listbox with arrow keys, Enter, Tab and Escape, and changes are announced to screen readers.
+
+## The thread
+
+`ComposerKit.thread(host, opts)` draws the conversation above the composer, in the same material. Bind it to a composer and each send becomes a turn; your `reply` runs the agent:
+
+```js
+const thread = ComposerKit.thread('#thread', { theme: 'auto' });
+thread.bind(composer, async (payload) => {
+  const turn = thread.agent({ label: 'Opus 5.5', model: 'Opus 5.5' });
+  await turn.think(1200);
+  await turn.tool({ kind: 'read', target: 'src/Field.tsx', body: { start: 112, lines: source } });
+  await turn.say('Found it. `removeToken` detaches the node the caret was in.');
+  await turn.diff({ file: 'src/Field.tsx', start: 114, lines: [['-', 'removeToken(sel.anchorNode);'], ['+', 'const after = removeToken(sel.anchorNode);']] });
+  const { option } = await turn.ask({ text: 'Which branch?', options: ['fix/paste-keys', 'main'] });
+  turn.done();
+  composer.finish();
+});
+```
+
+- Your turns sit in a sunken well. Messages that waited in the queue say "From the queue", and messages sent mid-turn say "Sent while it works".
+- `think`, `say`, `tool`, `diff`, `ask` and `fail` each return a promise, so a turn reads in order. Consecutive tool calls share one inset band. Each row runs, then says what it did, and opens on its detail: code for a read, a diff for an edit, output for a run.
+- `fail(text)` shows what went wrong, that nothing changed, and Retry. It resolves when the user retries.
+- While you read further up, the thread stays where you are and a black circle takes you back to the latest message.
+- Set `runFor: 0` on the composer when a thread drives the turns, and call `composer.finish()` at the end of each one so the queue drains.
+
+## Phones
+
+At 560px and under, every picker except the inline mention list opens as a bottom sheet over a scrim. Controls, rows and the question options are all at least 44px tall.
 
 ## The payload
 

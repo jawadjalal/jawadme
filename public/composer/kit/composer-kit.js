@@ -92,6 +92,7 @@
     clock: ['..............', '....######....', '..##########..', '.####....####.', '.###..##..###.', '###...##...###', '###...####.###', '###...####.###', '###........###', '.###......###.', '.####....####.', '..##########..', '....######....', '..............'],
     stopsq: ['..............', '..............', '..............', '...########...', '...########...', '...########...', '...########...', '...########...', '...########...', '...########...', '...########...', '..............', '..............', '..............'],
     code: ['..............', '..............', '..............', '...##....##...', '..##......##..', '.##........##.', '##....++....##', '.##........##.', '..##......##..', '...##....##...', '..............', '..............', '..............', '..............'],
+    term: ['..............', '..............', '.##...........', '..##..........', '...##.........', '....##........', '...##.........', '..##..........', '.##...........', '..............', '......#######.', '......#######.', '..............', '..............'],
     search: ['..............', '...######.....', '..##....##....', '.##......##...', '.##......##...', '.##......##...', '.##......##...', '..##....##....', '...#######....', '........###...', '.........###..', '..........###.', '..............', '..............'],
   };
   ICON.chev = CHEV; ICON.right = rot(rot(rot(CHEV))); ICON.left = flipX(ICON.right);
@@ -633,17 +634,32 @@
       // a mention with no match keeps a short note open; past a word's length it was never a mention
       if (!menu.flat.length && kind === 'trigger' && (!groups.length || query.length > 14)) { closeMenu(); return; }
       const up = place();
-      if (search && !wasOpen) { const i = menuEl.querySelector('.ck-msearch input'); if (i) i.focus({ preventScroll: true }); }
+      if (search && !wasOpen && up !== 'sheet') { const i = menuEl.querySelector('.ck-msearch input'); if (i) i.focus({ preventScroll: true }); }
       if (opener) opener.setAttribute('aria-expanded', 'true');
       field.setAttribute('aria-expanded', kind === 'trigger' ? 'true' : 'false');
-      if (!wasOpen) {
+      if (!wasOpen && up === 'sheet') {
+        scrimTo(true); const h = menuEl.offsetHeight;
+        tween(360, t => { menuEl.style.opacity = 1; menuEl.style.transform = `translateY(${lerp(h, 0, ease.out(t))}px)`; }, ease.lin, () => { menuEl.style.transform = ''; });
+      } else if (!wasOpen) {
         const dir = up ? 1 : -1;
         tween(280, t => { const s = ease.spring(t); menuEl.style.opacity = Math.min(1, t * 3.2); menuEl.style.transform = `translateY(${lerp(6 * dir, 0, s)}px) scale(${lerp(.94, 1, s)})`; }, ease.lin,
           () => { menuEl.style.transform = ''; });
       }
     }
+    // phones: every picker but the inline mention list opens as a bottom sheet over a scrim
+    const isSheet = () => innerWidth <= 560 && menu.kind !== 'trigger';
+    let scrim = null;
+    function scrimTo(on) {
+      if (!scrim) { scrim = document.createElement('div'); scrim.className = 'ck-scrim'; menuEl.before(scrim); scrim.addEventListener('mousedown', e => { e.preventDefault(); closeMenu(); }); }
+      if (on === scrim.classList.contains('on') && !on) return;
+      if (on) scrim.classList.add('on');
+      const o0 = +scrim.style.opacity || 0;
+      tween(on ? 260 : 220, p => { scrim.style.opacity = lerp(o0, on ? 1 : 0, p); }, ease.out, () => { if (!on) scrim.classList.remove('on'); });
+    }
     function place() {
       const anchor = menu.anchor; menuEl.style.maxHeight = ''; menuEl.classList.remove('scrolls');
+      const sheet = isSheet(); menuEl.classList.toggle('sheet', sheet);
+      if (sheet) { menuEl.style.left = ''; menuEl.style.top = ''; fitRows(Math.round(innerHeight * .8)); menuEl.style.transformOrigin = '50% 100%'; return 'sheet'; }
       const w = menuEl.offsetWidth;
       const roomBelow = innerHeight - anchor.top - 10, roomAbove = (anchor.above || 0) - 10;
       const up = anchor.above != null && roomBelow < Math.min(menuEl.scrollHeight, 260) && roomAbove > roomBelow;
@@ -669,7 +685,11 @@
     }
     function closeMenu() {
       if (!menu.open) return;
-      menu.open = false; menuEl.classList.remove('on');
+      menu.open = false;
+      if (menuEl.classList.contains('sheet')) {
+        scrimTo(false); const h = menuEl.offsetHeight;
+        tween(240, t => { menuEl.style.transform = `translateY(${lerp(0, h, t)}px)`; }, ease.inOut, () => { if (!menu.open) { menuEl.classList.remove('on', 'sheet'); menuEl.style.transform = ''; } });
+      } else menuEl.classList.remove('on');
       if (menu.opener) menu.opener.setAttribute('aria-expanded', 'false');
       field.setAttribute('aria-expanded', 'false'); field.removeAttribute('aria-activedescendant');
       menu.kind = null; menu.opener = null; menu.stack = []; menu.panel = null;
@@ -863,7 +883,7 @@
     }
     function drainQueue() {
       if (S.running || S.offline || S.asking || !S.queue.length) return;
-      const q = S.queue.shift(); renderQueue(); dispatch(q.p);
+      const q = S.queue.shift(); renderQueue(); dispatch({ ...q.p, queued: true });
     }
     function renderQueue(added) {
       if (!qEl) return;
@@ -1485,9 +1505,268 @@
     return api;
   }
 
+
+  /* ---------- the thread: the conversation the composer writes into ----------
+     ComposerKit.thread(host, { theme, agent }) builds it. Every motion runs on the shared clock, so a recording
+     can step it frame by frame. Turns: user(text), agent() -> think, say, tool, diff, ask, fail, done. */
+  const TOOL = {
+    read: ['Reading', 'Read', 'file'], edit: ['Editing', 'Edited', 'pen'], run: ['Running', 'Ran', 'term'],
+    search: ['Searching', 'Searched', 'search'], write: ['Writing', 'Wrote', 'file'],
+  };
+  const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const tokens = s => esc(s).replace(/(^|\s)([@/][\w.\-/]+)/g, '$1<span class="ckt-tok">$2</span>');
+  function thread(host, opts = {}) {
+    const hostEl = typeof host === 'string' ? document.querySelector(host) : host;
+    const O = { theme: 'light', agent: { label: 'Agent' }, ...opts };
+    const t = document.createElement('div');
+    t.className = 'ck ckt';
+    const themeOf = v => v === 'auto' ? (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : v;
+    t.dataset.theme = themeOf(O.theme);
+    t.innerHTML = `<div class="ckt-scroll" role="log" aria-label="Conversation"><div class="ckt-list"></div></div>` +
+      `<button type="button" class="ckt-jump" aria-label="Jump to the latest message" hidden>${G.up}</button>`;
+    hostEl.appendChild(t);
+    const sc = t.querySelector('.ckt-scroll'), list = t.querySelector('.ckt-list'), jump = t.querySelector('.ckt-jump');
+    let stick = true, jumpOn = false, gliding = null, gen = 0;
+
+    // it follows the newest line while you are at the bottom; scroll up to read and it stays put and offers a way back
+    const nearEnd = () => sc.scrollHeight - sc.scrollTop - sc.clientHeight < 48;
+    sc.addEventListener('scroll', () => { if (gliding) return; stick = nearEnd(); showJump(!stick); }, { passive: true });
+    sc.addEventListener('wheel', () => { if (gliding) { anims.delete(gliding); gliding = null; } }, { passive: true });
+    function follow() { if (stick && !gliding) sc.scrollTop = sc.scrollHeight; else if (!stick) showJump(true); }
+    function showJump(on) {
+      if (on === jumpOn) return; jumpOn = on;
+      if (on) jump.hidden = false;
+      tween(on ? 260 : 160, p => { const q = on ? p : 1 - p; jump.style.opacity = q; jump.style.transform = `translate(-50%,${lerp(10, 0, on ? ease.spring(p) : q)}px) scale(${lerp(.86, 1, q)})`; },
+        ease.lin, () => { if (!jumpOn) jump.hidden = true; });
+    }
+    function toEnd(ms = 420) {
+      if (gliding) anims.delete(gliding);
+      const from = sc.scrollTop;
+      gliding = tween(ms, p => { sc.scrollTop = lerp(from, sc.scrollHeight - sc.clientHeight, p); }, ease.inOut, () => { gliding = null; stick = true; showJump(false); });
+    }
+    jump.addEventListener('click', () => toEnd());
+
+    const wait = ms => new Promise(r => after(ms, r));
+    function enter(n, dy = 8) {
+      n.style.opacity = 0;
+      tween(340, p => { n.style.opacity = Math.min(1, p * 1.5); n.style.transform = `translateY(${lerp(dy, 0, p)}px)`; }, ease.out, () => { n.style.opacity = ''; n.style.transform = ''; });
+    }
+    // a block that opens or closes by its height, so the thread below it slides instead of jumping
+    function slide(n, open, ms = 300, done) {
+      const h0 = open ? 0 : n.offsetHeight;
+      if (open) { n.hidden = false; n.style.height = 'auto'; }
+      const h1 = open ? n.offsetHeight : 0;
+      n.style.overflow = 'hidden'; n.style.height = h0 + 'px';
+      tween(ms, p => { n.style.height = lerp(h0, h1, p) + 'px'; n.style.opacity = open ? Math.min(1, p * 1.6) : 1 - p; follow(); }, ease.inOut,
+        () => { n.style.height = ''; n.style.overflow = ''; n.style.opacity = ''; if (!open) n.hidden = true; follow(); done && done(); });
+    }
+    const div = (cls, html = '') => { const n = document.createElement('div'); n.className = cls; n.innerHTML = html; return n; };
+    function add(n) { list.appendChild(n); enter(n); follow(); return n; }
+
+    function user(text, o = {}) {
+      const n = div('ckt-turn ckt-me');
+      if (o.tag) n.appendChild(div('ckt-tag', `${o.tagIcon === 'queue' ? G.clock : ''}<span>${esc(o.tag)}</span>`));
+      const b = div('ckt-bub', tokens(text || ''));
+      if (o.atts && o.atts.length) {
+        const row = div('ckt-atts', o.atts.map(a => `<span class="ckt-att">${a.kind === 'image' ? G.image : a.kind === 'log' ? G.log : G.file}<span>${esc(a.name)}</span></span>`).join(''));
+        if (text) b.appendChild(row); else b.replaceChildren(row);
+      }
+      n.appendChild(b);
+      stick = true; add(n); toEnd(260);
+      return n;
+    }
+
+    function agent(o = {}) {
+      const who = { ...O.agent, ...o };
+      const n = div('ckt-turn ckt-ai');
+      const logo = brandHTML(who.model || who.label) || mark({ id: who.id || who.label, label: who.label, kind: 'agent' }, 15);
+      n.innerHTML = `<div class="ckt-who">${logo}<span class="n">${esc(who.label)}</span><span class="s"></span></div><div class="ckt-body"></div>`;
+      add(n);
+      const body = n.querySelector('.ckt-body'), st = n.querySelector('.ckt-who .s');
+      const t0 = clock.now(); let tools = 0, edits = 0, my = gen;
+      const alive = () => my === gen;
+      const secs = ms => `${Math.max(1, Math.round(ms / 1000))}s`;
+      const group = () => { const l = body.lastElementChild; if (l && l.classList.contains('ckt-tools')) return l; const g = div('ckt-tools'); body.appendChild(g); enter(g, 4); return g; };
+      const turn = {
+        el: n,
+        // the header says it is thinking, with the seconds; when it is done it keeps how long it took
+        think(ms = 1400) {
+          const s0 = clock.now(); st.textContent = 'Thinking';
+          const tk = now => { if (!alive()) { tickers.delete(tk); return; } st.textContent = `Thinking ${secs(now - s0)}`; };
+          tickers.add(tk);
+          return wait(ms).then(() => { tickers.delete(tk); st.textContent = `Thought for ${secs(ms)}`; });
+        },
+        // words arrive in order and each one fades up, the way a reply streams
+        say(text, so = {}) {
+          const cps = so.cps || 90;
+          const p = document.createElement('p'); p.className = 'ckt-p'; body.appendChild(p);
+          const parts = String(text).match(/`[^`]+`|\*\*[^*]+\*\*|\s+|[^\s`*]+|\*/g) || [];
+          let i = 0;
+          return new Promise(res => {
+            const step = () => {
+              if (!alive()) return res();
+              // a word at a time; a code span or bold run arrives whole
+              while (i < parts.length && !/\S/.test(parts[i])) p.appendChild(document.createTextNode(parts[i++]));
+              if (i >= parts.length) { p.innerHTML = inline(text); follow(); return res(); }
+              const w = parts[i++], sp = document.createElement('span'); sp.className = 'ckt-w'; sp.innerHTML = inline(w); p.appendChild(sp);
+              tween(220, q => { sp.style.opacity = q; }, ease.out, () => { sp.style.opacity = ''; });
+              follow();
+              if (i >= parts.length) { after(240, () => { p.innerHTML = inline(text); follow(); res(); }); return; }
+              after(Math.max(16, w.replace(/[`*]/g, '').length * 1000 / cps), step);
+            };
+            step();
+          });
+        },
+        // a tool call: a row that runs, then says what it did; click it to see the detail
+        tool(to) {
+          const k = TOOL[to.kind] || TOOL.read; tools++; if (to.kind === 'edit' || to.kind === 'write') edits++;
+          const row = div('ckt-tool', `<button type="button" class="ckt-th" aria-expanded="false">${G[k[2]] || G.file}<span class="v">${k[0]}</span><span class="t">${esc(to.target || '')}</span><span class="m"></span>${G.chev}</button><div class="ckt-tb" hidden></div>`);
+          row.dataset.kind = to.kind || 'read'; row.classList.add('is-run');
+          const g = group(); g.appendChild(row); enter(row, 4); follow();
+          const th = row.querySelector('.ckt-th'), tb = row.querySelector('.ckt-tb'), m = row.querySelector('.m'), gl = th.querySelector('.g');
+          tb.appendChild(detail(to));
+          const s0 = clock.now();
+          const tk = now => { if (!alive()) { tickers.delete(tk); return; } m.textContent = `${((now - s0) / 1000).toFixed(1)}s`; };
+          tickers.add(tk);
+          const ctl = {
+            el: row,
+            open() { if (row.classList.contains('is-open')) return; row.classList.add('is-open'); th.setAttribute('aria-expanded', 'true'); slide(tb, true, 320); },
+            close() { if (!row.classList.contains('is-open')) return; row.classList.remove('is-open'); th.setAttribute('aria-expanded', 'false'); slide(tb, false, 260); },
+          };
+          th.addEventListener('click', () => row.classList.contains('is-open') ? ctl.close() : ctl.open());
+          if (gl) gl.classList.add('ckt-spin');
+          return wait(to.ms || 900).then(() => {
+            tickers.delete(tk); row.classList.remove('is-run'); if (gl) gl.classList.remove('ckt-spin');
+            const v = th.querySelector('.v');
+            tween(200, q => { v.style.opacity = q < .5 ? 1 - q * 2 : (q - .5) * 2; if (q >= .5 && v.textContent !== k[1]) v.textContent = k[1]; }, ease.lin, () => { v.style.opacity = ''; });
+            m.innerHTML = to.meta != null ? to.meta : metaOf(to);
+            if (to.open) ctl.open();
+            return ctl;
+          });
+        },
+        // a change set the reader should see without opening anything
+        diff(d) {
+          edits++;
+          const n2 = div('ckt-diff', `<div class="ckt-dh">${G.file}<span class="t">${esc(d.file)}</span><span class="m">${metaOf({ kind: 'edit', body: d })}</span></div>`);
+          n2.appendChild(lines(d.lines, 'diff', d.start || 1));
+          body.appendChild(n2); enter(n2, 6); follow();
+          return wait(d.ms || 500);
+        },
+        // a question with numbered answers, answered right here; it folds down to the answer
+        ask(q) {
+          const opts = (q.options || []).map(x => typeof x === 'string' ? { label: x } : x);
+          const card = div('ckt-ask', `<div class="ckt-q">${esc(q.text)}</div>` + opts.map((x, i) => `<button type="button" class="ckt-opt" data-i="${i}"><span class="k">${i + 1}</span><span class="l">${esc(x.label)}</span>${x.desc ? `<span class="d">${esc(x.desc)}</span>` : ''}</button>`).join(''));
+          card.tabIndex = 0;
+          body.appendChild(card); enter(card, 6); follow();
+          st.textContent = 'Waiting for you';
+          return new Promise(res => {
+            let done = false;
+            const pick = i => {
+              if (done) return; done = true; document.removeEventListener('keydown', keys);
+              const all = [...card.querySelectorAll('.ckt-opt')], chosen = all[i];
+              chosen.classList.add('is-on'); chosen.querySelector('.k').innerHTML = G.check;
+              card.classList.add('is-done');
+              all.forEach(b => { b.disabled = true; if (b !== chosen) slide(b, false, 280); });
+              st.textContent = 'Working';
+              res({ index: i, option: opts[i] });
+            };
+            card.querySelectorAll('.ckt-opt').forEach(b => b.addEventListener('click', () => pick(+b.dataset.i)));
+            // the digits answer while the card has focus, or while nothing else is being typed into
+            const keys = e => {
+              const a = document.activeElement, typing = a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)) && (a.textContent || a.value || '').trim();
+              if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+              const i = +e.key - 1; if (i >= 0 && i < opts.length) { e.preventDefault(); pick(i); }
+            };
+            document.addEventListener('keydown', keys);
+            turn.pick = pick;
+          });
+        },
+        // a step fails: say what and that nothing changed, offer Retry; resolves when it is retried
+        fail(text, fo = {}) {
+          const e = div('ckt-err', `${G.warn}<span class="x">${esc(text)}</span><button type="button" class="ckt-retry">${esc(fo.action || 'Retry')}</button>`);
+          body.appendChild(e); enter(e, 4); follow();
+          st.textContent = 'Stopped';
+          return new Promise(res => {
+            const go = () => {
+              if (e.classList.contains('is-was')) return;
+              e.classList.add('is-was'); const b = e.querySelector('.ckt-retry');
+              tween(200, q => { b.style.opacity = 1 - q; }, ease.out, () => { b.remove(); e.querySelector('.x').textContent = fo.after || `${text} Retried.`; });
+              st.textContent = 'Working'; res();
+            };
+            e.querySelector('.ckt-retry').addEventListener('click', go);
+            turn.retry = go;
+          });
+        },
+        done(dn = {}) {
+          const ms = dn.ms != null ? dn.ms : clock.now() - t0;
+          const bits = [`Worked for ${secs(ms)}`];
+          if (edits) bits.push(`${edits} file${edits === 1 ? '' : 's'} changed`);
+          else if (tools) bits.push(`${tools} step${tools === 1 ? '' : 's'}`);
+          const f = div('ckt-foot', bits.map(esc).join('<i></i>'));
+          n.appendChild(f); enter(f, 2); follow();
+          if (!/^Thought/.test(st.textContent)) st.textContent = '';
+        },
+      };
+      return turn;
+    }
+
+    function metaOf(to) {
+      const b = to.body || {};
+      if (to.kind === 'edit' || to.kind === 'write' || b.type === 'diff' || (b.lines && b.lines.some && b.lines.some(l => Array.isArray(l)))) {
+        const ls = b.lines || []; const a = ls.filter(l => l[0] === '+').length, d = ls.filter(l => l[0] === '-').length;
+        return `<span class="ckt-a">+${a}</span> <span class="ckt-d">−${d}</span>`;
+      }
+      if (to.kind === 'run') { const v = b.status || 'done'; return /fail|exit|error|kill/i.test(v) ? `<span class="ckt-d">${esc(v)}</span>` : /pass|ok|done/i.test(v) ? `<span class="ckt-a">${esc(v)}</span>` : esc(v); }
+      if (to.kind === 'search') return esc(b.found || `${(b.lines || []).length} results`);
+      return esc(b.count || `${(b.lines || []).length} lines`);
+    }
+    function lines(ls, kind, start = 1) {
+      const box = div(kind === 'out' ? 'ckt-out' : 'ckt-code');
+      let no = start;
+      box.innerHTML = ls.map(l => {
+        if (kind === 'out') return `<div class="ckt-ln${/^(✓|PASS|ok)/.test(l) ? ' is-ok' : ''}">${esc(l)}</div>`;
+        const [sg, s] = Array.isArray(l) ? l : [' ', l];
+        const cls = sg === '+' ? ' is-add' : sg === '-' ? ' is-del' : '';
+        const num = sg === '-' ? '' : no++;
+        return `<div class="ckt-ln${cls}"><i>${num}</i><b>${sg === ' ' ? '' : sg === '-' ? '−' : '+'}</b><span>${esc(s)}</span></div>`;
+      }).join('');
+      return box;
+    }
+    function detail(to) {
+      const b = to.body || {};
+      const kind = to.kind === 'run' ? 'out' : (to.kind === 'edit' || to.kind === 'write') ? 'diff' : 'code';
+      const w = div('ckt-tbi');
+      w.appendChild(lines(b.lines || [], kind, b.start || 1));
+      return w;
+    }
+
+    const api = {
+      el: t,
+      user,
+      agent,
+      // drop every turn; anything still streaming stops where it is
+      clear() { gen++; list.innerHTML = ''; stick = true; showJump(false); },
+      scrollToEnd(ms) { toEnd(ms); },
+      setTheme(v) { O.theme = v; t.dataset.theme = themeOf(v); },
+      // the composer writes into the thread: each send is a turn, and messages from the queue say so
+      bind(composer, reply) {
+        composer.on('submit', p => {
+          const tag = p.mode === 'steer' ? 'Sent while it works' : p.queued ? 'From the queue' : '';
+          user(p.text, { tag, tagIcon: p.queued ? 'queue' : '', atts: p.attachments });
+          if (reply) reply(p, api);
+        });
+        return api;
+      },
+      destroy() { gen++; t.remove(); },
+    };
+    return api;
+  }
+
   root.ComposerKit = {
-    version: '0.3.0',
+    version: '0.4.0',
     create,
+    /** The conversation above the composer: user turns, streaming replies, tool calls, diffs, questions and retries. */
+    thread,
     mark,
     /** The real mark for a provider or app name (Claude, OpenAI, Gemini, GitHub, Slack...), or '' if there is none. */
     brand: brandHTML,

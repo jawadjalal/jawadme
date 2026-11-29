@@ -1,4 +1,4 @@
-/* composer-kit 0.3, MIT. One composer: mentions, skills, the + menu, attachments, model, context, routing.
+/* composer-kit 0.4, MIT. One composer: mentions, skills, the + menu, attachments, model, context, routing.
    Everything is scoped under .ck. Three dials shape the material: --ck-r (corner radius of the shell; the inner
    parts step down from it), --ck-glass (0 to 1: how much the shell and menus frost what is behind them) and
    --ck-depth (0 to 1: how deep the well, pickers and tray sit in the surface). */
@@ -427,3 +427,133 @@
 .ck-qr .qa button[data-a="edit"],.ck-qr .qa button[data-a="now"]{opacity:0;transition:opacity .12s ease}
 .ck-qr:hover .qa button,.ck-qr:focus-within .qa button{opacity:1}
 .ck-qr .qa button[data-a="rm"]{color:var(--ck-ink-3)}
+
+/* ---------- the thread (0.4): the conversation above the composer ----------
+   Neutral type in two greys; colour only comes from content (marks, diff lines, a failure). Structure is depth:
+   your turns sit in a well, tool calls in an inset band, code and questions on raised paper. */
+.ckt{display:flex;flex-direction:column;min-height:0;background:transparent;font-size:var(--ck-size)}
+.ckt-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:14px 2px 22px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 16px,#000 calc(100% - 14px),transparent)}
+.ckt-scroll::-webkit-scrollbar{display:none}
+/* a short conversation sits just above the composer, the way a chat reads */
+.ckt-scroll{display:flex;flex-direction:column}
+.ckt-list{margin-top:auto}
+.ckt-list{display:flex;flex-direction:column;gap:24px}
+.ckt-turn{display:flex;flex-direction:column;gap:9px;min-width:0}
+.ckt-me{align-items:flex-end;gap:5px}
+.ckt-bub{max-width:min(84%,560px);padding:9px 13px 10px;background:var(--ck-sink);box-shadow:var(--ck-sink-shadow);color:var(--ck-ink);line-height:1.5;
+  border-radius:var(--ck-r-in) var(--ck-r-in) var(--ck-r-chip) var(--ck-r-in);white-space:pre-wrap;overflow-wrap:anywhere}
+.ckt-tok{font-weight:500;color:var(--ck-accent-ink);background:var(--ck-accent-tint);border-radius:var(--ck-r-chip);padding:0 4px}
+.ckt-tag{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ck-ink-3);padding-right:2px}
+.ckt-tag .g{width:12px;height:12px}
+.ckt-atts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ckt-att{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px 0 6px;border-radius:var(--ck-r-chip);background:var(--ck-surface);box-shadow:var(--ck-raise);font-size:12.5px;color:var(--ck-ink-2)}
+.ckt-att .g{width:12px;height:12px;color:var(--ck-ink-3)}
+.ckt-who{display:flex;align-items:center;gap:8px;height:20px;font-size:13px;color:var(--ck-ink-3);font-variant-numeric:tabular-nums}
+.ckt-who svg{width:15px;height:15px;flex:none}
+.ckt-who .n{font-weight:500;color:var(--ck-ink)}
+.ckt-body{display:flex;flex-direction:column;gap:10px;padding-left:23px;min-width:0}
+.ckt-p{margin:0;line-height:1.58;color:var(--ck-ink);max-width:64ch;overflow-wrap:anywhere}
+.ckt-p code,.ckt-err code{font:500 .87em/1 var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);padding:2px 4px;border-radius:3px;background:var(--ck-sink)}
+.ckt-p b{font-weight:500}
+/* tool calls: one inset band per run of calls; each row opens on its detail */
+.ckt-tools{display:flex;flex-direction:column;padding:3px;border-radius:var(--ck-r-in);background:var(--ck-sink-r);box-shadow:var(--ck-sink-shadow-r);max-width:640px}
+.ckt .ckt-th{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 9px 0 8px;border-radius:var(--ck-r-chip);font-size:13px;text-align:left;color:var(--ck-ink-2);transition:background-color .12s ease}
+.ckt .ckt-th:hover{background:var(--ck-hover)}
+.ckt-th>.g{width:14px;height:14px;flex:none;color:var(--ck-ink-3)}
+.ckt-th .v{flex:none;font-weight:500;color:var(--ck-ink)}
+.ckt-th .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12.5px var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);color:var(--ck-ink-2)}
+.ckt-th .m{margin-left:auto;padding-left:10px;flex:none;font-size:12px;color:var(--ck-ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ckt-th .m .ckt-a{color:#1E8A4C}.ckt-th .m .ckt-d,.ckt-dh .m .ckt-d{color:#C4321F}.ckt-dh .m .ckt-a{color:#1E8A4C}
+.ckt-th .cv{flex:none;width:12px;height:12px;color:var(--ck-ink-3);transform:rotate(-90deg);transition:transform .22s cubic-bezier(.3,1.35,.5,1)}
+.ckt-tool.is-open .cv{transform:none}
+.ckt-tool.is-run .v{color:var(--ck-ink-2)}
+.ckt-tool.is-run .cv{opacity:0}
+.ckt-th .g.ckt-spin .dt{opacity:.35}
+.ckt-tbi{padding:2px 5px 7px 31px}
+.ckt-code,.ckt-out{font:12.5px/1.62 var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);padding:7px 0;border-radius:var(--ck-r-chip);overflow-x:auto;scrollbar-width:none}
+.ckt-code{background:var(--ck-surface);box-shadow:var(--ck-raise);color:var(--ck-ink-2)}
+.ckt-out{background:#141518;color:#C3C6CC;padding:9px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.ckt-out .ckt-ln.is-ok{color:#7FD49B}
+.ckt-ln{display:flex;white-space:pre;min-width:max-content;padding-right:14px}
+.ckt-ln i{flex:none;width:38px;padding-right:10px;text-align:right;font-style:normal;color:var(--ck-ink-3);opacity:.65;user-select:none}
+.ckt-ln b{flex:none;width:14px;font-weight:400;color:var(--ck-ink-3)}
+.ckt-ln.is-add{background:rgba(30,138,76,.10);color:var(--ck-ink)}
+.ckt-ln.is-add b{color:#1E8A4C}
+.ckt-ln.is-del{background:rgba(196,50,31,.085);color:var(--ck-ink-2)}
+.ckt-ln.is-del b{color:#C4321F}
+/* a change set shown in full: raised paper with its file on a band */
+.ckt-diff{max-width:640px;border-radius:var(--ck-r-in);background:var(--ck-surface);box-shadow:var(--ck-raise);overflow:hidden}
+.ckt-dh{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 10px;background:var(--ck-band);box-shadow:inset 0 -1px 0 var(--ck-rim-soft);font-size:12.5px}
+.ckt-dh .g{width:14px;height:14px;color:var(--ck-ink-3)}
+.ckt-dh .t{font:12.5px var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);color:var(--ck-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckt-dh .m{margin-left:auto;color:var(--ck-ink-3);font-variant-numeric:tabular-nums}
+.ckt-diff .ckt-code{box-shadow:none;border-radius:0;background:transparent}
+/* a question from the agent, answered in place */
+.ckt-ask{max-width:560px;padding:12px 6px 6px;border-radius:var(--ck-r-in);background:var(--ck-surface);box-shadow:var(--ck-raise),0 10px 28px rgba(17,18,20,.07)}
+.ckt-q{padding:0 8px 8px;font-weight:500;color:var(--ck-ink);line-height:1.45}
+.ckt .ckt-opt{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 8px;border-radius:var(--ck-r-chip);text-align:left;font-size:13.5px;color:var(--ck-ink);transition:background-color .12s ease,transform .14s cubic-bezier(.3,1.5,.5,1)}
+.ckt .ckt-opt:hover{background:var(--ck-hover)}
+.ckt .ckt-opt:active{transform:scale(.985)}
+.ckt-opt .k{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:max(2px,calc(var(--ck-r-chip) - 1px));background:var(--ck-sink);box-shadow:var(--ck-sink-shadow-r);font:500 11.5px var(--ck-mono,ui-monospace,"SF Mono",Menlo,monospace);color:var(--ck-ink-2)}
+.ckt-opt .k .g{width:12px;height:12px}
+.ckt-opt .l{font-weight:500}
+.ckt-opt .d{color:var(--ck-ink-3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckt-ask.is-done{background:transparent;box-shadow:none;padding:0}
+.ckt-ask.is-done .ckt-q{padding:0 0 4px;font-weight:400;color:var(--ck-ink-3);font-size:13px}
+.ckt-ask.is-done .ckt-opt{padding:0;min-height:24px;cursor:default}
+.ckt-ask.is-done .ckt-opt:hover{background:transparent}
+.ckt-opt.is-on .k{background:var(--ck-send);color:var(--ck-send-ink);box-shadow:none}
+/* a failure says what happened and that nothing changed */
+.ckt-err{display:flex;align-items:center;gap:9px;max-width:640px;min-height:40px;padding:6px 6px 6px 11px;border-radius:var(--ck-r-in);background:color-mix(in srgb,var(--ck-danger) 7%,transparent);color:var(--ck-ink);font-size:13.5px;line-height:1.4}
+.ckt-err>.g{flex:none;width:14px;height:14px;color:var(--ck-danger)}
+.ckt-err .x{min-width:0}
+.ckt .ckt-retry{margin-left:auto;flex:none;height:28px;padding:0 11px;border-radius:var(--ck-r-chip);background:var(--ck-send);color:var(--ck-send-ink);font:500 12.5px var(--ck-font);transition:transform .14s cubic-bezier(.3,1.5,.5,1)}
+.ckt .ckt-retry:active{transform:scale(.95)}
+.ckt-err.is-was{background:transparent;padding:0;min-height:0;color:var(--ck-ink-3);font-size:12.5px}
+.ckt-err.is-was>.g{color:var(--ck-ink-3)}
+.ckt-foot{display:flex;align-items:center;gap:8px;padding-left:23px;font-size:12.5px;color:var(--ck-ink-3);font-variant-numeric:tabular-nums}
+.ckt-foot i{width:2px;height:2px;border-radius:1px;background:currentColor;opacity:.7}
+/* back to the latest: the black circle, only while you read further up */
+.ckt{position:relative}
+.ckt .ckt-jump{position:absolute;left:50%;bottom:12px;z-index:3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ck-send);color:var(--ck-send-ink);
+  box-shadow:0 1px 2px rgba(17,18,20,.2),0 8px 20px rgba(17,18,20,.18);transform:translateX(-50%)}
+.ckt .ckt-jump::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+.ckt-jump .g{width:14px;height:14px;transform:rotate(180deg)}
+.ckt-jump .g .dt{opacity:0}
+.ckt[data-theme="dark"]{--ck-ink:#ECEDEF;--ck-ink-2:#B0B4BC;--ck-ink-3:#868A93}
+.ckt[data-theme="dark"] .ckt-ask{box-shadow:var(--ck-raise),0 12px 30px rgba(0,0,0,.4)}
+.ckt[data-theme="dark"] .ckt-ln.is-add{background:rgba(95,208,138,.12)}.ckt[data-theme="dark"] .ckt-ln.is-del{background:rgba(255,120,100,.1)}
+.ckt[data-theme="dark"] .ckt-th .m .ckt-a,.ckt[data-theme="dark"] .ckt-ln.is-add b,.ckt[data-theme="dark"] .ckt-dh .m .ckt-a{color:#6FCF92}
+.ckt[data-theme="dark"] .ckt-th .m .ckt-d,.ckt[data-theme="dark"] .ckt-ln.is-del b,.ckt[data-theme="dark"] .ckt-dh .m .ckt-d{color:#FF8A75}
+.ckt[data-theme="dark"] .ckt-out{background:#0A0B0D}
+
+/* ---------- phones (0.4): pickers become bottom sheets, every target is 44px ---------- */
+.ck-scrim{position:fixed;inset:0;z-index:999;background:rgba(10,11,13,.32);opacity:0;display:none}
+.ck-scrim.on{display:block}
+.ck-menu.sheet{left:0!important;right:0;top:auto!important;bottom:0;width:100%;min-width:0;max-width:none;padding:22px 8px calc(10px + env(safe-area-inset-bottom));border-radius:calc(var(--ck-r-menu) + 8px) calc(var(--ck-r-menu) + 8px) 0 0;
+  background:var(--ck-surface);box-shadow:0 -1px 0 var(--ck-rim-soft),0 -18px 48px rgba(10,11,13,.22)}
+.ck-menu.sheet::before{position:sticky;top:-14px;z-index:3;display:block;inset:auto;width:36px;height:4px;margin:-12px auto 8px;border-radius:2px;background:var(--ck-ink-3);opacity:.35;mix-blend-mode:normal}
+.ck-menu.sheet .ck-mi{height:48px;font-size:15px;margin-left:0}
+.ck-menu.sheet .ck-mi .desc{display:block}
+.ck-menu.sheet .ck-mg{font-size:12.5px;padding:16px 10px 6px;top:-22px}
+.ck-menu.sheet .ck-msearch{height:44px}
+.ck-menu.sheet .ck-sw{width:36px;height:22px}
+@media (max-width:560px){
+  .ck-ctl{height:44px;min-width:44px;justify-content:center;padding:0 10px}
+  .ck-send{width:44px;height:44px}
+  .ck-att .x{width:28px;height:28px;top:0;right:0}
+  .ck-qr .qa button{width:44px;height:44px}
+  .ck-aopt{min-height:44px;height:auto}
+  .ck-menu.trig .ck-mi{height:44px}
+  .ckt .ckt-th{height:44px}
+  .ckt .ckt-opt{min-height:44px}
+  .ckt .ckt-retry{height:36px}
+  .ckt-body,.ckt-foot{padding-left:0}
+  .ckt-bub{max-width:90%}
+  .ckt-tbi{padding-left:6px}
+  .ckt .ckt-jump{width:44px;height:44px}
+  .ck-busy .bstop{height:44px;padding:0 8px;margin-left:0}
+  .ck-busy{padding:0 2px 0 6px}
+}
+@media (max-width:400px){ .ck-busy .tm{display:none} }
