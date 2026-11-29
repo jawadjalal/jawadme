@@ -239,7 +239,7 @@
               ${C.model ? `<button class="ck-ctl pick" data-k="model" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="ic">${providerMark(modelOpt)}</span><span class="v"><span>${esc(modelLab)}</span></span>${G.chev}</button>` : ''}
               ${S.cap !== null ? `<button class="ck-ctl pick ck-cap" data-k="captain" type="button" aria-pressed="${S.cap}"><span class="ic">${mark({ id: 'captain', kind: 'agent', glyph: 'captain', color: 'currentColor' }, 14)}</span><span class="v"><span>Captain</span></span></button>` : ''}
               <span class="ck-sp"></span>
-              <button class="ck-send" type="button" aria-label="Send">${G.up}<span class="stop"></span></button>
+              <button class="ck-send" type="button" aria-label="Send" aria-disabled="true"><svg class="sg up" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M7 11.5V2.9M3.4 6.5 7 2.9l3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sg sq" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
             </div>
           </div>
         </div>
@@ -353,7 +353,10 @@
     function refresh() {
       if (isEmpty() && field.innerHTML !== '') field.innerHTML = '';
       const has = !isEmpty() || S.atts.some(a => a.state !== 'err');
-      send.classList.toggle('ready', has && canSend() && !S.atts.some(x => x.state === 'err'));
+      const ready = has && canSend() && !S.atts.some(x => x.state === 'err');
+      send.classList.toggle('ready', ready);
+      // empty, the box stays where it is and focusable, only quiet
+      if (ready || S.running) send.removeAttribute('aria-disabled'); else send.setAttribute('aria-disabled', 'true');
       // while it runs, the button is Stop; Enter adds what you wrote to the task
       setFace(S.running ? 'stop' : 'send');
       fieldFade();
@@ -965,7 +968,7 @@
         if (e.isComposing || e.keyCode === 229 || S.composing) return;
         if (S.lifting && !e.metaKey && !e.ctrlKey && e.key !== 'Escape') { e.preventDefault(); return; }
         if (menu.open && menuKeys(e)) return;
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); return; }
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); instant(); submit(); return; }
         if ((e.metaKey || e.ctrlKey) && e.key === '.') { e.preventDefault(); stop(); return; }
         if (e.key === 'Escape' && S.running) { e.preventDefault(); stop(); say('Stopped'); return; }
         // up in an empty field brings back the last message to edit
@@ -1012,7 +1015,7 @@
       ck.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) ck.classList.remove('drop'); });
       ck.addEventListener('dragover', e => e.preventDefault());
       ck.addEventListener('drop', e => { e.preventDefault(); depth = 0; ck.classList.remove('drop'); [...(e.dataTransfer?.files || [])].forEach(f => attachFile(f)); });
-      send.addEventListener('click', () => S.face === 'stop' ? stop() : submit());
+      send.addEventListener('click', () => S.face === 'stop' ? stop() : send.getAttribute('aria-disabled') === 'true' ? field.focus() : submit());
       const fileIn = ck.querySelector('input[type=file]');
       fileIn.addEventListener('change', e => { [...e.target.files].forEach(f => attachFile(f)); e.target.value = ''; });
 
@@ -1128,24 +1131,19 @@
       }
       S.last = p;
       busy(true);
-      tween(360, t => { send.style.transform = `scale(${1 - .08 * Math.sin(Math.min(1, t * 1.6) * Math.PI) * (1 - t)})`; }, ease.lin, () => { send.style.transform = ''; });
       say('Sent');
       emit('submit', p);
       if (typeof C.onSubmit === 'function') C.onSubmit(p);
       if (C.runFor !== 0) S.runT = after(C.runFor || 1600, () => finish());
     }
+    // Enter sends without animation: the box takes its new state in one frame, then transitions come back
+    function instant() { send.dataset.instant = ''; requestAnimationFrame(() => requestAnimationFrame(() => delete send.dataset.instant)); }
     // the send face: an arrow to send, a square to stop
     function setFace(f) {
       if (S.face === f) return; S.face = f;
-      const arr = send.querySelector('.arr'), sq = send.querySelector('.stop');
+      // the CSS crossfades the arrow and the square in the same box
       send.classList.toggle('running', f === 'stop');
       send.setAttribute('aria-label', f === 'stop' ? 'Stop' : 'Send');
-      if (f === 'stop') {
-        tween(260, q => { arr.style.transform = `translateY(${lerp(0, -16, q)}px)`; arr.style.opacity = 1 - q; }, ease.out);
-        tween(320, q => { sq.style.opacity = Math.min(1, q * 1.5); sq.style.transform = `scale(${lerp(.4, 1, q)})`; }, ease.spring);
-      } else {
-        tween(220, q => { sq.style.opacity = 1 - q; sq.style.transform = `scale(${lerp(1, .5, q)})`; arr.style.transform = `translateY(${lerp(10, 0, q)}px)`; arr.style.opacity = q; }, ease.out);
-      }
     }
     function busy(on) { S.running = on; placeholder(); renderQueue(); refresh(); }
     function finish() {

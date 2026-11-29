@@ -328,7 +328,7 @@ export async function POST(req: Request) {
 <tr>
 <td><code>Composer.Send</code></td>
 <td>any <code>button</code> attribute</td>
-<td>Send, and Stop while a turn runs.</td>
+<td>One 32px box: quiet and <code>aria-disabled</code> with nothing to send, the ink block with text, and Stop (the same block, a square) while a turn runs. Enter sends with no animation.</td>
 </tr>
 <tr>
 <td><code>Composer.AttachButton</code></td>
@@ -443,13 +443,13 @@ function Bare({ onSubmit }) {
 </thead>
 <tbody><tr>
 <td><code>{ Composer, fromChat }</code>: every part and the styles, with only the logos you pass</td>
-<td>12.7 kB</td>
-<td>13 kB</td>
+<td>13.1 kB</td>
+<td>13.2 kB</td>
 </tr>
 <tr>
 <td><code>CaptainComposer</code> with all 20 logos</td>
-<td>20.6 kB</td>
-<td>21 kB</td>
+<td>21.0 kB</td>
+<td>21.2 kB</td>
 </tr>
 <tr>
 <td><code>useComposer</code> from <code>/core</code>, headless</td>
