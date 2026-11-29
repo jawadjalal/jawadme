@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <base href="/composer/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if (/[?&]film=1/.test(location.search)) document.documentElement.classList.add('fm', 'hero');</script>
 <title>Composer: the input box for agent apps</title>
 <meta name="description" content="An open-source composer for agent apps, the thread above it, and a Captain that runs a swarm of agents. Mentions, skills, voice, a model picker with real provider logos, questions and connectors. Shape it live, copy the code. MIT.">
 <link rel="canonical" href="https://jawadjalal.com/composer">
@@ -16,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Composer: the input box for agent apps">
-<meta name="twitter:description" content="Mentions, skills, voice, a model picker, queued follow-ups, questions and connectors. Open source, MIT.">
+<meta name="twitter:description" content="A composer, its thread, and a Captain that fans work out to a swarm. Shape it live, copy the code. Open source, MIT.">
 <meta name="twitter:image" content="https://jawadjalal.com/composer/og.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
 <link rel="stylesheet" href="kit/composer-kit.css?v=50">
@@ -64,7 +65,7 @@ a{color:inherit;text-decoration:none}
 .sec h2{margin:0 0 10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
 .sec h2 .note{font-weight:400;color:var(--ink-3);font-size:12px;margin-left:auto}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
-.row>.lab{color:var(--ink-1);font-size:13px}
+.row>.lab{color:var(--ink-1);font-size:13px;white-space:nowrap}
 .stack{display:flex;flex-direction:column;gap:4px}
 .sub{padding:4px 0 2px 12px;margin-left:6px;box-shadow:inset 1px 0 0 var(--rule)}
 [hidden]{display:none!important}
@@ -159,7 +160,7 @@ a{color:inherit;text-decoration:none}
 .swt[aria-pressed="true"]::after{opacity:1;transform:none}
 .swt[data-accent="#111214"]::after{background:#fff}
 .slider{display:flex;align-items:center;gap:10px}
-.slider input{-webkit-appearance:none;appearance:none;width:132px;height:18px;background:none;cursor:pointer}
+.slider input{-webkit-appearance:none;appearance:none;width:112px;height:18px;background:none;cursor:pointer}
 /* a recessed track, an ink fill to the value, a raised square-ish thumb that grows on press */
 .slider input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,50%) 100% no-repeat,var(--sink);box-shadow:var(--sink-sh)}
 .slider input::-moz-range-track{height:6px;border-radius:3px;background:var(--sink);box-shadow:var(--sink-sh)}
@@ -217,6 +218,7 @@ a{color:inherit;text-decoration:none}
 .states{padding-top:14px}
 .states .h{margin-right:6px}
 .states .reset{margin-left:auto}
+.states .spick{margin-right:2px}
 .states button{height:24px;padding:0 5px;border-radius:4px;color:var(--ink-2);transition:background-color .12s ease,color .12s ease,transform .14s var(--spring)}
 .states button:hover{background:var(--hover);color:var(--ink)}
 .states button:active{transform:scale(.95)}
@@ -271,7 +273,7 @@ pre.src .s{color:var(--accent-ink)}
 /* the swarm build: simulation note, the phone beside the desktop, the install line */
 .sim{width:100%;max-width:var(--cw,720px);margin:0 0 10px;font-size:12.5px;line-height:1.5;color:var(--ink-3)}
 .devices{display:flex;justify-content:center;align-items:flex-start;gap:44px;width:100%}
-.devices .chat{flex:1 1 auto}
+.devices .chat{flex:0 1 var(--cw,720px)}
 .phonef{display:none;flex:none;margin:0;width:312px}
 .phonef .pscr{width:312px;height:640px;overflow:hidden;border-radius:22px;background:var(--panel);box-shadow:0 0 0 1px var(--rule),0 24px 48px -28px rgba(17,18,20,.35)}
 .phonef iframe{display:block;width:390px;height:800px;border:0;transform:scale(.8);transform-origin:0 0;background:transparent}
@@ -284,6 +286,22 @@ html.phone .app{grid-template-columns:minmax(0,1fr)}
 html.phone .stage{margin:0;padding:10px 12px 12px;min-height:0}
 html.phone #thread{height:calc(100vh - 170px)}
 html.phone body{overflow:hidden}
+/* film mode (?film=1): the composer alone on the ground, then the playground opens out around it */
+html.fm{scrollbar-width:none}
+html.fm::-webkit-scrollbar{display:none}
+html.fm .cfg,html.fm .head,html.fm .intro,html.fm .sim,html.fm .phonef,html.fm .states,html.fm #thread{transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.2,.7,.2,1)}
+html.fm .cfg{transition-delay:.35s}
+html.fm .head{transition-delay:.55s}
+html.fm .intro{transition-delay:.65s}
+html.fm .phonef{transition-delay:.85s}
+html.fm .sim,html.fm .states,html.fm .code,html.fm .stage{transition-delay:1.05s}
+html.fm .code{transition:opacity .9s ease}
+html.fm .stage{transition:box-shadow .9s ease}
+html.fm.hero .cfg{opacity:0;transform:translateX(-48px)}
+html.fm.hero .head,html.fm.hero .intro{opacity:0;transform:translateY(-18px)}
+html.fm.hero .phonef{opacity:0;transform:translateX(48px)}
+html.fm.hero .sim,html.fm.hero .states,html.fm.hero .code,html.fm.hero #thread{opacity:0}
+html.fm.hero .stage{box-shadow:none}
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
 
 .ddm.sheet{left:0!important;right:0;top:auto!important;bottom:0;width:auto;min-width:0;max-width:none;max-height:72dvh;overflow:auto;padding:22px 8px calc(12px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -1px 0 var(--rule),0 -18px 48px rgba(10,11,13,.24)}
@@ -369,7 +387,7 @@ html.phone body{overflow:hidden}
         <figure class="phonef" id="phonef" aria-label="The same config at phone width"><div class="pscr"><iframe id="phone" title="The composer at phone width" loading="lazy" tabindex="-1"></iframe></div><figcaption>Phone, 390 px</figcaption></figure>
       </div>
       <div class="states" id="states" aria-label="Try a state">
-        <button type="button" class="dd spick" id="spick" aria-haspopup="listbox" aria-expanded="false"><span class="v">Every state</span></button><button type="button" data-state="replay">Replay chat</button><button type="button" data-state="busy">Working</button><button type="button" data-state="ask">Questions</button><button type="button" data-state="offline">Offline</button><button type="button" data-state="limit">Rate limited</button><button type="button" data-state="fail">Failed upload</button><button type="button" data-state="big">Too large</button><button type="button" data-state="many">Many files</button><button type="button" data-state="long">Long text</button><button type="button" data-state="paused">Paused</button><button type="button" id="clear" class="reset">Reset</button>
+        <button type="button" class="dd spick" id="spick" aria-haspopup="listbox" aria-expanded="false"><span class="v">Every state</span></button><button type="button" data-state="replay">Replay</button><button type="button" id="clear" class="reset">Reset</button>
       </div>
     </div>
     <section class="code" id="code" aria-label="Code">
@@ -385,8 +403,8 @@ html.phone body{overflow:hidden}
       <div class="files">Kit files: <a href="kit/composer-kit.js" download>composer-kit.js</a><a href="kit/composer-kit.css" download>composer-kit.css</a><a href="kit/composer-kit.d.ts" download>composer-kit.d.ts</a><a href="kit/README.md" download>README.md</a></div>
     </section>
     <section class="film" aria-label="The film">
-      <video src="media/composer-swarm-16x9.mp4" autoplay muted loop playsinline preload="metadata"></video>
-      <p>The Captain and its swarm in 38 seconds: a task, a swarm of 24 set in the composer, send; the Captain thinks, posts a plan and fans it out; agents work, one fails and retries, they finish in a ripple; two agents disagree and you answer one question; a preset restyles everything live; the same kit at phone width. It is scripted demo data, the same as the playground. The source is on <a href="https://github.com/jawadjalal/composer">GitHub</a>, MIT.</p>
+      <video src="media/composer-film-16x9.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <p>The composer in 40 seconds: it starts alone, a task is typed and sent, and the playground opens out around it while the Captain thinks. A preset restyles the page mid-run, a swarm of 24 fans out, two agents disagree and one question settles it, then the React export. It is scripted demo data, the same as the playground. The source is on <a href="https://github.com/jawadjalal/composer">GitHub</a>, MIT.</p>
     </section>
   </main>
 </div>
@@ -858,6 +876,9 @@ const THREADS = {
 };
 const REC = /[?&]rec=1/.test(location.search);
 const PHONE = /[?&]phone=1/.test(location.search);
+const FILM = /[?&]film=1/.test(location.search);
+// the film starts from the Captain preset with a swarm of 24
+function filmSetup() { st.cap.size = '24'; apply(); }
 if (PHONE) document.documentElement.classList.add('phone');
 const TYPE = t => (window.ComposerKit && ComposerKit.types[t]) || { label: t, glyph: 'cube', color: '#6B6F77' };
 // the swarm's work, sized to the swarm: lanes take agents by weight, each agent gets its own pace
@@ -887,7 +908,7 @@ async function playCaptain(my, said) {
   const plan = swarmPlan(n, K.types), all = plan.flatMap(l => l.agents);
   if (!said) th.user('Ship dark mode for the settings pages, with tests, an accessibility pass and docs.');
   ck.setBusy(true, 'Captain'); ck.spend({ usd: 0, tokens: 0 });
-  const cap = th.agent(capWho()); capLive = { turn: cap, plan };
+  const cap = th.agent(capWho()); capLive = { turn: cap, plan, n };
   let usd = 0, tok = 0;
   const meter = setInterval(() => {
     if (!live()) { clearInterval(meter); return; }
@@ -898,6 +919,7 @@ async function playCaptain(my, said) {
   await cap.reason('Settings is nine screens on one token file, so most of dark mode is token work. Each screen still needs a pass and a screenshot test. The risk is the shared Button: two screens override its colours, so the audit should look there first. I will split this into lanes and keep writes behind the tests.', { ms: 2400, cps: 170 }); if (!live()) return;
   await cap.say(`Here is the plan: ${plan.length} tasks across ${n} agents.`, { cps: 120 }); if (!live()) return;
   await cap.plan(plan, { density: st.cap.density }); if (!live()) return;
+  if (FILM && window.__cue) { await window.__cue; if (!live()) return; }
   await cap.swarm(n > 64 ? { fieldAt: window.FIELD_AT } : { stagger: n > 16 ? 38 : 60 }); if (!live()) return;
   const ans = await cap.merge(conflictOf(all, n)); if (!live()) return;
   clearInterval(meter);
@@ -1004,6 +1026,7 @@ async function playSimple(my, t) {
 }
 function play() {
   const my = ++run; th.clear(); ck.finish(); capLive = null;
+  if (FILM) return;
   if (cfg.captain) playCaptain(my); else if (THREADS[preset]) playSimple(my, THREADS[preset]); else playCode(my);
 }
 // what you send gets an answer: it reads what you mentioned, then says what it would do
@@ -1040,12 +1063,20 @@ function apply() {
     ck = ComposerKit.create('#composer', live);
     ck.on('submit', p => { lastPayload = p; if (tab === 'payload') show(); });
     th.bind(ck, reply);
+    // a stopped run is over: the next preset or task starts fresh
+    ck.on('stop', () => { capLive = null; });
     rebuilt = true;
     ck.on('captain', c => { if (!st.show.captain) return; st.cap.size = String(c.size); st.cap.autonomy = c.autonomy; st.cap.budget = String(c.budget); Object.keys(st.cap.types).forEach(k => { st.cap.types[k] = c.types.includes(k); }); if (!c.on) st.show.captain = false; preset = null; markPreset(); sync(); cfg = toConfig(st); lastShape = shapeOf(cfg) + JSON.stringify(st.voice); show(); save(); });
     ck.on('change', () => { if (tab === 'payload' && !lastPayload) show(); });
   } else if (shape === lastShape) ck.look(cfg.look);
   else { ck.update(live); resetStates(); rebuilt = true; }
   th.setTheme(st.look.theme);
+  // the same swarm restyled keeps running; a different swarm size starts a new run
+  if (capLive && cfg.captain && cfg.captain.size === capLive.n) {
+    if (rebuilt) ck.setBusy(true, 'Captain');
+    document.querySelectorAll('#thread .ckt-board').forEach(b => { b.className = b.className.replace(/\bd-[\w-]+/, 'd-' + st.cap.density); });
+    playedFor = preset; rebuilt = false;
+  }
   if (rebuilt || preset !== playedFor) { playedFor = preset; play(); }
   lastShape = shape;
   $('#stage').style.setProperty('--cw', (cfg.look.width || 720) + 'px');
@@ -1117,7 +1148,13 @@ const STATES = {
 };
 document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => STATES[b.dataset.state](b));
 $('#spick').insertAdjacentHTML('beforeend', ICO.chev);
-$('#spick').onclick = e => { e.stopPropagation(); dropdown(e.currentTarget, [{ label: 'Show a state (scripted)', items: FIX.map(([v, label]) => ({ v, label })) }], fixOn, v => showState(v)); };
+// composer states sit in the same picker as the run fixtures; toggles say whether they are on
+const CST = [['busy', 'Working'], ['ask', 'Questions'], ['offline', 'Offline', 'offline'], ['limit', 'Rate limited'], ['fail', 'Failed upload'], ['big', 'File too large'], ['many', 'Many files'], ['long', 'Long text'], ['paused', 'Paused', 'paused']];
+const nob = { setAttribute() {} };
+$('#spick').onclick = e => { e.stopPropagation(); dropdown(e.currentTarget, [
+  { label: 'The run', items: FIX.map(([v, label]) => ({ v, label })) },
+  { label: 'The composer', items: CST.map(([v, label, f]) => ({ v: 'c:' + v, label, d: f && flags[f] ? 'on' : '' })) },
+], fixOn, v => { if (v.startsWith('c:')) { const k = v.slice(2); STATES[k](nob); rollText($('#spick .v'), CST.find(c => c[0] === k)[1]); } else showState(v); }); };
 function showState(v) { rollText($('#spick .v'), (FIX.find(f => f[0] === v) || [0, 'Every state'])[1]); try { const u = new URL(location.href); u.searchParams.set('state', v); history.replaceState(null, '', u); } catch (e) {} fixture(v); }
 
 
@@ -1130,7 +1167,7 @@ function showState(v) { rollText($('#spick .v'), (FIX.find(f => f[0] === v) || [
   scr.onclick = () => sheet(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cfgEl.classList.contains('open') && !openPop) sheet(false); });
 }
-$('#clear').onclick = () => { ck.clear(); lastPayload = null; if (tab === 'payload') show(); ck.focus(); };
+$('#clear').onclick = () => { if (flags.offline) ck.setOffline(false); if (flags.paused) ck.setDisabled(false); resetStates(); rollText($('#spick .v'), 'Every state'); ck.clear(); lastPayload = null; if (tab === 'payload') show(); ck.focus(); };
 const tabs = $('#tabs');
 tabs.querySelectorAll('button').forEach(b => b.onclick = () => {
   tab = b.dataset.tab; tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); placeThumb(tabs);

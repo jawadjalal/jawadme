@@ -554,7 +554,6 @@
       return /^(tsx?|jsx?|mjs|py|rb|go|rs|swift|kt|java|c|cpp|h|css|html|json|ya?ml|sh)$/.test(x) ? G.code : /^(png|jpe?g|gif|webp|svg|heic)$/.test(x) ? G.image
         : /^(mov|mp4|webm|mkv)$/.test(x) ? G.screen : /^(log|txt|out)$/.test(x) ? G.log : G.file;
     }
-    function extLabel(a) { if (a.kind === 'log') return 'LOG'; if (a.kind === 'link') return 'URL'; const x = String(a.name).includes('.') ? String(a.name).split('.').pop() : ''; return esc((x || 'file').slice(0, 4).toUpperCase()); }
     function tileHTML(a) {
       return (a.kind === 'image' ? `<img alt="${esc(a.name)}" src="${a.url}">`
         : `<span class="ico">${fileIcon(a)}</span><span class="t"><span class="n"></span><span class="s"></span></span>`) +
