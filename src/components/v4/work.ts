@@ -89,7 +89,6 @@ export const PIECES: Piece[] = [
       { kind: "image", src: "/menufit/today-light.webp", w: 540, h: 1169, alt: "menufit today screen" },
       { kind: "image", src: "/menufit/the-hack-light.webp", w: 540, h: 1169, alt: "menufit hack screen" },
       { kind: "image", src: "/menufit/lunch-logged-light.webp", w: 540, h: 1169, alt: "menufit lunch logged screen" },
-      { kind: "image", src: "/menufit/nearby-light.webp", w: 540, h: 1169, alt: "menufit nearby screen" },
     ],
     shape: "strip",
     thumb: "/menufit/today-light.webp",

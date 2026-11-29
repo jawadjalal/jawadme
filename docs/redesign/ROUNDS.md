@@ -32,3 +32,24 @@ Each round: a production build on the Agent37 box, stills at 1440, 768 and 390 (
   - On the phone the ask sits under the line and only docks to the bottom once it has scrolled away, with a spacer so nothing jumps.
   - The column's height uses `svh`, and its footer sits under the index.
   - Not changed: the soft trash panel. It is the live component at its own layout; zooming the iframe makes it scroll inside.
+
+## Round 3
+
+- **Measured:** LCP 1.20 s on the throttled phone, 0.38 s at 1440. Axe 0. No console errors. Drag lands.
+- **Judge:** 6.8 (accepts 6.0 to 7.5), so **4.8 after minus 2 (4.0 to 5.5)**.
+- **Weakest (moderate):** the results at about 120 px are more than double the bar's 36 to 56 px ceiling, so the page shouts its stats.
+- **Then:** in the drag the ghost card sits on top of the ask's text (moderate); the Trash pill sits at the phone fold (minor); every piece ends in the same "ask about this" (minor).
+- **Fixed:**
+  - Results now top out at 76 px (5vw): still the loudest type on the wall, closer to the bar.
+  - Near the ask the dragged piece shrinks (to 45%) and straightens, as if the membrane is already pulling it in, so it never covers what the visitor is about to type.
+
+## Round 4
+
+- **Measured:** LCP 0.96 s on the throttled phone, 0.30 s at 1440. Axe 0. No console errors. Drag lands.
+- **Judge:** 6.3 (accepts 5.5 to 7.0), so **4.3 after minus 2 (3.5 to 5.0)**. Flat against round 3 within the judge's own range.
+- **Weakest (moderate):** every piece ends in the same "ask about this" link, so the wall reads as a template.
+- **Then:** the soft trash panel is a flat box with three small cards (moderate); the strips run at thumbnail size (moderate); the ghost still touches "growth role" (minor).
+- **Fixed:**
+  - With a mouse, "ask about this" appears only when its piece is hovered or focused; the drag is the way in. On touch it stays.
+  - Soft trash runs as Rico's zoomed crop: the iframe renders at 1.25x in a 16:10 frame, so the live cards and the pill fill it with no inner scroll.
+  - MenuFit shows three screens, not four, each about a third larger.

@@ -383,10 +383,10 @@ body:has(.v4) {
 .t-big {
   grid-column: 1 / -1;
   margin: 0 0 20px;
-  font-size: clamp(56px, 7.6vw, 120px);
-  line-height: 0.92;
+  font-size: clamp(44px, 5vw, 76px);
+  line-height: 0.95;
   font-weight: 520;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 .t-pair .t-media.n2 {
@@ -408,6 +408,10 @@ body:has(.v4) {
 }
 .t-media.n4 {
   grid-template-columns: repeat(4, 1fr);
+}
+.t-media.n3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
 }
 .t-media > img,
 .film,
@@ -533,6 +537,33 @@ body:has(.v4) {
 }
 .t-ask:hover {
   text-decoration-color: currentColor;
+}
+/* With a mouse the drag is the way in, so the link waits for the piece to be
+   hovered or focused; on touch it is always there. */
+@media (hover: hover) and (pointer: fine) {
+  .t-ask {
+    opacity: 0;
+    transition: opacity 150ms ease, text-decoration-color 150ms ease;
+  }
+  .tile:hover .t-ask,
+  .tile:focus-within .t-ask {
+    opacity: 1;
+  }
+}
+/* Rico's zoomed crop: the live piece runs at 1.25x, so it fills its frame. */
+@media (min-width: 960px) {
+  .t-full .live {
+    aspect-ratio: 16 / 10;
+  }
+  .t-full .live iframe {
+    width: 80%;
+    height: 80%;
+    transform: scale(1.25);
+    transform-origin: 0 0;
+  }
+  .t-full .live img {
+    transform: scale(1.12);
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .t-cap,
@@ -783,6 +814,7 @@ html.dragging iframe {
   .t-media.n2 {
     grid-template-columns: 1fr;
   }
+  .t-media.n3,
   .t-media.n4 {
     display: flex;
     overflow-x: auto;
@@ -791,6 +823,7 @@ html.dragging iframe {
     margin: 0 -16px;
     padding: 0 16px;
   }
+  .t-media.n3 > img,
   .t-media.n4 > img {
     flex: 0 0 58%;
     scroll-snap-align: start;

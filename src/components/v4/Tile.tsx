@@ -88,7 +88,17 @@ export function Tile({ p, index }: { p: Piece; index: number }) {
       const vx = ev.clientX - lastX;
       lastX = ev.clientX;
       rot += (Math.max(-8, Math.min(8, vx * 0.6)) - rot) * 0.25;
-      g.style.transform = `translate3d(${ev.clientX - 88}px, ${ev.clientY - 60}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      // Near the ask the piece shrinks, as if the membrane is already pulling it in,
+      // so it never sits on top of what the visitor is about to type.
+      const ar = document.querySelector<HTMLElement>("[data-ask] .ask-box")?.getBoundingClientRect();
+      let pull = 0;
+      if (ar) {
+        const gx = Math.max(ar.left - ev.clientX, 0, ev.clientX - ar.right);
+        const gy = Math.max(ar.top - ev.clientY, 0, ev.clientY - ar.bottom);
+        pull = Math.max(0, Math.min(1, 1 - Math.hypot(gx, gy) / 260));
+      }
+      const sc = 1 - 0.55 * pull * pull;
+      g.style.transform = `translate3d(${ev.clientX - 88 * sc}px, ${ev.clientY - 60 * sc}px, 0) rotate(${(rot * (1 - pull)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       drag.x = ev.clientX;
       drag.y = ev.clientY;
       const o = overAsk(ev.clientX, ev.clientY);
