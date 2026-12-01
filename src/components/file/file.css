@@ -13,7 +13,7 @@
   --raise: #1b1b1e;
   --ink: #ededef;
   --ink-2: #a4a4aa;
-  --ink-3: #6e6e75;
+  --ink-3: #8b8b92;
   --line: rgba(255, 255, 255, 0.07);
   --line-2: rgba(255, 255, 255, 0.11);
   --hover: rgba(255, 255, 255, 0.05);
@@ -101,9 +101,9 @@
 }
 .df-h {
   margin: 16px 14px 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 .df-tree,
 .df-tree ul {
@@ -116,13 +116,13 @@
   align-items: center;
   gap: 7px;
   width: calc(100% - 12px);
-  height: 28px;
+  height: 30px;
   margin: 0 6px;
   padding: 0 8px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
   text-align: left;
-  color: var(--ink-2) !important;
+  color: #e4e4e7 !important;
   transition: background 0.12s, color 0.12s;
 }
 .df-row:hover {
@@ -130,16 +130,15 @@
   color: var(--ink) !important;
 }
 .df-sec {
-  font-weight: 500;
-}
-.df-sec.now {
-  color: var(--ink) !important;
+  font-weight: 600;
+  color: #fff !important;
 }
 .df-sec i {
   margin-left: auto;
   font-style: normal;
-  font-size: 11px;
-  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
 .df-leaf {
@@ -154,7 +153,7 @@
   height: 10px;
   margin-left: -4px;
   fill: none;
-  stroke: var(--ink-3);
+  stroke: var(--ink-2);
   stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -168,7 +167,7 @@
   width: 12px;
   height: 12px;
   fill: none;
-  stroke: var(--ink-3);
+  stroke: var(--ink-2);
   stroke-width: 1.2;
 }
 .df-logo {
@@ -745,7 +744,7 @@
     top: auto;
     left: 0;
     width: auto;
-    max-height: 58vh;
+    max-height: 44vh;
     border-left: 0;
     border-top: 1px solid var(--line-2);
     border-radius: 14px 14px 0 0;

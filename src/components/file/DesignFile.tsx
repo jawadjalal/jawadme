@@ -25,9 +25,16 @@ export function DesignFile() {
     try {
       history.replaceState(null, "", f ? `#${f.id}` : location.pathname);
     } catch {}
-    if (f && scroll) {
-      document.getElementById(`f-${f.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-      setOpen((o) => ({ ...o, [f.section]: true }));
+    if (!f) return;
+    if (scroll) setOpen((o) => ({ ...o, [f.section]: true }));
+    // on phones the inspector is a sheet over the lower half, so the frame moves up under the header, clear of it
+    const narrow = window.innerWidth <= 1100;
+    if (scroll || narrow) {
+      const el = document.getElementById(`f-${f.id}`);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const top = narrow ? 60 : Math.max(60, (window.innerHeight - r.height) / 2);
+      window.scrollTo({ top: window.scrollY + r.top - top, behavior: "smooth" });
     }
   }, []);
 
