@@ -58,7 +58,7 @@
   transition: opacity 0.55s var(--ease);
 }
 .rm-focused .rm-frame:not(.on) {
-  opacity: 0.32;
+  opacity: 0.5;
 }
 .rm-frame.on {
   cursor: default;
@@ -139,7 +139,7 @@
 }
 .rm-contact p {
   margin: 20px 0 40px;
-  font-size: 22px;
+  font-size: 26px;
   color: var(--ink-2);
 }
 .rm-contact div {
@@ -147,7 +147,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 28px;
-  font-size: 17px;
+  font-size: 21px;
 }
 .rm-contact a {
   color: var(--ink);
@@ -388,14 +388,14 @@
 }
 .rm-text h2 {
   margin: 0;
-  font-size: 46px;
+  font-size: 54px;
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.04;
 }
 .rm-text p {
   margin: 28px 0 0;
-  font-size: 21px;
+  font-size: 27px;
   line-height: 1.45;
   color: var(--ink-2);
 }
@@ -410,14 +410,15 @@
   justify-content: space-between;
 }
 .rm-numbers dt {
-  font-size: 92px;
+  font-size: 100px;
   font-weight: 600;
   letter-spacing: -0.055em;
   line-height: 0.9;
 }
 .rm-numbers dd {
   margin: 8px 0 0;
-  font-size: 17px;
+  font-size: 26px;
+  line-height: 1.2;
   color: var(--ink-2);
 }
 .rm-roles {
@@ -433,14 +434,14 @@
   row-gap: 4px;
 }
 .rm-roles b {
-  font-size: 40px;
+  font-size: 52px;
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
 }
 .rm-roles span {
   grid-column: 1;
-  font-size: 19px;
+  font-size: 26px;
   color: var(--ink-2);
 }
 .rm-roles i {
@@ -448,7 +449,7 @@
   grid-column: 2;
   align-self: center;
   font-style: normal;
-  font-size: 16px;
+  font-size: 24px;
   color: var(--ink-3);
 }
 
@@ -459,7 +460,7 @@
 }
 .rm-price h3 {
   margin: 0;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 500;
   color: var(--ink-2);
 }
@@ -471,7 +472,7 @@
   line-height: 0.95;
 }
 .rm-price .big span {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--ink-3);
@@ -482,17 +483,21 @@
   color: var(--ink-3);
 }
 .rm-price ul {
-  margin: 30px 0 0;
+  margin: 26px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 19px;
-  line-height: 1.9;
+  font-size: 23px;
+  line-height: 1.6;
+}
+.rm-price {
+  padding: 44px 48px;
 }
 .rm-price .rm-btn {
   margin-top: auto;
   align-self: flex-start;
+  height: 52px;
   text-decoration: none;
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .rm-skip {
@@ -544,4 +549,57 @@
   .rm-brand {
     transition: none;
   }
+}
+
+/* the portrait carries the name, in white over the photo */
+.rm-portrait {
+  background: #0c0c0d;
+}
+.rm-name {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 28px;
+  margin: 0;
+  color: #fff;
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.rm-name span {
+  display: block;
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* phones: text frames are narrower, so their type steps down to fit */
+.rm-narrow .rm-title {
+  padding: 0 44px;
+}
+.rm-narrow .rm-title h1 {
+  font-size: 92px;
+}
+.rm-narrow .rm-title p {
+  font-size: 30px;
+}
+.rm-narrow .rm-text,
+.rm-narrow .rm-numbers,
+.rm-narrow .rm-roles,
+.rm-narrow .rm-price {
+  padding: 44px;
+}
+.rm-narrow .rm-contact {
+  padding: 0 44px;
+}
+.rm-narrow .rm-contact h2 {
+  font-size: 56px;
+}
+.rm-narrow .rm-contact div {
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 20px;
 }
