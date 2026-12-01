@@ -44,7 +44,7 @@ const PIECES: Frame[] = [
     src: V + "ignura-now.webp",
     logo: L + "ignura.png",
     span: "full",
-    line: "my design studio: ads and brands people stop for, made by hand from a company's own site.",
+    line: "my design studio.",
     facts: [
       { k: "role", v: "founder" },
       { k: "type", v: "design studio" },
@@ -63,7 +63,7 @@ const PIECES: Frame[] = [
     live: "https://wayari.com",
     logo: L + "wayari.svg",
     span: "full",
-    line: "the site for wayari, built for self-improving coding agents.",
+    line: "a site for coding agents.",
     facts: [
       { k: "type", v: "website" },
       { k: "role", v: "design and build" },
@@ -81,14 +81,14 @@ const PIECES: Frame[] = [
     poster: V + "composer.jpg",
     live: "/composer/demo",
     span: "half",
-    line: "an open-source composer for agent apps. 23.9k views on x.",
+    line: "an open-source composer. 23.9k views on x.",
     facts: [
       { k: "type", v: "open source" },
       { k: "role", v: "design and code" },
       { k: "views on x", v: "23.9k" },
       { k: "year", v: "2026" },
     ],
-    quote: { text: "This is the type of post that should get you a job imo", by: "theo, replying on x" },
+    quote: { text: "This is the type of post that should get you a job imo", by: "theo" },
     links: [
       { href: "/composer", label: "docs" },
       { href: "https://x.com/jawadjalal/status/2126791358937747627", label: "the post on x" },
@@ -104,7 +104,7 @@ const PIECES: Frame[] = [
     poster: V + "sidebar.jpg",
     live: "https://captain-sidebar.vercel.app",
     span: "half",
-    line: "an agent sidebar for react apps. open source.",
+    line: "an agent sidebar for react.",
     facts: [
       { k: "type", v: "open source" },
       { k: "role", v: "design and code" },
@@ -122,7 +122,7 @@ const PIECES: Frame[] = [
     poster: V + "transcript.jpg",
     live: "https://captain-transcript.vercel.app",
     span: "half",
-    line: "an agent chat transcript in typescript, with a shadcn registry. open source.",
+    line: "an agent chat transcript.",
     facts: [
       { k: "type", v: "open source" },
       { k: "role", v: "design and code" },
@@ -141,7 +141,7 @@ const PIECES: Frame[] = [
     poster: V + "palette.jpg",
     live: "https://palette-for-agents.vercel.app",
     span: "half",
-    line: "colour ramps for agent apps. open source.",
+    line: "colour ramps for agent apps.",
     facts: [
       { k: "type", v: "open source" },
       { k: "role", v: "design and code" },
@@ -158,7 +158,7 @@ const PIECES: Frame[] = [
     src: V + "uimaxxer-canvas.webp",
     logo: L + "uimaxxer.svg",
     span: "full",
-    line: "my react components for agent apps. this is the new build, a canvas where every component can be inspected and tuned.",
+    line: "react components for agent apps.",
     facts: [
       { k: "type", v: "component library" },
       { k: "role", v: "design and code" },
@@ -177,7 +177,7 @@ const PIECES: Frame[] = [
     poster: V + "shaders.jpg",
     live: "https://captain-shaders.vercel.app",
     span: "half",
-    line: "a photo and one effect, as a shader. open source.",
+    line: "a photo and one effect.",
     facts: [
       { k: "type", v: "open source" },
       { k: "role", v: "design and code" },
@@ -194,7 +194,7 @@ const PIECES: Frame[] = [
     src: V + "mercy.webp",
     live: "https://mercy-perps.vercel.app",
     span: "half",
-    line: "a site for mercy, designed and built in astro.",
+    line: "a site for mercy.",
     facts: [
       { k: "type", v: "website" },
       { k: "role", v: "design and build" },
@@ -212,7 +212,7 @@ const PIECES: Frame[] = [
     screens: ["/menufit/today-light.webp", "/menufit/the-hack-light.webp", "/menufit/your-week-light.webp"],
     logo: L + "menufit.png",
     span: "full",
-    line: "the app for eating out healthy, used by 1.5 million people. i was its product designer.",
+    line: "1.5 million people use it.",
     facts: [
       { k: "role", v: "product designer" },
       { k: "people using it", v: "1.5 million" },
@@ -229,7 +229,7 @@ const PIECES: Frame[] = [
     src: "/work/2026-11/ignaru-canvas-ads.webp",
     logo: L + "ignaru.png",
     span: "half",
-    line: "the design tool i'm building: design and code on one canvas. this is the real app, an ad set on its canvas.",
+    line: "the design tool i'm building.",
     facts: [
       { k: "type", v: "product" },
       { k: "role", v: "founder, design and code" },
@@ -266,7 +266,7 @@ const PIECES: Frame[] = [
     src: "/okara/credits.webp",
     logo: L + "okara.png",
     span: "full",
-    line: "the ai cmo. i won a product development internship there with this teardown.",
+    line: "the teardown that got me the internship.",
     facts: [
       { k: "role", v: "product development intern" },
       { k: "year", v: "2026" },
@@ -290,7 +290,6 @@ export const WORK_ORDER = [
   "mercy",
   "menufit",
   "ignaru",
-  "ignura-geo",
   "okara",
 ];
 const WORK: Frame[] = WORK_ORDER.map((id) => {
@@ -299,9 +298,10 @@ const WORK: Frame[] = WORK_ORDER.map((id) => {
   return f;
 });
 
-// His ads: the first 36 of his own curation in content/ads.ts (every one he rated 6 or higher, in his order).
-// Every sixth hangs large, so the wall reads as hung, not tiled.
-const ADS: Frame[] = HALL.slice(0, 36).map((a, i) => {
+// His ads: the best 30 of his own curation in content/ads.ts (every one he rated 6 or higher, in his order), leaving
+// out six second or third ads for a brand already on the wall. The home page opens on these as one wall.
+const REPEATS = ["thauma-construction", "sam-running", "vercel-b", "elevenlabs-b", "shown-seen", "whop-column"];
+const ADS: Frame[] = HALL.slice(0, 36).filter((a) => !REPEATS.includes(a.id)).map((a, i) => {
   const parts = a.alt.replace(new RegExp(`^${a.campaign}: `), "").split(". ");
   let head: string | null = parts[0].replace(/\.$/, "");
   if (head.length < 8) head = parts.slice(0, 3).join(". ");
@@ -320,7 +320,7 @@ const ADS: Frame[] = HALL.slice(0, 36).map((a, i) => {
       { k: "type", v: a.spec ? "independent concept" : "brand work" },
       { k: "role", v: "idea, art direction, design" },
     ],
-    links: [{ href: `/w/${a.id}`, label: "open full size" }],
+    links: [{ href: `/w/${a.id}`, label: "full size" }],
   };
 });
 

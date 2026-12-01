@@ -13,13 +13,13 @@ import { IDENTITY } from "@/lib/profile";
 const GAP = 160; // room px between frames along the wall
 const SPAN = (120 * Math.PI) / 180; // the widest a short wall bends
 const RING = (300 * Math.PI) / 180; // the work and ads walls nearly close into a rotunda
-const ROTUNDA: RoomId[] = ["work", "ads"];
+const ROTUNDA: RoomId[] = ["work"];
+const HUNG_ARC = (40 * Math.PI) / 180; // the ads wall bends gently, so all 30 show at once
 // each rotunda's entrance: this far round the curve before the first frame (room px), this far off the wall,
 // turned this much along it. Solved by projecting every frame at 1440 x 900: the first frame whole on the left
 // at about half the screen's height, the next ones receding round the curve.
 const ENTRY: Partial<Record<RoomId, { arc: number; off: number; look: number }>> = {
   work: { arc: 2400, off: 250, look: 2.25 },
-  ads: { arc: 2100, off: 350, look: 2.1 },
 };
 const R_MIN = 4200; // short walls keep a gentle curve
 
@@ -34,6 +34,13 @@ type Cam = { phi: number; d: number; y: number; pitch: number; look: number };
 type Phase = "intro" | "room";
 
 function bend(pieces: Piece[], ring: boolean, narrow: boolean) {
+  if (pieces[0]?.x !== undefined) {
+    // a hung wall: every frame already has its place
+    const total = Math.max(...pieces.map((p) => p.x! + p.w / 2));
+    const top = Math.min(...pieces.map((p) => p.y! - (p.h ?? FRAME_H) / 2));
+    const R = total / HUNG_ARC;
+    return { R, theta: pieces.map((p) => (p.x! - total / 2) / R), ys: pieces.map((p) => p.y!), total, tall: -2 * top };
+  }
   const ws = pieces.map((p) => size(p, narrow).w);
   const gaps = pieces.map((p, i) => (i ? GAP + (p.gap ?? 0) : 0));
   const total = ws.reduce((s, w) => s + w, 0) + gaps.reduce((s, g) => s + g, 0);
@@ -45,7 +52,7 @@ function bend(pieces: Piece[], ring: boolean, narrow: boolean) {
     s += w;
     return c / R;
   });
-  return { R, theta, total };
+  return { R, theta, ys: pieces.map(() => 0), total, tall: FRAME_H };
 }
 type Wall = ReturnType<typeof bend>;
 const BUILT = [false, true].map(
@@ -60,7 +67,7 @@ export function Room() {
   const world = useRef<HTMLDivElement>(null);
   const vids = useRef<Record<string, HTMLVideoElement | null>>({});
 
-  const [room, setRoom] = useState<RoomId>("work");
+  const [room, setRoom] = useState<RoomId>("ads");
   const [focus, setFocus] = useState(-1); // -1 is the overview
   const [phase, setPhase] = useState<Phase>("intro");
   const [veil, setVeil] = useState(false);
@@ -69,7 +76,7 @@ export function Room() {
   const vel = useRef<Cam>({ phi: 0, d: 0, y: 0, pitch: 0, look: 0 });
   const tgt = useRef<Cam>({ phi: 0, d: 0, y: 0, pitch: 0, look: 0 });
   const view = useRef({ w: 1440, h: 900, P: 1200 });
-  const roomRef = useRef<RoomId>("work");
+  const roomRef = useRef<RoomId>("ads");
   const focusRef = useRef(-1);
   const busy = useRef(false);
   const drag = useRef<{ x: number; y: number; lx: number; moved: number; touch: boolean; vx: number } | null>(null);
@@ -78,7 +85,7 @@ export function Room() {
 
   const pieces = ROOMS[room];
   const [narrow, setNarrow] = useState(false);
-  const { R, theta } = BUILT[narrow ? 1 : 0][room];
+  const { R, theta, ys } = BUILT[narrow ? 1 : 0][room];
 
   const fit = useCallback((p: Piece) => {
     const { w, h, P } = view.current;
@@ -92,7 +99,7 @@ export function Room() {
   const aim = useCallback(
     (i: number) => {
       const id = roomRef.current;
-      const { R, theta, total } = wall(id);
+      const { R, theta, ys, total, tall } = wall(id);
       const list = ROOMS[id];
       const { h, P, w } = view.current;
       const t = tgt.current;
@@ -104,6 +111,11 @@ export function Room() {
         t.d = e.off;
         t.look = e.look;
         t.pitch = 0;
+      } else if (i < 0 && list[0]?.x !== undefined) {
+        // the whole hung wall on one screen
+        t.phi = 0;
+        t.d = Math.max((P * total) / (w * (NARROW ? 0.94 : 0.86)), (P * tall) / (h * 0.66));
+        t.pitch = 0;
       } else if (i < 0) {
         t.phi = 0;
         t.d = Math.min(R * 0.8, (P * total) / (w * 0.88));
@@ -114,7 +126,7 @@ export function Room() {
         t.pitch = 0;
       }
       // lift the frame clear of the tab bar: its centre sits at ~45% of the screen
-      t.y = (0.055 * h * t.d) / P;
+      t.y = (i < 0 ? 0 : ys[i]) + (0.055 * h * t.d) / P;
       wake.current();
     },
     [fit],
@@ -139,7 +151,7 @@ export function Room() {
       busy.current = true;
       setVeil(true);
       try {
-        history.replaceState(null, "", id === "work" ? "/" : `#${id}`);
+        history.replaceState(null, "", id === "ads" ? "/" : `#${id}`);
       } catch {}
       setTimeout(
         () => {
@@ -161,16 +173,7 @@ export function Room() {
   );
 
   // one line under the frame in front: what it is, and one fact
-  const line =
-    focus >= 0
-      ? (pieces[focus]?.say ?? "")
-      : room === "work"
-        ? "scroll or drag to walk the room. click a frame to look closer."
-        : room === "ads"
-          ? "36 of my ads. scroll or drag to walk the room."
-          : room === "contact"
-            ? "book 15 minutes with me."
-            : `${room}. scroll, or pick a frame.`;
+  const line = focus >= 0 ? pieces[focus]?.say || (narrow && room === "ads" ? pieces[focus]?.name : "") || "" : "";
 
   // the how-this-works card shows once per visitor
   const [how, setHow] = useState(false);
@@ -266,7 +269,7 @@ export function Room() {
 
     measure();
     const hash = location.hash.replace("#", "") as RoomId;
-    if (ROOM_IDS.includes(hash) && hash !== "work") {
+    if (ROOM_IDS.includes(hash) && hash !== "ads") {
       roomRef.current = hash;
       setRoom(hash);
     }
@@ -298,6 +301,20 @@ export function Room() {
     if (phase === "intro") land();
   }, [phase, land]);
 
+  // one step along the walk; off either end of a room it carries on into the next one
+  const walk = useCallback(
+    (d: number) => {
+      const id = roomRef.current;
+      const k = ROOM_IDS.indexOf(id);
+      const n = focusRef.current + d;
+      const last = ROOMS[id].length - 1;
+      if (n > last && k < ROOM_IDS.length - 1) return enter(ROOM_IDS[k + 1]);
+      if (n < (NARROW ? 0 : -1) && k > 0) return enter(ROOM_IDS[k - 1], ROOMS[ROOM_IDS[k - 1]].length - 1);
+      go(n);
+    },
+    [enter, go],
+  );
+
   // wheel and keys walk one frame at a time
   useEffect(() => {
     let lock = 0;
@@ -312,7 +329,7 @@ export function Room() {
       lock = now + 620;
       const d = acc > 0 ? 1 : -1;
       acc = 0;
-      go(focusRef.current + d);
+      walk(d);
     };
     const onKey = (e: KeyboardEvent) => {
       if (phase === "intro") return skip();
@@ -321,7 +338,7 @@ export function Room() {
       const prev = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key);
       if (next || prev) {
         e.preventDefault();
-        go(focusRef.current + (next ? 1 : -1));
+        walk(next ? 1 : -1);
       } else if (e.key === "Escape") go(-1);
       else if (e.key === "Home") go(0);
       else if (e.key === "End") go(ROOMS[roomRef.current].length - 1);
@@ -332,7 +349,7 @@ export function Room() {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
     };
-  }, [phase, go, skip]);
+  }, [phase, go, walk, skip]);
 
   // pointer: a mouse drag looks around and springs back; a finger drags the wall along, 1:1
   const onDown = (e: React.PointerEvent) => {
@@ -405,12 +422,12 @@ export function Room() {
                 height: size(p, narrow).h,
                 marginLeft: -size(p, narrow).w / 2,
                 marginTop: -size(p, narrow).h / 2,
-                transform: `translate3d(${R * Math.sin(theta[i])}px, 0, ${-R * Math.cos(theta[i])}px) rotateY(${-theta[i]}rad)`,
+                  transform: `translate3d(${R * Math.sin(theta[i])}px, ${ys[i]}px, ${-R * Math.cos(theta[i])}px) rotateY(${-theta[i]}rad)`,
               }}
               role="group"
               aria-label={p.name}
             >
-              {pieces[i - 1]?.name !== p.name ? (
+              {p.kind !== "ad" && pieces[i - 1]?.name !== p.name ? (
                 <span className="rm-label">
                   {p.logo ? <img src={p.logo} alt="" /> : null}
                   {p.name}
@@ -437,7 +454,7 @@ export function Room() {
               &ldquo;{cur.quote.text}&rdquo;, {cur.quote.by}.
             </span>
           ) : null}
-          {cur?.link && (narrow || !cur.facts?.length) ? (
+          {cur?.link && narrow ? (
             <>
               {" "}
               <a href={cur.link.href} target={cur.link.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
@@ -466,20 +483,12 @@ export function Room() {
       </div>
 
       {/* the frame in front, in a few facts */}
-      {cur?.facts?.length ? (
-        <aside className="rm-insp" key={cur.id} aria-label={`${cur.name}, details`}>
+      {cur?.link ? (
+        <aside className="rm-insp" key={cur.id} aria-label={cur.name}>
           <header>
             {cur.logo ? <img src={cur.logo} alt="" width={16} height={16} /> : null}
             <b>{cur.name}</b>
           </header>
-          <dl>
-            {cur.facts.slice(0, 4).map((x) => (
-              <div key={x.k}>
-                <dt>{x.k}</dt>
-                <dd>{x.v}</dd>
-              </div>
-            ))}
-          </dl>
           {cur.link ? (
             <a href={cur.link.href} target={cur.link.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
               {cur.link.label} ↗
@@ -491,31 +500,19 @@ export function Room() {
       {how && phase === "room" ? (
         <aside className="rm-how" aria-label="how this works">
           <p className="rm-how-h">how this works</p>
-          {narrow ? (
-            <ul>
+          <ul>
+            <li>
+              <b>{narrow ? "swipe" : "scroll"}</b> to walk
+            </li>
+            <li>
+              <b>{narrow ? "tap" : "click"}</b> to look closer
+            </li>
+            {narrow ? null : (
               <li>
-                <b>swipe</b> to walk from frame to frame
+                <b>esc</b> to step back
               </li>
-              <li>
-                <b>tap</b> a frame to look closer
-              </li>
-              <li>
-                <b>tabs</b> below for about and pricing
-              </li>
-            </ul>
-          ) : (
-            <ul>
-              <li>
-                <b>scroll</b> or <b>← →</b> to walk from frame to frame
-              </li>
-              <li>
-                <b>click</b> a frame to look closer
-              </li>
-              <li>
-                <b>drag</b> to look around, <b>esc</b> to step back
-              </li>
-            </ul>
-          )}
+            )}
+          </ul>
           <button type="button" onClick={gotIt}>
             got it
           </button>
@@ -527,7 +524,10 @@ export function Room() {
       <noscript>
         <ul className="rm-plain">
           {ROOM_IDS.flatMap((id) => ROOMS[id]).map((p) => (
-            <li key={p.id}>{p.say}</li>
+            <li key={p.id}>
+              {p.name}
+              {p.say ? `: ${p.say}` : ""}
+            </li>
           ))}
         </ul>
       </noscript>
@@ -555,7 +555,7 @@ function Frame({ p, vids }: { p: Piece; vids: React.MutableRefObject<Record<stri
         </video>
       );
     case "ad":
-      return <img src={p.src} alt={p.say} draggable={false} loading="lazy" />;
+      return <img src={p.src} alt={`${p.name} ad`} draggable={false} loading="lazy" />;
     case "image":
       return <img src={p.src} alt={p.say} draggable={false} className={p.fit === "top" ? "top" : undefined} />;
     case "memoji":
@@ -579,12 +579,7 @@ function Frame({ p, vids }: { p: Piece; vids: React.MutableRefObject<Record<stri
     case "about":
       return (
         <div className="rm-text">
-          <h2>i design interfaces for agent apps, then build them in react.</h2>
-          <p>
-            i run ignura, a design studio, and i&rsquo;m building ignaru, a design tool. my open-source components, the
-            composer, captain sidebar and transcript, live in uimaxxer.
-          </p>
-          <span>london</span>
+          <h2>i design agent apps, then build them.</h2>
         </div>
       );
     case "numbers":
@@ -592,56 +587,40 @@ function Frame({ p, vids }: { p: Piece; vids: React.MutableRefObject<Record<stri
         <dl className="rm-numbers">
           <div>
             <dt>1.5M</dt>
-            <dd>people use menufit, where i was product designer</dd>
+            <dd>menufit users</dd>
           </div>
           <div>
             <dt>23.9k</dt>
-            <dd>views on my composer post on x</dd>
+            <dd>views on one post</dd>
           </div>
         </dl>
       );
     case "roles":
       return (
         <ol className="rm-roles">
-          <li>
-            <b>
-              <img src="/logos/ignura.png" alt="" />
-              ignura
-            </b>
-            <span>founder, a design studio</span>
-            <i>2026 to now</i>
-          </li>
-          <li>
-            <b>
-              <img src="/logos/menufit.png" alt="" />
-              menufit
-            </b>
-            <span>product designer</span>
-            <i>2026</i>
-          </li>
-          <li>
-            <b>
-              <img src="/logos/okara.png" alt="" />
-              okara
-            </b>
-            <span>product development intern</span>
-            <i>2026</i>
-          </li>
+          {[
+            ["ignura", "founder"],
+            ["menufit", "product designer"],
+            ["okara", "intern"],
+          ].map(([name, role]) => (
+            <li key={name}>
+              <b>
+                <img src={`/logos/${name}.png`} alt="" />
+                {name}
+              </b>
+              <span>{role}</span>
+            </li>
+          ))}
         </ol>
       );
     case "price": {
       const q = p.price!;
       return (
         <div className="rm-price">
-          <h3>{q.name}</h3>
+          <img className="shot" src={q.shot} alt="" draggable={false} />
           <p className="big">
             {q.big} <span>{q.per}</span>
           </p>
-          <ul>
-            {q.inc.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
           <a className="rm-btn" href={`/cal?plan=${q.plan}`}>
             {q.cta}
           </a>
@@ -651,8 +630,8 @@ function Frame({ p, vids }: { p: Piece; vids: React.MutableRefObject<Record<stri
     default:
       return (
         <div className="rm-contact">
-          <h2>book 15 minutes with me.</h2>
-          <p>for a role on your team, or work on your product.</p>
+          <img src="/design/jawad-memoji.webp" alt="" draggable={false} />
+          <h2>book 15 minutes.</h2>
           <div>
             <a className="rm-btn" href="/cal">
               book a call

@@ -670,3 +670,49 @@
 .rm img[src$="ignaru.png"] {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
+
+/* round 5: fewer words, more pictures */
+.rm-text {
+  justify-content: flex-end;
+}
+.rm-text h2 {
+  font-size: 64px;
+}
+.rm-roles span {
+  font-size: 24px;
+}
+.rm-numbers dd {
+  font-size: 24px;
+}
+/* each price leads with a real thing of that kind he made */
+.rm-price {
+  padding: 0 0 36px;
+}
+.rm-price .shot {
+  display: block;
+  width: 100%;
+  height: 52%;
+  object-fit: cover;
+  object-position: top;
+  margin-bottom: 28px;
+  pointer-events: none;
+}
+.rm-price h3,
+.rm-price .big,
+.rm-price .rm-btn {
+  margin-left: 40px;
+  margin-right: 40px;
+}
+.rm-narrow .rm-price {
+  padding: 0 0 32px;
+}
+.rm-contact > img {
+  width: 140px;
+  height: 140px;
+  margin-bottom: 20px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.rm-contact h2 {
+  margin-bottom: 36px;
+}
