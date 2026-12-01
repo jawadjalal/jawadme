@@ -33,7 +33,26 @@ export type Section = { id: "work" | "ads" | "about" | "pricing"; name: string; 
 const V = "/room/";
 const L = "/logos/";
 
-const WORK: Frame[] = [
+// Every work frame. Their order on the page is WORK_ORDER below, not this list.
+const PIECES: Frame[] = [
+  {
+    id: "ignura",
+    name: "ignura",
+    kind: "image",
+    w: 1440,
+    h: 900,
+    src: V + "ignura-now.webp",
+    logo: L + "ignura.png",
+    span: "full",
+    line: "my design studio: ads and brands people stop for, made by hand from a company's own site.",
+    facts: [
+      { k: "role", v: "founder" },
+      { k: "type", v: "design studio" },
+      { k: "on the site", v: "39 ads, 9 brand studies, 8 posters" },
+      { k: "years", v: "2026 to now" },
+    ],
+    links: [{ href: "https://ignura.com", label: "ignura.com" }],
+  },
   {
     id: "wayari",
     name: "wayari",
@@ -219,15 +238,15 @@ const WORK: Frame[] = [
     links: [{ href: "https://ignaru.com", label: "ignaru.com" }],
   },
   {
-    id: "ignura",
-    name: "ignura",
+    id: "ignura-geo",
+    name: "ignura, october",
     kind: "image",
     w: 1440,
     h: 900,
     src: V + "ignura.webp",
     logo: L + "ignura.png",
     span: "half",
-    line: "my design studio. this is its site in october, when it sold automated geo and seo.",
+    line: "ignura's site in october, when it sold automated geo and seo.",
     facts: [
       { k: "role", v: "founder" },
       { k: "type", v: "design studio" },
@@ -256,6 +275,29 @@ const WORK: Frame[] = [
     links: [{ href: "https://okara.ai", label: "okara.ai" }],
   },
 ];
+
+// The work's order, first frame to last. To lead with another piece, move its id to the top: when the new
+// uimaxxer is finished and live, "uimaxxer" goes first (Jawad, 1 Dec).
+export const WORK_ORDER = [
+  "ignura",
+  "wayari",
+  "composer",
+  "sidebar",
+  "transcript",
+  "palette",
+  "uimaxxer",
+  "shaders",
+  "mercy",
+  "menufit",
+  "ignaru",
+  "ignura-geo",
+  "okara",
+];
+const WORK: Frame[] = WORK_ORDER.map((id) => {
+  const f = PIECES.find((p) => p.id === id);
+  if (!f) throw new Error(`WORK_ORDER names a frame that doesn't exist: ${id}`);
+  return f;
+});
 
 // His ads: the first 36 of his own curation in content/ads.ts (every one he rated 6 or higher, in his order).
 // Every sixth hangs large, so the wall reads as hung, not tiled.
