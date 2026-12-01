@@ -49,8 +49,8 @@ export const WORKED: { name: string; role: string; logo?: string; href?: string 
 ];
 
 /** Where he is right now, for the second marquee: the city from lib/profile.ts, a live clock in its time zone, and the
- *  line the felt drawer opens with ("15, in London, building Ignaru"). */
-export const NOW = { place: "London, England", zone: "Europe/London", city: "London", doing: "15, building Ignaru" } as const;
+ *  line the felt drawer opens with ("in London, building Ignaru"). */
+export const NOW = { place: "London, England", zone: "Europe/London", city: "London", doing: "building Ignaru" } as const;
 
 /** What he does, in his words, on one line under the buttons. */
 export const DOES = ["Brand design", "Ads", "Design engineering"] as const;
@@ -64,7 +64,6 @@ export const REPLIES: { quote: string; name: string; handle: string; avatar?: st
   { quote: "You have taste!", name: "Robert Scoble", handle: "Scobleizer", avatar: "/x-avatars/Scobleizer.webp" },
   { quote: "First one goes hard!", name: "Siddharth Borderwala", handle: "sidborderwala", avatar: "/x-avatars/sidborderwala.webp" },
   { quote: "these are really cool!", name: "owais", handle: "owaiskorejo7", avatar: "/x-avatars/owaiskorejo7.webp" },
-  { quote: "respect the hustle at 15", name: "Tekon Burns", handle: "TekonBurns", avatar: "/x-avatars/TekonBurns.webp" },
   { quote: "these are great!", name: "Ray", handle: "rincidium", avatar: "/x-avatars/rincidium.webp" },
   { quote: "this is so good !", name: "void.", handle: "voidyaps", avatar: "/x-avatars/voidyaps.webp" },
   { quote: "Keep cooking bro", name: "Christoph Zimnicki", handle: "zimnickico", avatar: "/x-avatars/zimnickico.webp" },

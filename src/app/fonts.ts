@@ -14,6 +14,15 @@ export const geist = localFont({
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
 });
 
+// Inter Tight: the home room's one family, for its labels, tabs and frames
+export const tight = localFont({
+  src: [{ path: "../fonts/InterTight-var.woff2", weight: "100 900", style: "normal" }],
+  variable: "--f-tight",
+  display: "swap",
+  adjustFontFallback: "Arial",
+  fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+});
+
 export const display = localFont({
   src: [
     { path: "../fonts/CabinetGrotesk-700.woff2", weight: "700", style: "normal" },

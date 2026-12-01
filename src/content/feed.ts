@@ -152,7 +152,7 @@ export const FEED: Entry[] = [
   brand("spreadjam-c1", "Spreadjam", "board 1 of the Spreadjam study"),
   ad("instabox-n13-ad4", "InstaBox", "the o of 'Cloud' is a disc of a real night thundercloud (NOAA NSSL, public domain) lit green from inside."),
   ad("rainbrand-n13-ad4", "Rainbrand", "a badlands butte in mono with only its top rock layer in their five colours, under their h1 'THE BRAND LAYER FOR AGENTS' set in their lettering in"),
-  { story: "Making things for money since thirteen.", pic: { pic: "/work/2026-11/sticker-swarm.webp", alt: "a crop of his Offense ad: a red swarm of points at night", w: 160, h: 160, tilt: -7 }, at: 3 },
+  { story: "Making things for money, and never stopped.", pic: { pic: "/work/2026-11/sticker-swarm.webp", alt: "a crop of his Offense ad: a red swarm of points at night", w: 160, h: 160, tilt: -7 }, at: 3 },
 
   site("site-menufit", "MenuFit", "app screens", "app screens for eating out healthy, light and dark."),
   ad("standout-door", "Standout", "Get introduced to your dream role. A green door in a hedge."),

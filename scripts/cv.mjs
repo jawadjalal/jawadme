@@ -32,7 +32,7 @@ const font = (w) =>
 const SITE = IDENTITY.site.replace(/^https?:\/\//, "");
 
 const SUMMARY =
-  "Design engineer and founder, fifteen, based in London. I'm building Ignaru, a design canvas for coding agents, and I " +
+  "Design engineer and founder, based in London. I'm building Ignaru, a design canvas for coding agents, and I " +
   "design and build sites for startups through Ignura, my studio. I design consumer apps used by millions and write the " +
   "production code behind what I design. Fast, hands on, and happiest owning a product end to end.";
 
@@ -41,7 +41,6 @@ const NUMBERS = [
   ["7 fig", "ARR at MenuFit"],
   ["2", "companies I run at 6 figure ARR"],
   ["14M", "views on Okara's launch, day one"],
-  ["13", "age I started selling my work"],
 ];
 
 const ROLES = [

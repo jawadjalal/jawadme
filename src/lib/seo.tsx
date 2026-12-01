@@ -21,7 +21,7 @@ export const X_HREF = X?.href;
 /** The sentence an answer engine should lift: who he is, in the third person, built from the subheadline and the
  *  experience list. */
 export const ENTITY =
-  "jawad jalal is a 15-year-old designer and founder in london who designs and builds brands, ads, websites, 3d and roblox games. " +
+  "jawad jalal is a designer and founder in london who designs and builds brands, ads, websites, 3d and roblox games. " +
   "he runs ignura studio, a design studio that designs and builds websites for startups from scratch, and builds ignaru, an agent-native design tool. " +
   "he was product designer at menufit, an 8-figure startup at 7-figure mrr, and a product development intern at okara, an 8-figure ai startup.";
 

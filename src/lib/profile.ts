@@ -56,7 +56,7 @@ export const HERO = {
 
 /** The About list. Each string is one bullet, and may carry icon tokens. */
 export const ABOUT = [
-  "i'm jawad :sparkle:, a :pen:{designer} and founder in london :globe: :rocket:[(yc soon)|https://www.ycombinator.com/]. ~i started making things for money at~ ^hand.orange{thirteen} ~and never really stopped. i'm~ ^circle.pink{fifteen} ~now!~",
+  "i'm jawad :sparkle:, a :pen:{designer} and founder in london :globe: :rocket:[(yc soon)|https://www.ycombinator.com/]. ~i make things, and i build what i design.~",
   "~i run~ :rocket:{ignura|https://ignura.com}~, a design studio. every site is designed and built~ ^u.blue{from scratch}~. launch pages? live in~ ^hl.yellow{about a week}~.~",
   "~i build~ :rocket:{ignaru|https://ignaru.com}~, the~ ^hand.violet{agent-native} ~design tool: design and code on one canvas, with~ :claude:{claude code|https://claude.com/claude-code}~,~ :openai:{codex|https://openai.com/codex} ~or~ :cursor:{cursor|https://cursor.com} ~doing the work.~",
   "~i build my own products~ :cube:<end to end>~: the brand, the interface, and the thing that~ ^u.green{actually ships}~.~",

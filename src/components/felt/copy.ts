@@ -16,7 +16,7 @@ export const feltSrc = (name: string) => ({
 
 /** The page's one line (the h1), in two: who, then what. Ring.tsx sets his face before his name and the Ignaru petal, in
  *  glyphs, before Ignaru; the line under it says the rest (sites and ads for startups). */
-export const LINE = ["I'm Jawad, 15,", "building Ignaru."] as const;
+export const LINE = ["I'm Jawad,", "building Ignaru."] as const;
 
 /**
  * Every door on the dial, in the order the turn passes along it and the drawer arrows step through it. `art` is the
