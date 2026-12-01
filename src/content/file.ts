@@ -290,7 +290,7 @@ const ABOUT: Frame[] = [
     kind: "memoji",
     w: 900,
     h: 1100,
-    src: "/design/jawad-cut.webp",
+    src: "/design/jawad-memoji.webp",
     span: "half",
     line: "jawad jalal, design engineer in london.",
     facts: [

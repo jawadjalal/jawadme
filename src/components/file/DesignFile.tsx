@@ -85,7 +85,7 @@ export function DesignFile() {
       {/* left: the file and its layers */}
       <aside className="df-left" aria-label="layers">
         <header className="df-file">
-          <img src="/design/jawad-cut.webp" alt="" width={20} height={20} />
+          <img src="/design/jawad-memoji.webp" alt="" width={20} height={20} />
           <b>jawad jalal</b>
           <span>portfolio</span>
           <button type="button" className="df-x" onClick={() => setLayers(false)} aria-label="close layers">
