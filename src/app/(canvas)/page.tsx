@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DesignFile } from "@/components/file/DesignFile";
+import { Room } from "@/components/room/Room";
 import { IDENTITY } from "@/lib/profile";
 import { X_HANDLE } from "@/lib/seo";
 
@@ -18,6 +18,6 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <DesignFile />
+    <Room />
   );
 }
