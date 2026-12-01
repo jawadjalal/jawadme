@@ -14,7 +14,7 @@ const head = () => [
   "",
   "> " + ENTITY,
   "",
-  "jawad jalal's own site, jawadjalal.com. headline: \"" + SITE.headline + "\". in his words: \"hi! i'm jawad jalal. i'm 15 and in london, designing and building things.\"",
+  "jawad jalal's own site, jawadjalal.com. headline: \"" + SITE.headline + "\". in his words: \"hi! i'm jawad jalal. i'm in london, designing and building things.\"",
 ];
 
 const facts = () => ["## facts", "", ...FAQ.flatMap((f) => ["### " + f.q, "", f.a, ""])];
