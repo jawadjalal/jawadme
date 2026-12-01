@@ -1,9 +1,8 @@
-import { GeistMono } from "geist/font/mono";
-import { geist } from "../fonts";
+import { tight } from "../fonts";
 import "@/components/room/room.css";
 
-// The home page's own chrome: none. The room fills the screen and the composer is the navigation.
+// The home page's own chrome: none. The room fills the screen and a tab bar moves between rooms.
 
 export default function CanvasLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${geist.variable} ${GeistMono.variable}`}>{children}</div>;
+  return <div className={tight.variable}>{children}</div>;
 }

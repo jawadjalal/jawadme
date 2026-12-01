@@ -2,14 +2,16 @@
 // (memory notes jawad-facts-nov9, composer-theo-traction, okara-internship) or is in this repo (content/site.ts).
 // Add nothing that isn't true.
 
+import { HALL } from "./ads";
+
 export const FRAME_H = 600; // every frame is this tall in room pixels; widths follow the work's own aspect
 
 export type Kind =
-  | "title"
   | "video"
   | "image"
   | "phones"
   | "portrait"
+  | "ad"
   | "about"
   | "numbers"
   | "roles"
@@ -30,54 +32,36 @@ export type Piece = {
   link?: { href: string; label: string };
   h?: number; // height when not FRAME_H
   n?: { w?: number; h?: number }; // size on phones
+  gap?: number; // space before this frame, added to the room's usual gap
   price?: { name: string; big: string; per: string; lead?: string; inc: string[]; cta: string; plan: string };
 };
 
-export type RoomId = "work" | "about" | "pricing" | "contact";
-export const ROOM_IDS: RoomId[] = ["work", "about", "pricing", "contact"];
+export type RoomId = "work" | "ads" | "about" | "pricing" | "contact";
+export const ROOM_IDS: RoomId[] = ["work", "ads", "about", "pricing", "contact"];
 
 const V = "/room/";
-const spec = (id: string, brand: string, src: string): Piece => ({
-  id,
-  name: `${brand} ad`,
-  w: 480,
-  kind: "image",
-  src,
-  say: `spec ad for ${brand}, posted on x.`,
-  link: { href: "/work", label: "all my ads" },
+
+// His ads, the first 36 of his own curation in content/ads.ts (every one he rated 6 or higher, in his order),
+// hung closer together than the work.
+const ADS_ROOM: Piece[] = HALL.slice(0, 36).map((a, i) => {
+  const parts = a.alt.replace(new RegExp(`^${a.campaign}: `), "").split(". ");
+  let head: string | null = parts[0].replace(/\.$/, "");
+  if (head.length < 8) head = parts.slice(0, 3).join(". "); // "plan. automate. execute."
+  if (new RegExp(`^${a.campaign}( concept| ad)?$`).test(head)) head = null;
+  return {
+    id: "ad-" + a.id,
+    name: a.campaign,
+    w: Math.round((FRAME_H * a.w) / a.h),
+    kind: "ad",
+    src: a.src,
+    say: head ? `${a.campaign}: ${head.replace(/\.$/, "")}.` : `${a.campaign}.`,
+    link: { href: `/w/${a.id}`, label: "open" },
+    gap: i ? -40 : 0,
+  };
 });
 
 export const ROOMS: Record<RoomId, Piece[]> = {
   work: [
-    {
-      id: "jawad",
-      name: "jawad jalal",
-      w: 960,
-      n: { w: 600 },
-      kind: "title",
-      say: "jawad jalal. 15. agent interfaces, designed and built.",
-    },
-    {
-      id: "ignaru",
-      name: "ignaru",
-      w: 960,
-      kind: "image",
-      src: V + "ignaru.webp",
-      fit: "top",
-      say: "ignaru, the design tool i'm building.",
-      link: { href: "https://ignaru.com", label: "ignaru.com" },
-    },
-    {
-      id: "composer",
-      name: "composer",
-      w: 1067,
-      kind: "video",
-      src: V + "composer",
-      poster: V + "composer.jpg",
-      say: "composer, open source. 23.9k views on x.",
-      quote: { text: "This is the type of post that should get you a job imo", by: "theo, replying on x" },
-      link: { href: "https://x.com/jawadjalal/status/2126791358937747627", label: "view on x" },
-    },
     {
       id: "uimaxxer",
       name: "uimaxxer",
@@ -89,34 +73,15 @@ export const ROOMS: Record<RoomId, Piece[]> = {
       link: { href: "https://uimaxxer.com", label: "uimaxxer.com" },
     },
     {
-      id: "ignura",
-      name: "ignura",
-      w: 960,
-      kind: "image",
-      src: V + "ignura.webp",
-      fit: "top",
-      say: "ignura in october: automated geo and seo.",
-      link: { href: "/work/ignura-seo", label: "the case" },
-    },
-    {
-      id: "wayari",
-      name: "wayari",
-      w: 960,
-      kind: "image",
-      src: V + "wayari.webp",
-      fit: "top",
-      say: "wayari.com, built for self-improving coding agents.",
-      link: { href: "https://wayari.com", label: "wayari.com" },
-    },
-    {
-      id: "mercy",
-      name: "mercy",
-      w: 960,
-      kind: "image",
-      src: V + "mercy.webp",
-      fit: "top",
-      say: "mercy, designed and built.",
-      link: { href: "https://mercy-perps.vercel.app", label: "the site" },
+      id: "composer",
+      name: "composer",
+      w: 1067,
+      kind: "video",
+      src: V + "composer",
+      poster: V + "composer.jpg",
+      say: "composer, open source. 23.9k views on x.",
+      quote: { text: "This is the type of post that should get you a job imo", by: "theo, replying on x" },
+      link: { href: "https://x.com/jawadjalal/status/2126791358937747627", label: "view on x" },
     },
     {
       id: "sidebar",
@@ -139,6 +104,54 @@ export const ROOMS: Record<RoomId, Piece[]> = {
       link: { href: "https://captain-transcript.vercel.app", label: "try it" },
     },
     {
+      id: "ignaru",
+      name: "ignaru",
+      w: 960,
+      kind: "image",
+      src: "/work/2026-11/ignaru-canvas-ads.webp",
+      say: "ignaru, the design tool i'm building. the real app, an ad set on its canvas.",
+      link: { href: "https://ignaru.com", label: "ignaru.com" },
+    },
+    {
+      id: "menufit",
+      name: "menufit",
+      w: 880,
+      kind: "phones",
+      screens: ["/menufit/today-light.webp", "/menufit/the-hack-light.webp", "/menufit/your-week-light.webp"],
+      say: "menufit, product designer. 1.5m people use it.",
+      link: { href: "https://menufit.com", label: "menufit.com" },
+    },
+    {
+      id: "wayari",
+      name: "wayari",
+      w: 960,
+      kind: "image",
+      src: V + "wayari.webp",
+      fit: "top",
+      say: "wayari.com, built for self-improving coding agents.",
+      link: { href: "https://wayari.com", label: "wayari.com" },
+    },
+    {
+      id: "ignura",
+      name: "ignura",
+      w: 960,
+      kind: "image",
+      src: V + "ignura.webp",
+      fit: "top",
+      say: "ignura in october: automated geo and seo.",
+      link: { href: "/work/ignura-seo", label: "the case" },
+    },
+    {
+      id: "mercy",
+      name: "mercy",
+      w: 960,
+      kind: "image",
+      src: V + "mercy.webp",
+      fit: "top",
+      say: "mercy, designed and built.",
+      link: { href: "https://mercy-perps.vercel.app", label: "the site" },
+    },
+    {
       id: "shaders",
       name: "shader creator",
       w: 1067,
@@ -159,15 +172,6 @@ export const ROOMS: Record<RoomId, Piece[]> = {
       link: { href: "https://palette-for-agents.vercel.app", label: "try it" },
     },
     {
-      id: "menufit",
-      name: "menufit",
-      w: 880,
-      kind: "phones",
-      screens: ["/menufit/today-light.webp", "/menufit/the-hack-light.webp", "/menufit/your-week-light.webp"],
-      say: "menufit, product designer. 1.5m people use it.",
-      link: { href: "https://menufit.com", label: "menufit.com" },
-    },
-    {
       id: "okara",
       name: "okara",
       w: 960,
@@ -175,13 +179,10 @@ export const ROOMS: Record<RoomId, Piece[]> = {
       src: "/okara/credits.webp",
       say: "okara internship, won with this teardown.",
     },
-    spec("ad-whop", "whop", "/ads/best/whop-fly.webp"),
-    spec("ad-shown", "shown media", "/ads/best/shown-told.webp"),
-    spec("ad-cursor", "cursor", "/ads/best/cursor-review.webp"),
-    spec("ad-dreamstate", "dreamstate", "/ads/best/dreamstate-found.webp"),
   ],
+  ads: ADS_ROOM,
   about: [
-    { id: "portrait", name: "me", w: 480, kind: "portrait", src: V + "portrait.webp", say: "jawad jalal, 15, london." },
+    { id: "portrait", name: "me", w: 480, kind: "portrait", src: "/design/jawad.webp", say: "jawad jalal, 15, london." },
     {
       id: "about",
       name: "about",

@@ -1,7 +1,7 @@
 "use client";
 
-// The home page: curved rooms of frames you walk along. The intro is Jawad's own composer typing the opening
-// prompt; its send turns to stop, the camera walks in, and the composer folds into the bottom tab bar.
+// The home page: curved rooms of frames you walk along, each frame labelled like a design file. On load the
+// room fades up and the camera settles into place in under a second; a tab bar moves between rooms.
 // CSS 3D, not WebGL, so type and video stay sharp and nothing renders while nothing moves.
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,7 +10,15 @@ import { IDENTITY } from "@/lib/profile";
 
 const GAP = 160; // room px between frames along the wall
 const SPAN = (120 * Math.PI) / 180; // the widest a short wall bends
-const RING = (300 * Math.PI) / 180; // the work wall nearly closes into a rotunda
+const RING = (300 * Math.PI) / 180; // the work and ads walls nearly close into a rotunda
+const ROTUNDA: RoomId[] = ["work", "ads"];
+// each rotunda's entrance: this far round the curve before the first frame (room px), this far off the wall,
+// turned this much along it. Solved by projecting every frame at 1440 x 900: the first frame whole on the left
+// at about half the screen's height, the next ones receding round the curve.
+const ENTRY: Partial<Record<RoomId, { arc: number; off: number; look: number }>> = {
+  work: { arc: 2400, off: 250, look: 2.25 },
+  ads: { arc: 2100, off: 350, look: 2.1 },
+};
 const R_MIN = 4200; // short walls keep a gentle curve
 
 // phones get their own frame sizes, so text frames stay readable
@@ -19,29 +27,30 @@ const size = (p: Piece, narrow = NARROW) => ({
   w: (narrow && p.n?.w) || p.w,
   h: (narrow ? (p.n?.h ?? p.h) : p.h) ?? FRAME_H,
 });
-const OPENING = "show me what jawad made";
 
 type Cam = { phi: number; d: number; y: number; pitch: number; look: number };
 type Phase = "intro" | "room";
 
 function bend(pieces: Piece[], ring: boolean, narrow: boolean) {
   const ws = pieces.map((p) => size(p, narrow).w);
-  const total = ws.reduce((s, w) => s + w, 0) + GAP * (pieces.length - 1);
+  const gaps = pieces.map((p, i) => (i ? GAP + (p.gap ?? 0) : 0));
+  const total = ws.reduce((s, w) => s + w, 0) + gaps.reduce((s, g) => s + g, 0);
   const R = ring ? total / RING : Math.max(R_MIN, total / SPAN);
   let s = -total / 2;
-  const theta = ws.map((w) => {
+  const theta = ws.map((w, i) => {
+    s += gaps[i];
     const c = s + w / 2;
-    s += w + GAP;
+    s += w;
     return c / R;
   });
   return { R, theta, total };
 }
 type Wall = ReturnType<typeof bend>;
 const BUILT = [false, true].map(
-  (narrow) => Object.fromEntries(ROOM_IDS.map((id) => [id, bend(ROOMS[id], id === "work", narrow)])) as Record<RoomId, Wall>,
+  (narrow) => Object.fromEntries(ROOM_IDS.map((id) => [id, bend(ROOMS[id], ROTUNDA.includes(id), narrow)])) as Record<RoomId, Wall>,
 );
 const wall = (id: RoomId) => BUILT[NARROW ? 1 : 0][id];
-// wide screens open about and pricing on the whole row; the work room opens on the rotunda; phones open on a frame
+// wide screens open about and pricing on the whole row, and work and ads on their rotunda; phones open on a frame
 const first = (id: RoomId) => (!NARROW && ROOMS[id].length > 1 ? -1 : 0);
 
 export function Room() {
@@ -52,9 +61,7 @@ export function Room() {
   const [room, setRoom] = useState<RoomId>("work");
   const [focus, setFocus] = useState(-1); // -1 is the overview
   const [phase, setPhase] = useState<Phase>("intro");
-  const [typed, setTyped] = useState("");
   const [veil, setVeil] = useState(false);
-  const [said, setSaid] = useState("");
 
   const cam = useRef<Cam>({ phi: 0, d: 0, y: 0, pitch: 0, look: 0 });
   const vel = useRef<Cam>({ phi: 0, d: 0, y: 0, pitch: 0, look: 0 });
@@ -86,12 +93,12 @@ export function Room() {
       const { h, P, w } = view.current;
       const t = tgt.current;
       t.look = 0;
-      if (i < 0 && id === "work") {
+      const e = ENTRY[id];
+      if (i < 0 && e) {
         // the entrance: just before the first frame, turned along the wall, so the work recedes round the curve
-        // (pose picked by projecting every frame: the title ~410px tall on the left, the sixth frame ~150px)
-        t.phi = theta[0] - 0.6;
-        t.d = R * 0.1;
-        t.look = 2.1;
+        t.phi = theta[0] - e.arc / R;
+        t.d = e.off;
+        t.look = e.look;
         t.pitch = 0;
       } else if (i < 0) {
         t.phi = 0;
@@ -150,21 +157,15 @@ export function Room() {
     [go, aim, fit],
   );
 
-  // the agent's line streams in word by word, like the transcript
+  // one line under the frame in front: what it is, and one fact
   const line =
-    focus >= 0 ? (pieces[focus]?.say ?? "") : room === "work" ? "jawad jalal. 15. scroll to walk the room." : `${room}. scroll, or pick a frame.`;
-  useEffect(() => {
-    if (reduce.current) return setSaid(line);
-    const words = line.split(" ");
-    let k = 0;
-    setSaid("");
-    const t = setInterval(() => {
-      k++;
-      setSaid(words.slice(0, k).join(" "));
-      if (k >= words.length) clearInterval(t);
-    }, 24);
-    return () => clearInterval(t);
-  }, [line]);
+    focus >= 0
+      ? (pieces[focus]?.say ?? "")
+      : room === "work"
+        ? "jawad jalal, 15. scroll or drag to walk the room."
+        : room === "ads"
+          ? "36 of my ads. scroll or drag to walk the room."
+          : `${room}. scroll, or pick a frame.`;
 
   // only the frame in front plays
   useEffect(() => {
@@ -248,9 +249,10 @@ export function Room() {
       roomRef.current = hash;
       setRoom(hash);
     }
-    // the intro starts high above the room, looking down at the whole curve
-    const { R } = wall(roomRef.current);
-    Object.assign(cam.current, { phi: 0, d: R * 1.6, y: -R * 0.35, pitch: 0.26, look: 0 });
+    // arrive a short step back from where the room opens, and settle in
+    focusRef.current = first(roomRef.current);
+    aim(focusRef.current);
+    Object.assign(cam.current, { ...tgt.current, d: tgt.current.d + view.current.P * 0.45 });
     write();
     window.addEventListener("resize", measure);
     return () => {
@@ -261,30 +263,15 @@ export function Room() {
 
   const land = useCallback(() => {
     setPhase("room");
-    setTyped("");
     go(first(roomRef.current));
   }, [go]);
 
-  // the intro: the composer types the prompt, sends it, and the camera walks in
+  // the intro is only the room fading up while the camera settles
   useEffect(() => {
     if (phase !== "intro") return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms));
-    if (reduce.current || roomRef.current !== "work") {
-      land();
-      return;
-    }
-    aim(-1);
-    let k = 0;
-    const type = () => {
-      k++;
-      setTyped(OPENING.slice(0, k));
-      if (k < OPENING.length) later(type, 34);
-      else later(land, 520);
-    };
-    later(type, 600);
-    return () => timers.forEach(clearTimeout);
-  }, [phase, land, aim]);
+    const t = setTimeout(land, reduce.current ? 0 : 60);
+    return () => clearTimeout(t);
+  }, [phase, land]);
 
   const skip = useCallback(() => {
     if (phase === "intro") land();
@@ -375,7 +362,6 @@ export function Room() {
   };
 
   const cur = focus >= 0 ? pieces[focus] : null;
-  const done = cur ? said === cur.say : true;
 
   return (
     <div className={`rm rm-${phase}${focus >= 0 ? " rm-focused" : ""}${veil ? " rm-veiled" : ""}${narrow ? " rm-narrow" : ""}`}>
@@ -392,7 +378,7 @@ export function Room() {
             <div
               key={p.id}
               data-i={i}
-              className={`rm-frame rm-${p.kind}${i === focus ? " on" : ""}`}
+              className={`rm-slot${i === focus ? " on" : ""}`}
               style={{
                 width: size(p, narrow).w,
                 height: size(p, narrow).h,
@@ -403,7 +389,10 @@ export function Room() {
               role="group"
               aria-label={p.name}
             >
-              <Frame p={p} vids={vids} />
+              {pieces[i - 1]?.name !== p.name ? <span className="rm-label">{p.name}</span> : null}
+              <div className={`rm-frame rm-${p.kind}`}>
+                <Frame p={p} vids={vids} />
+              </div>
             </div>
           ))}
         </div>
@@ -415,66 +404,38 @@ export function Room() {
 
       <div className="rm-dock">
         <p className="rm-say" aria-live="polite">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 0c.5 4.2 3.3 7 8 8-4.7 1-7.5 3.8-8 8-.5-4.2-3.3-7-8-8 4.7-1 7.5-3.8 8-8Z" />
-          </svg>
-          <span>
-            {said}
-            {cur?.quote && done ? (
-              <span className="rm-quote">
-                {" "}
-                &ldquo;{cur.quote.text}&rdquo;, {cur.quote.by}.
-              </span>
-            ) : null}
-            {cur?.link && done ? (
-              <>
-                {" "}
-                <a href={cur.link.href} target={cur.link.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
-                  {cur.link.label}&nbsp;↗
-                </a>
-              </>
-            ) : null}
-          </span>
+          {line}
+          {cur?.quote ? (
+            <span className="rm-quote">
+              {" "}
+              &ldquo;{cur.quote.text}&rdquo;, {cur.quote.by}.
+            </span>
+          ) : null}
+          {cur?.link ? (
+            <>
+              {" "}
+              <a href={cur.link.href} target={cur.link.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
+                {cur.link.label}&nbsp;↗
+              </a>
+            </>
+          ) : null}
         </p>
 
-        <div className="rm-bar">
-          <div className="rm-prompt" aria-hidden={phase !== "intro"}>
-            <span className="rm-typed">
-              {typed}
-              <i className="rm-caret" />
-            </span>
-            <span className={`rm-send${typed === OPENING ? " stop" : ""}`}>
-              {typed === OPENING ? (
-                <svg viewBox="0 0 12 12">
-                  <rect x="2" y="2" width="8" height="8" rx="1" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 12 12">
-                  <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" />
-                </svg>
-              )}
-            </span>
-          </div>
-          <nav className="rm-tabs" aria-label="rooms" aria-hidden={phase === "intro"}>
-            {ROOM_IDS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={id === room ? "on" : ""}
-                aria-current={id === room ? "page" : undefined}
-                tabIndex={phase === "intro" ? -1 : 0}
-                onClick={() => enter(id)}
-              >
-                {id}
-              </button>
-            ))}
-          </nav>
-        </div>
+        <nav className="rm-tabs" aria-label="rooms">
+          {ROOM_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={id === room ? "on" : ""}
+              aria-current={id === room ? "page" : undefined}
+              onClick={() => enter(id)}
+            >
+              {id}
+            </button>
+          ))}
+        </nav>
       </div>
 
-      <button type="button" className="rm-skip" onClick={skip}>
-        skip
-      </button>
       <div className="rm-veil" aria-hidden="true" />
 
       <noscript>
@@ -507,12 +468,14 @@ function Frame({ p, vids }: { p: Piece; vids: React.MutableRefObject<Record<stri
           <source src={`${p.src}.mp4`} type="video/mp4" />
         </video>
       );
+    case "ad":
+      return <img src={p.src} alt={p.say} draggable={false} loading="lazy" />;
     case "image":
       return <img src={p.src} alt={p.say} draggable={false} className={p.fit === "top" ? "top" : undefined} />;
     case "portrait":
       return (
         <>
-          <img src={p.src} alt="jawad jalal" draggable={false} />
+          <img src={p.src} alt="jawad jalal's memoji" draggable={false} />
           <p className="rm-name">
             jawad jalal
             <span>15, london</span>
@@ -525,13 +488,6 @@ function Frame({ p, vids }: { p: Piece; vids: React.MutableRefObject<Record<stri
           {p.screens!.map((s) => (
             <img key={s} src={s} alt="" draggable={false} />
           ))}
-        </div>
-      );
-    case "title":
-      return (
-        <div className="rm-title">
-          <h1>jawad jalal</h1>
-          <p>i&rsquo;m 15. i design interfaces for agent apps, then build them in react.</p>
         </div>
       );
     case "about":

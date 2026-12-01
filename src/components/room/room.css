@@ -1,13 +1,13 @@
-/* The room. Captain tokens (cool ground, one blue), Geist, corners 0 to 4px, no rules or shadows: the work is the colour. */
+/* The room. Neutral ground, Inter Tight, frames labelled like a design file, one quiet tab bar: the work is the colour. */
 
 .rm {
-  --ground: #f6f7f9;
+  --ground: #f4f5f6;
   --surface: #ffffff;
-  --ink: #111214;
-  --ink-2: #4f535b;
-  --ink-3: #696e77;
-  --rim: rgba(17, 18, 20, 0.1);
-  --hover: rgba(17, 18, 20, 0.05);
+  --ink: #0c0d0e;
+  --ink-2: #4a4d52;
+  --ink-3: #8a8d93;
+  --line: #e2e3e6;
+  --hover: rgba(12, 13, 14, 0.05);
   --accent: #2e5bff;
   --accent-ink: #2149d6;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -16,7 +16,7 @@
   overflow: hidden;
   background: var(--ground);
   color: var(--ink);
-  font-family: var(--f-geist), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--f-tight), "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -35,6 +35,10 @@
   inset: 0;
   perspective: 1200px;
   cursor: grab;
+  transition: opacity 0.7s var(--ease);
+}
+.rm-intro .rm-stage {
+  opacity: 0;
 }
 .rm-stage:active {
   cursor: grabbing;
@@ -46,22 +50,43 @@
   transform-style: preserve-3d;
 }
 
-.rm-frame {
+.rm-slot {
   position: absolute;
   left: 0;
   top: 0;
   backface-visibility: hidden;
-  background: var(--surface);
-  border-radius: 2px;
-  overflow: hidden;
   cursor: pointer;
   transition: opacity 0.55s var(--ease);
 }
-.rm-focused .rm-frame:not(.on) {
-  opacity: 0.5;
+.rm-focused .rm-slot:not(.on) {
+  opacity: 0.4;
 }
-.rm-frame.on {
+.rm-slot.on {
   cursor: default;
+}
+.rm-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+  border-radius: 2px;
+  overflow: hidden;
+}
+/* the frame's name above its top-left corner, like a layer in a design file */
+.rm-label {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  padding-bottom: 12px;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--ink-3);
+  transition: color 0.3s var(--ease);
+}
+.rm-slot.on .rm-label {
+  color: var(--ink);
 }
 .rm-frame video,
 .rm-frame > img {
@@ -91,37 +116,6 @@
   pointer-events: none;
 }
 
-/* the first frame: the name, written by the composer's run */
-.rm-title {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100%;
-  padding: 0 72px;
-}
-.rm-title h1 {
-  margin: 0;
-  font-size: 128px;
-  font-weight: 600;
-  letter-spacing: -0.055em;
-  line-height: 0.92;
-}
-.rm-title p {
-  margin: 28px 0 0;
-  max-width: 15em;
-  font-size: 32px;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: var(--ink-2);
-}
-.rm-title span {
-  position: absolute;
-  left: 72px;
-  bottom: 48px;
-  font-size: 16px;
-  color: var(--ink-3);
-}
-
 /* the last frame */
 .rm-contact {
   display: flex;
@@ -134,7 +128,7 @@
   margin: 0;
   font-size: 64px;
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   line-height: 1;
 }
 .rm-contact p {
@@ -173,17 +167,17 @@
 /* corners of the screen */
 .rm-brand {
   position: absolute;
-  top: calc(16px + env(safe-area-inset-top, 0px));
+  top: calc(14px + env(safe-area-inset-top, 0px));
   z-index: 3;
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   color: var(--ink);
   text-decoration: none;
   transition: opacity 0.5s var(--ease);
 }
 .rm-brand {
-  left: 20px;
+  left: 16px;
 }
 .rm-brand span {
   font-weight: 500;
@@ -193,43 +187,36 @@
   opacity: 0;
 }
 
-/* the composer dock */
+/* the dock: one line about the frame in front, then the rooms */
 .rm-dock {
   position: absolute;
   left: 50%;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 4;
-  width: min(620px, calc(100vw - 32px));
-  transform: translateX(-50%);
-  transition: transform 0.95s var(--ease);
-}
-.rm-intro .rm-dock {
-  transform: translate(-50%, calc(-50svh + 50% + 20px));
-}
-
-.rm-say {
   display: flex;
-  gap: 8px;
-  margin: 0 0 10px;
-  padding: 0 4px;
-  min-height: 2.9em;
-  align-items: flex-end;
-  font-size: 14px;
+  flex-direction: column;
+  align-items: center;
+  width: min(640px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  transition: opacity 0.6s var(--ease);
+}
+.rm-intro .rm-dock,
+.rm-intro .rm-brand {
+  opacity: 0;
+}
+.rm-say {
+  margin: 0 0 12px;
+  min-height: 1.45em;
+  font-size: 13px;
   line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
   color: var(--ink-2);
   user-select: text;
   -webkit-user-select: text;
-  transition: opacity 0.4s var(--ease);
-}
-.rm-say svg {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  margin-bottom: 4px;
-  fill: var(--accent);
 }
 .rm-say a {
-  color: var(--accent-ink);
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -240,77 +227,24 @@
 .rm-quote {
   color: var(--ink);
 }
-.rm-intro .rm-say {
-  opacity: 0;
-}
-
-.rm-bar {
-  position: relative;
-  height: 52px;
-  margin: 0 auto;
-  width: min(620px, calc(100vw - 32px));
-  background: var(--surface);
-  border: 1px solid var(--rim);
-  border-radius: 4px;
-  overflow: hidden;
-  transition: width 0.8s var(--ease);
-}
-.rm-room .rm-bar {
-  width: min(344px, calc(100vw - 24px));
-}
-.rm-prompt,
 .rm-tabs {
-  position: absolute;
-  inset: 0;
   display: flex;
-  align-items: center;
-  transition: opacity 0.35s var(--ease);
-}
-.rm-prompt {
-  gap: 10px;
-  padding: 0 7px 0 16px;
-  font-size: 16px;
-}
-.rm-typed {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.rm-caret {
-  display: inline-block;
-  width: 1.5px;
-  height: 1.05em;
-  margin-left: 1px;
-  vertical-align: -0.17em;
-  background: var(--accent);
-}
-.rm-room .rm-prompt {
-  opacity: 0;
-  pointer-events: none;
-}
-.rm-tabs {
-  justify-content: space-between;
   gap: 2px;
-  padding: 0 7px;
-  opacity: 0;
-  pointer-events: none;
-}
-.rm-room .rm-tabs {
-  opacity: 1;
-  pointer-events: auto;
-  transition-delay: 0.25s;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 .rm-tabs button {
-  height: 36px;
-  padding: 0 13px;
+  height: 32px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 8px;
   background: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--ink-2);
+  color: var(--ink-3);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -322,39 +256,6 @@
 .rm-tabs button.on {
   background: var(--ink);
   color: #fff;
-}
-.rm-count {
-  margin-left: auto;
-  padding-right: 8px;
-  font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  font-size: 12px;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-.rm-send {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 4px;
-  background: var(--ink);
-  color: #fff;
-}
-.rm-send svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.rm-send.stop svg {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
-  stroke: none;
 }
 
 .rm-veil {
@@ -371,9 +272,6 @@
 }
 
 /* about */
-.rm-portrait > img {
-  filter: grayscale(1);
-}
 .rm-text,
 .rm-numbers,
 .rm-roles,
@@ -412,7 +310,7 @@
 .rm-numbers dt {
   font-size: 100px;
   font-weight: 600;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   line-height: 0.9;
 }
 .rm-numbers dd {
@@ -468,7 +366,7 @@
   margin: 14px 0 0;
   font-size: 88px;
   font-weight: 600;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   line-height: 0.95;
 }
 .rm-price .big span {
@@ -500,23 +398,6 @@
   font-size: 20px;
 }
 
-.rm-skip {
-  position: absolute;
-  right: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  z-index: 5;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--ink-3);
-  cursor: pointer;
-  transition: opacity 0.3s;
-}
-.rm-room .rm-skip {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .rm-plain {
   position: relative;
   z-index: 6;
@@ -531,61 +412,55 @@
   }
   .rm-dock {
     width: calc(100vw - 24px);
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   }
-  .rm-say {
-    font-size: 13.5px;
-  }
-  .rm-skip {
-    right: 16px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  .rm-tabs button {
+    padding: 0 10px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rm-dock,
-  .rm-frame,
-  .rm-say,
+  .rm-stage,
+  .rm-slot,
   .rm-brand {
     transition: none;
   }
 }
 
-/* the portrait carries the name, in white over the photo */
-.rm-portrait {
-  background: #0c0c0d;
+/* the memoji, with the name under it; the frame takes the image's own #fdfdfd so no box shows round it */
+.rm-frame.rm-portrait {
+  background: #fdfdfd;
+}
+.rm-frame.rm-portrait > img {
+  position: absolute;
+  inset: 40px 40px 132px;
+  width: calc(100% - 80px);
+  height: calc(100% - 172px);
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 .rm-name {
   position: absolute;
-  left: 32px;
-  right: 32px;
-  bottom: 28px;
+  left: 40px;
+  right: 40px;
+  bottom: 40px;
   margin: 0;
-  color: #fff;
-  font-size: 44px;
+  font-size: 40px;
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   line-height: 1;
 }
 .rm-name span {
   display: block;
   margin-top: 10px;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 400;
   letter-spacing: 0;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--ink-3);
 }
 
 /* phones: text frames are narrower, so their type steps down to fit */
-.rm-narrow .rm-title {
-  padding: 0 44px;
-}
-.rm-narrow .rm-title h1 {
-  font-size: 92px;
-}
-.rm-narrow .rm-title p {
-  font-size: 30px;
-}
 .rm-narrow .rm-text,
 .rm-narrow .rm-numbers,
 .rm-narrow .rm-roles,
