@@ -299,9 +299,9 @@ const WORK: Frame[] = WORK_ORDER.map((id) => {
 });
 
 // His ads: the best 30 of his own curation in content/ads.ts (every one he rated 6 or higher, in his order), leaving
-// out six second or third ads for a brand already on the wall. The home page opens on these as one wall.
-const REPEATS = ["thauma-construction", "sam-running", "vercel-b", "elevenlabs-b", "shown-seen", "whop-column"];
-const ADS: Frame[] = HALL.slice(0, 36).filter((a) => !REPEATS.includes(a.id)).map((a, i) => {
+// out five second ads for a brand already on the wall. The home page opens on these as one wall.
+const REPEATS = ["sam-running", "vercel-b", "elevenlabs-b", "shown-seen", "whop-column"];
+const ADS: Frame[] = HALL.filter((a) => !REPEATS.includes(a.id)).slice(0, 30).map((a, i) => {
   const parts = a.alt.replace(new RegExp(`^${a.campaign}: `), "").split(". ");
   let head: string | null = parts[0].replace(/\.$/, "");
   if (head.length < 8) head = parts.slice(0, 3).join(". ");

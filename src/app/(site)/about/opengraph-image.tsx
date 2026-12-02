@@ -1,9 +1,8 @@
 import { card } from "@/app/_og/card";
-import { SITE } from "@/content/site";
 
 export { contentType, size } from "@/app/_og/card";
 export const alt = "about jawad jalal, a designer and founder in london";
 
 export default function Image() {
-  return card({ title: "about jawad", line: "15, in london, designing and building brands, ads, sites and roblox games.", bar: ["jawad jalal", "designer and founder", "london"], side: { src: SITE.portrait.src, w: 500 }, face: true });
+  return card({ title: "about jawad", line: "in london, designing and building brands, ads, sites and roblox games.", bar: ["jawad jalal", "designer and founder", "london"], side: { src: "/design/jawad-memoji.webp", w: 500 }, face: true });
 }

@@ -47,7 +47,7 @@
   inset: 0;
   perspective: 1200px;
   cursor: grab;
-  transition: opacity 0.7s var(--ease);
+  transition: opacity 0.25s var(--ease);
 }
 .rm-intro .rm-stage {
   opacity: 0;
@@ -715,4 +715,165 @@
 }
 .rm-contact h2 {
   margin-bottom: 36px;
+}
+
+/* figma style: the selected frame wears a selection box with four handles; an ad also gets its name tag, and the
+   cursor rests at the box's corner. Sizes are in screen px: --px (room px per screen px) is set by the camera. */
+.rm {
+  --sel: #4a8dff;
+  --cur: #7c5cff;
+}
+.rm-world {
+  --px: 1;
+}
+.rm-sel {
+  position: absolute;
+  inset: calc(-1px * var(--px));
+  border: calc(1.5px * var(--px)) solid var(--sel);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: opacity 0.2s var(--ease);
+}
+.rm-sel b {
+  position: absolute;
+  width: calc(8px * var(--px));
+  height: calc(8px * var(--px));
+  margin: calc(-4.75px * var(--px));
+  border: calc(1.5px * var(--px)) solid var(--sel);
+  background: #fff;
+}
+.rm-sel b:nth-child(1) { left: 0; top: 0; }
+.rm-sel b:nth-child(2) { right: 0; top: 0; margin-right: calc(-4.75px * var(--px)); }
+.rm-sel b:nth-child(3) { left: 0; bottom: 0; margin-bottom: calc(-4.75px * var(--px)); }
+.rm-sel b:nth-child(4) { right: 0; bottom: 0; margin-right: calc(-4.75px * var(--px)); margin-bottom: calc(-4.75px * var(--px)); }
+.rm-sel em {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  padding-bottom: calc(6px * var(--px));
+  font-style: normal;
+  font-size: calc(12px * var(--px));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--sel);
+}
+.rm-slot.sel .rm-sel {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .rm-slot:not(.sel):hover .rm-sel {
+    opacity: 0.85;
+  }
+  .rm-slot:not(.sel):hover .rm-sel b {
+    display: none;
+  }
+}
+.rm-cur {
+  position: absolute;
+  right: calc(-56px * var(--px));
+  bottom: calc(-30px * var(--px));
+  display: flex;
+  align-items: flex-start;
+  gap: calc(2px * var(--px));
+  pointer-events: none;
+  animation: rm-cur-in 0.5s var(--ease) 0.4s both;
+}
+.rm-cur svg {
+  width: calc(12px * var(--px));
+  height: calc(14px * var(--px));
+  fill: var(--cur);
+  stroke: #fff;
+  stroke-width: 1;
+}
+.rm-cur span {
+  margin-top: calc(10px * var(--px));
+  padding: calc(3px * var(--px)) calc(7px * var(--px));
+  border-radius: calc(5px * var(--px));
+  background: var(--cur);
+  color: #fff;
+  font-size: calc(11.5px * var(--px));
+  font-weight: 500;
+  line-height: 1.2;
+}
+@keyframes rm-cur-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(-24px * var(--px)), calc(-18px * var(--px)));
+  }
+}
+
+/* the draw-on, once: each ad's box is dragged out from its top-left corner, the picture settles into it, then the box
+   lets go. The first ad is there from the first frame. Transform and opacity only. */
+.rm-pre .rm-k-ad,
+.rm-drawing .rm-k-ad {
+  background: transparent;
+}
+.rm-pre .rm-slot:not([data-i="0"]) .rm-k-ad > img {
+  opacity: 0;
+}
+.rm-drawing .rm-slot:not([data-i="0"]) .rm-k-ad > img {
+  animation: rm-settle 0.42s var(--ease) both;
+  animation-delay: calc(0.32s + var(--i) * 0.045s);
+}
+.rm-drawing .rm-slot:not(.sel) .rm-sel {
+  animation: rm-drag 0.9s var(--ease) both;
+  animation-delay: calc(0.08s + var(--i) * 0.045s);
+}
+.rm-drawing .rm-slot.sel .rm-sel {
+  animation: rm-drag-keep 0.34s var(--ease) 0.08s both;
+}
+@keyframes rm-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes rm-drag {
+  0% {
+    opacity: 1;
+    transform: scale(0.02);
+  }
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes rm-drag-keep {
+  from {
+    transform: scale(0.02);
+  }
+}
+
+/* the one way past the wall */
+.rm-skip {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.rm-skip:hover {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rm-pre .rm-slot .rm-k-ad > img {
+    opacity: 1;
+  }
+  .rm-drawing .rm-k-ad > img,
+  .rm-drawing .rm-sel,
+  .rm-cur {
+    animation: none !important;
+  }
 }

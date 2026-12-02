@@ -60,7 +60,8 @@ const BUILT = [false, true].map(
 );
 const wall = (id: RoomId) => BUILT[NARROW ? 1 : 0][id];
 // wide screens open about and pricing on the whole row, and work and ads on their rotunda; phones open on a frame
-const first = (id: RoomId) => (!NARROW && ROOMS[id].length > 1 ? -1 : 0);
+// the ads open on the whole wall everywhere; other rooms open on the row on wide screens, on a frame on phones
+const first = (id: RoomId) => (id === "ads" || (!NARROW && ROOMS[id].length > 1) ? -1 : 0);
 
 export function Room() {
   const stage = useRef<HTMLDivElement>(null);
@@ -79,7 +80,7 @@ export function Room() {
   const roomRef = useRef<RoomId>("ads");
   const focusRef = useRef(-1);
   const busy = useRef(false);
-  const drag = useRef<{ x: number; y: number; lx: number; moved: number; touch: boolean; vx: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; lx: number; moved: number; touch: boolean; vx: number; i: number } | null>(null);
   const reduce = useRef(false);
   const wake = useRef<() => void>(() => {});
 
@@ -111,10 +112,15 @@ export function Room() {
         t.d = e.off;
         t.look = e.look;
         t.pitch = 0;
+      } else if (i < 0 && list[0]?.x !== undefined && NARROW) {
+        // phones: the wall as tall as it fits, its first column at the left edge, running off to the right
+        t.d = (P * tall) / (h * 0.6);
+        t.phi = Math.min(0, -(total / 2 - ((w / 2 - 14) * t.d) / P) / R);
+        t.pitch = 0;
       } else if (i < 0 && list[0]?.x !== undefined) {
         // the whole hung wall on one screen
         t.phi = 0;
-        t.d = Math.max((P * total) / (w * (NARROW ? 0.94 : 0.86)), (P * tall) / (h * 0.66));
+        t.d = Math.max((P * total) / (w * 0.86), (P * tall) / (h * 0.66));
         t.pitch = 0;
       } else if (i < 0) {
         t.phi = 0;
@@ -175,6 +181,26 @@ export function Room() {
   // one line under the frame in front: what it is, and one fact
   const line = focus >= 0 ? pieces[focus]?.say || (narrow && room === "ads" ? pieces[focus]?.name : "") || "" : "";
 
+  // the ads wall draws itself on once, frame by frame, then stays still. It waits (up to 1.5 s) for the pictures, so
+  // the drawing is seen, not spent on blank frames; the first ad is there from the first paint either way.
+  const [draw, setDraw] = useState<"pre" | "drawing" | "done">("pre");
+  useEffect(() => {
+    if (draw === "done") return;
+    if (room !== "ads" || matchMedia("(prefers-reduced-motion: reduce)").matches) return setDraw("done");
+    if (draw === "drawing") {
+      const t = setTimeout(() => setDraw("done"), 2600);
+      return () => clearTimeout(t);
+    }
+    let live = true;
+    const imgs = [...document.querySelectorAll<HTMLImageElement>(".rm-k-ad > img")];
+    Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1500))]).then(
+      () => live && setDraw("drawing"),
+    );
+    return () => {
+      live = false;
+    };
+  }, [room, draw]);
+
   // the how-this-works card shows once per visitor
   const [how, setHow] = useState(false);
   useEffect(() => {
@@ -227,6 +253,8 @@ export function Room() {
       const r = R - c.d;
       const x = r * Math.sin(c.phi);
       const z = -r * Math.cos(c.phi);
+      // room px per screen px, so selection lines and tags keep one screen size at any distance
+      world.current?.style.setProperty("--px", Math.max(0.6, c.d / view.current.P).toFixed(2));
       if (world.current)
         world.current.style.transform = `translateZ(${view.current.P}px) rotateX(${-c.pitch}rad) rotateY(${c.phi + c.look}rad) translate3d(${-x}px, ${-c.y}px, ${-z}px)`;
     };
@@ -308,8 +336,13 @@ export function Room() {
       const k = ROOM_IDS.indexOf(id);
       const n = focusRef.current + d;
       const last = ROOMS[id].length - 1;
+      // one step forward from the ads wall goes straight past it; nobody walks 30 ads to reach the work
+      if (id === "ads" && focusRef.current < 0 && d > 0) return enter("work");
       if (n > last && k < ROOM_IDS.length - 1) return enter(ROOM_IDS[k + 1]);
-      if (n < (NARROW ? 0 : -1) && k > 0) return enter(ROOM_IDS[k - 1], ROOMS[ROOM_IDS[k - 1]].length - 1);
+      if (n < (NARROW ? 0 : -1) && k > 0) {
+        const back = ROOM_IDS[k - 1];
+        return enter(back, back === "ads" ? -1 : ROOMS[back].length - 1);
+      }
       go(n);
     },
     [enter, go],
@@ -329,6 +362,8 @@ export function Room() {
       lock = now + 620;
       const d = acc > 0 ? 1 : -1;
       acc = 0;
+      // on the ads wall a scroll always means past it, or back out of an ad to the wall
+      if (roomRef.current === "ads") return d > 0 ? enter("work") : go(-1);
       walk(d);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -338,6 +373,7 @@ export function Room() {
       const prev = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key);
       if (next || prev) {
         e.preventDefault();
+        if (roomRef.current === "ads" && ["ArrowDown", "PageDown", " "].includes(e.key)) return enter("work");
         walk(next ? 1 : -1);
       } else if (e.key === "Escape") go(-1);
       else if (e.key === "Home") go(0);
@@ -349,13 +385,15 @@ export function Room() {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
     };
-  }, [phase, go, walk, skip]);
+  }, [phase, go, walk, skip, enter]);
 
   // pointer: a mouse drag looks around and springs back; a finger drags the wall along, 1:1
   const onDown = (e: React.PointerEvent) => {
     if (phase === "intro") return skip();
     if ((e.target as HTMLElement).closest("a,button")) return;
-    drag.current = { x: e.clientX, y: e.clientY, lx: e.clientX, moved: 0, touch: e.pointerType !== "mouse", vx: 0 };
+    // the frame under the press, read now: once the stage captures the pointer, the release lands on the stage
+    const hit = (e.target as HTMLElement).closest<HTMLElement>("[data-i]");
+    drag.current = { x: e.clientX, y: e.clientY, lx: e.clientX, moved: 0, touch: e.pointerType !== "mouse", vx: 0, i: hit ? Number(hit.dataset.i) : -1 };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
@@ -366,6 +404,8 @@ export function Room() {
     g.vx = g.vx * 0.6 + dx * 0.4;
     g.moved = Math.max(g.moved, Math.abs(e.clientX - g.x) + Math.abs(e.clientY - g.y));
     if (g.moved < 6) return;
+    // on the ads wall a swipe is a skip, not a pan
+    if (g.touch && roomRef.current === "ads" && focusRef.current < 0) return;
     const t = tgt.current;
     if (g.touch) {
       const perPx = cam.current.d / view.current.P / R; // radians of wall per screen pixel
@@ -383,8 +423,11 @@ export function Room() {
     drag.current = null;
     if (!g) return;
     if (g.moved < 6) {
-      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-i]");
-      if (el) go(Number(el.dataset.i));
+      if (g.i >= 0) go(g.i);
+      return;
+    }
+    if (g.touch && roomRef.current === "ads" && focusRef.current < 0) {
+      if (e.clientX < g.x - 40 || e.clientY < g.y - 40) enter("work");
       return;
     }
     if (g.touch) {
@@ -400,9 +443,13 @@ export function Room() {
   };
 
   const cur = focus >= 0 ? pieces[focus] : null;
+  // the selected frame, figma style: the one in front, or on the ads wall the first ad
+  const sel = focus >= 0 ? focus : room === "ads" ? 0 : -1;
 
   return (
-    <div className={`rm rm-${phase}${focus >= 0 ? " rm-focused" : ""}${veil ? " rm-veiled" : ""}${narrow ? " rm-narrow" : ""}`}>
+    <div
+      className={`rm rm-${phase}${focus >= 0 ? " rm-focused" : ""}${veil ? " rm-veiled" : ""}${narrow ? " rm-narrow" : ""}${room === "ads" && draw !== "done" ? ` rm-${draw}` : ""}`}
+    >
       <div
         ref={stage}
         className="rm-stage"
@@ -416,13 +463,14 @@ export function Room() {
             <div
               key={p.id}
               data-i={i}
-              className={`rm-slot${i === focus ? " on" : ""}`}
+              className={`rm-slot${i === focus ? " on" : ""}${i === sel ? " sel" : ""}`}
               style={{
+                ["--i" as string]: i,
                 width: size(p, narrow).w,
                 height: size(p, narrow).h,
                 marginLeft: -size(p, narrow).w / 2,
                 marginTop: -size(p, narrow).h / 2,
-                  transform: `translate3d(${R * Math.sin(theta[i])}px, ${ys[i]}px, ${-R * Math.cos(theta[i])}px) rotateY(${-theta[i]}rad)`,
+                  transform: `translate3d(${R * Math.sin(theta[i])}px, ${ys[i]}px, ${-R * Math.cos(theta[i])}px) rotateY(${-theta[i]}rad)${i === sel ? " translateZ(2px)" : ""}`,
               }}
               role="group"
               aria-label={p.name}
@@ -436,6 +484,21 @@ export function Room() {
               <div className={`rm-frame rm-k-${p.kind}`}>
                 <Frame p={p} vids={vids} />
               </div>
+              <i className="rm-sel" aria-hidden="true">
+                <b />
+                <b />
+                <b />
+                <b />
+                {p.kind === "ad" ? <em>{p.name}</em> : null}
+              </i>
+              {i === sel ? (
+                <span className="rm-cur" aria-hidden="true">
+                  <svg viewBox="0 0 12 14" width="12" height="14">
+                    <path d="M1 1l10 6.2-4.6.9L4 12.6z" />
+                  </svg>
+                  <span>jawad</span>
+                </span>
+              ) : null}
             </div>
           ))}
         </div>
@@ -448,6 +511,11 @@ export function Room() {
       <div className="rm-dock">
         <p className="rm-say" aria-live="polite">
           {line}
+          {room === "ads" && focus < 0 && phase === "room" ? (
+            <button type="button" className="rm-skip" onClick={() => enter("work")}>
+              {narrow ? "swipe" : "scroll"} for the work ↓
+            </button>
+          ) : null}
           {cur?.quote ? (
             <span className="rm-quote">
               {" "}
@@ -555,7 +623,7 @@ function Frame({ p, vids }: { p: Piece; vids: React.MutableRefObject<Record<stri
         </video>
       );
     case "ad":
-      return <img src={p.src} alt={`${p.name} ad`} draggable={false} loading="lazy" />;
+      return <img src={p.src} alt={`${p.name} ad`} draggable={false} />;
     case "image":
       return <img src={p.src} alt={p.say} draggable={false} className={p.fit === "top" ? "top" : undefined} />;
     case "memoji":

@@ -18,6 +18,8 @@ export const THEME = {
   styles: { branding: { brandColor: ACCENT.paper } },
   cssVarsPerTheme: {
     light: { "cal-brand": ACCENT.paper, "cal-brand-emphasis": "#0b0b0b", "cal-brand-text": "#f8e3c2", "cal-bg": "#e6e5e1", "cal-bg-muted": "#dcdbd6", "cal-bg-emphasis": "#d6d5d0", "cal-bg-subtle": "#dcdbd6", "cal-border": "#c9c8c2", "cal-border-emphasis": "#0b0b0b", "cal-border-subtle": "#d6d5d0", "cal-border-booker": "#c9c8c2", "cal-text": "#0b0b0b", "cal-text-emphasis": "#0b0b0b", "cal-text-subtle": "#66655f", "cal-text-muted": "#66655f" },
+    // /cal's dark calendar, in the home page's tokens
+    dark: { "cal-brand": "#ededef", "cal-brand-emphasis": "#ffffff", "cal-brand-text": "#0a0a0b", "cal-bg": "#0a0a0b", "cal-bg-muted": "#151517", "cal-bg-emphasis": "#1b1b1e", "cal-bg-subtle": "#151517", "cal-border": "#232326", "cal-border-emphasis": "#ededef", "cal-border-subtle": "#1b1b1e", "cal-border-booker": "#1b1b1e", "cal-text": "#ededef", "cal-text-emphasis": "#ffffff", "cal-text-subtle": "#a4a4aa", "cal-text-muted": "#8b8b92" },
   },
 } as const;
 
