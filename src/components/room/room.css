@@ -73,6 +73,10 @@
 .rm-focused .rm-slot:not(.on) {
   opacity: 0.4;
 }
+/* a phone shows the next frames above and below the one in front, under the name and the line: they step back */
+.rm-narrow.rm-focused .rm-slot:not(.on) {
+  opacity: 0.16;
+}
 .rm-slot.on {
   cursor: default;
 }
@@ -84,31 +88,30 @@
   border-radius: 2px;
   overflow: hidden;
 }
-/* the frame's name above its top-left corner, like a layer in a design file */
+/* the frame's name above its top-left corner, like a layer in a design file: one screen size at any distance */
 .rm-label {
   position: absolute;
   left: 0;
   bottom: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  font-size: 19px;
+  gap: calc(6px * var(--px));
+  padding-bottom: calc(7px * var(--px));
+  font-size: calc(12.5px * var(--px));
   font-weight: 500;
-  letter-spacing: 0;
+  line-height: 1;
   white-space: nowrap;
-  color: var(--ink-3);
+  color: var(--ink-2);
   transition: color 0.3s var(--ease);
 }
-.rm-slot.on .rm-label {
+.rm-slot.on .rm-label,
+.rm-slot:hover .rm-label {
   color: var(--ink);
 }
-.rm-label img,
-.rm-roles b img,
-.rm-insp header img {
-  width: 22px;
-  height: 22px;
-  border-radius: 5px;
+.rm-label img {
+  width: calc(14px * var(--px));
+  height: calc(14px * var(--px));
+  border-radius: calc(3px * var(--px));
   object-fit: contain;
 }
 /* okara's mark is black lines; it sits on its own white square, the way it does on okara's site */
@@ -124,8 +127,9 @@
   object-fit: cover;
   pointer-events: none;
 }
+/* site screenshots keep their top-left corner, where the headline is */
 .rm-frame > img.top {
-  object-position: top;
+  object-position: left top;
 }
 
 /* MenuFit: three new screens on a cool panel */
@@ -133,51 +137,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: 4%;
   height: 100%;
   background: #17181b;
 }
 .rm-phones img {
-  height: 520px;
+  height: 86%;
   width: auto;
   border-radius: 4px;
   pointer-events: none;
 }
 
-/* the last frame */
-.rm-contact {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100%;
-  padding: 0 64px;
-}
-.rm-contact h2 {
-  margin: 0;
-  font-size: 64px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1;
-}
-.rm-contact p {
-  margin: 20px 0 40px;
-  font-size: 26px;
-  color: var(--ink-2);
-}
-.rm-contact div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 28px;
-  font-size: 21px;
-}
-.rm-contact a {
-  color: var(--ink);
-  text-decoration: none;
-}
-.rm-contact a:not(.rm-btn):hover {
-  color: var(--accent-ink);
-}
 .rm-btn {
   display: inline-flex;
   align-items: center;
@@ -196,20 +166,22 @@
 .rm-brand {
   position: absolute;
   top: calc(14px + env(safe-area-inset-top, 0px));
+  left: 16px;
   z-index: 3;
-  font-size: 15px;
+  margin: 0;
+  font-size: 17px;
   font-weight: 600;
+  line-height: 1.45;
   letter-spacing: 0.01em;
-  color: var(--ink);
-  text-decoration: none;
   transition: opacity 0.5s var(--ease);
 }
-.rm-brand {
-  left: 16px;
+.rm-brand a {
+  color: var(--ink);
+  text-decoration: none;
 }
 .rm-brand span {
   font-weight: 500;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 .rm-intro .rm-brand {
   opacity: 0;
@@ -255,47 +227,41 @@
 .rm-quote {
   color: var(--ink);
 }
+/* the rooms as plain words, the one filled button after them; no box round the row */
 .rm-tabs {
   display: flex;
+  align-items: center;
   gap: 2px;
-  padding: 4px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
 }
 .rm-tabs button {
-  height: 32px;
+  height: 36px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink-3);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: color 0.15s;
 }
 .rm-tabs button:hover,
-.rm-tabs button:focus-visible {
-  background: var(--hover);
-  color: var(--ink);
-}
+.rm-tabs button:focus-visible,
 .rm-tabs button.on {
-  background: var(--raise);
   color: var(--ink);
 }
 /* the one filled button: book a call */
 .rm-cta {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  margin-left: 6px;
-  padding: 0 12px;
-  border-radius: 8px;
+  height: 36px;
+  margin-left: 10px;
+  padding: 0 14px;
+  border-radius: 4px;
   background: var(--ink);
   color: var(--ground);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
@@ -305,119 +271,160 @@
   background: #fff;
 }
 
-/* the frame in front, in a few facts: top right, only while a frame is selected */
-.rm-insp {
-  position: absolute;
-  top: calc(12px + env(safe-area-inset-top, 0px));
-  right: 12px;
-  z-index: 4;
-  width: 232px;
-  padding: 12px 14px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(21, 21, 23, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  font-size: 12px;
-  animation: rm-in 0.32s var(--ease);
-}
-.rm-insp header {
+/* about: who he is, the first frame of the pricing wall */
+.rm-me {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-size: 13px;
+  flex-direction: column;
+  height: 100%;
+  padding: 44px 44px 40px;
 }
-.rm-insp header img {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
+.rm-me > img {
+  width: 300px;
+  height: 300px;
+  margin: -8px 0 auto -8px;
+  object-fit: contain;
+  pointer-events: none;
 }
-.rm-insp b {
+.rm-me h2 {
+  margin: 0;
+  font-size: 64px;
   font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
-.rm-insp dl {
-  margin: 0;
+.rm-me p {
+  margin: 18px 0 0;
+  font-size: 30px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
-.rm-insp dl div {
-  display: grid;
-  grid-template-columns: 76px 1fr;
-  gap: 8px;
-  padding: 5px 0;
+.rm-me p.was {
+  margin-top: 12px;
+  color: var(--ink-2);
 }
-.rm-insp dt {
-  color: var(--ink-3);
+.rm-me div {
+  display: flex;
+  gap: 32px;
+  margin-top: 32px;
+  font-size: 30px;
+  font-weight: 500;
 }
-.rm-insp dd {
-  margin: 0;
+.rm-me a {
   color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 0.18em;
 }
-.rm-insp > a {
-  display: inline-block;
-  margin-top: 8px;
-  color: var(--ink);
-  text-decoration: none;
-}
-.rm-insp > a:hover {
-  color: var(--accent-ink);
+.rm-me a:hover {
+  text-decoration-color: currentColor;
 }
 
-/* how this works: once, top right, until it is dismissed */
-.rm-how {
-  position: absolute;
-  right: 12px;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  z-index: 5;
-  width: 252px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(21, 21, 23, 0.9);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  font-size: 12.5px;
-  color: var(--ink-2);
-  animation: rm-in 0.4s var(--ease) 0.6s both;
+/* pricing: the seat is the large frame and leads with a real thing he made; a page and a site sit smaller beside
+   it, as type */
+.rm-price {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
-.rm-how-h {
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
+.rm-price .shot {
+  display: none;
 }
-.rm-how ul {
+.rm-price > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 32px 32px 30px;
+}
+.rm-price .big {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  font-size: 96px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
 }
-.rm-how li {
-  padding: 3px 0;
+.rm-price .per {
+  margin: 12px 0 0;
+  font-size: 28px;
+  color: var(--ink-2);
 }
-.rm-how li b {
-  font-weight: 500;
-  color: var(--ink);
+.rm-price .rm-btn {
+  margin-top: auto;
+  align-self: flex-start;
+  height: 64px;
+  padding: 0 24px;
+  font-size: 28px;
+  text-decoration: none;
 }
-.rm-how button {
-  margin-top: 10px;
-  height: 28px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--raise);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink);
-  cursor: pointer;
+.rm-price.hero .shot {
+  display: block;
+  object-fit: cover;
+  object-position: left top;
+  pointer-events: none;
+  flex: 0 0 50%;
+  width: 100%;
+  height: 50%;
 }
-.rm-how button:hover {
-  background: #26262a;
+.rm-price.hero > div {
+  padding: 40px 48px 44px;
 }
-@keyframes rm-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+.rm-price.hero .big {
+  font-size: 140px;
+}
+.rm-price.hero .per {
+  margin-top: 16px;
+  font-size: 34px;
+}
+.rm-price.hero .rm-btn {
+  height: 76px;
+  padding: 0 30px;
+  font-size: 32px;
+}
+
+/* phones see these frames smaller, so the type steps up */
+.rm-narrow .rm-me > img {
+  width: 280px;
+  height: 280px;
+}
+.rm-narrow .rm-me h2 {
+  font-size: 84px;
+}
+.rm-narrow .rm-me p {
+  font-size: 50px;
+  line-height: 1.15;
+}
+.rm-narrow .rm-me p.was {
+  display: none;
+}
+.rm-narrow .rm-me div {
+  font-size: 50px;
+  gap: 40px;
+}
+.rm-narrow .rm-price > div,
+.rm-narrow .rm-price.hero > div {
+  padding: 36px 40px 40px;
+}
+.rm-narrow .rm-price.hero .shot {
+  flex-basis: 44%;
+  height: 44%;
+}
+.rm-narrow .rm-price .big,
+.rm-narrow .rm-price.hero .big {
+  font-size: 112px;
+}
+.rm-narrow .rm-price.hero .big {
+  font-size: 128px;
+}
+.rm-narrow .rm-price .per,
+.rm-narrow .rm-price.hero .per {
+  margin-top: 8px;
+  font-size: 44px;
+}
+.rm-narrow .rm-price .rm-btn,
+.rm-narrow .rm-price.hero .rm-btn {
+  height: 96px;
+  font-size: 44px;
+  padding: 0 28px;
 }
 
 .rm-veil {
@@ -433,136 +440,6 @@
   opacity: 1;
 }
 
-/* about */
-.rm-text,
-.rm-numbers,
-.rm-roles,
-.rm-price {
-  height: 100%;
-  margin: 0;
-  padding: 56px;
-}
-.rm-text {
-  display: flex;
-  flex-direction: column;
-}
-.rm-text h2 {
-  margin: 0;
-  font-size: 54px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.04;
-}
-.rm-text p {
-  margin: 28px 0 0;
-  font-size: 27px;
-  line-height: 1.45;
-  color: var(--ink-2);
-}
-.rm-text span {
-  margin-top: auto;
-  font-size: 16px;
-  color: var(--ink-3);
-}
-.rm-numbers {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.rm-numbers dt {
-  font-size: 100px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-}
-.rm-numbers dd {
-  margin: 8px 0 0;
-  font-size: 26px;
-  line-height: 1.2;
-  color: var(--ink-2);
-}
-.rm-roles {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 44px;
-  list-style: none;
-}
-.rm-roles li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  row-gap: 4px;
-}
-.rm-roles b {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 52px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1;
-}
-.rm-roles span {
-  grid-column: 1;
-  font-size: 26px;
-  color: var(--ink-2);
-}
-.rm-roles i {
-  grid-row: 1;
-  grid-column: 2;
-  align-self: center;
-  font-style: normal;
-  font-size: 24px;
-  color: var(--ink-3);
-}
-
-/* pricing */
-.rm-price {
-  display: flex;
-  flex-direction: column;
-}
-.rm-price h3 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 500;
-  color: var(--ink-2);
-}
-.rm-price .big {
-  margin: 14px 0 0;
-  font-size: 88px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-}
-.rm-price .big span {
-  font-size: 22px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--ink-3);
-}
-.rm-price .lead {
-  margin: 30px 0 -14px;
-  font-size: 17px;
-  color: var(--ink-3);
-}
-.rm-price ul {
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 23px;
-  line-height: 1.6;
-}
-.rm-price {
-  padding: 44px 48px;
-}
-.rm-price .rm-btn {
-  margin-top: auto;
-  align-self: flex-start;
-  height: 52px;
-  text-decoration: none;
-  font-size: 20px;
-}
-
 .rm-plain {
   position: relative;
   z-index: 6;
@@ -575,33 +452,23 @@
   .rm-brand {
     left: 16px;
   }
+  .rm-brand span span {
+    display: none;
+  }
   .rm-dock {
     width: calc(100vw - 16px);
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
   .rm-tabs {
     gap: 0;
-    padding: 3px;
   }
   .rm-tabs button {
-    padding: 0 7px;
-    font-size: 12.5px;
+    height: 40px;
+    padding: 0 10px;
   }
   .rm-cta {
-    margin-left: 2px;
-    padding: 0 9px;
-    font-size: 12.5px;
-  }
-  /* phones keep the frame's line and link in the dock; the inspector would cover the frame */
-  .rm-insp {
-    display: none;
-  }
-  .rm-how {
-    left: 12px;
-    right: 12px;
-    top: calc(52px + env(safe-area-inset-top, 0px));
-    bottom: auto;
-    width: auto;
+    height: 40px;
+    margin-left: 8px;
   }
 }
 
@@ -612,109 +479,12 @@
   .rm-brand {
     transition: none;
   }
-  .rm-insp,
-  .rm-how {
-    animation: none;
-  }
-}
-
-/* the memoji, with the name under it; the frame takes the image's own #fdfdfd so no box shows round it */
-.rm-k-memoji > img {
-  position: absolute;
-  inset: 40px 40px 132px;
-  width: calc(100% - 80px);
-  height: calc(100% - 172px);
-  object-fit: contain;
-}
-.rm-name {
-  position: absolute;
-  left: 40px;
-  right: 40px;
-  bottom: 40px;
-  margin: 0;
-  font-size: 40px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1;
-}
-.rm-name span {
-  display: block;
-  margin-top: 10px;
-  font-size: 19px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--ink-3);
-}
-
-/* phones: text frames are narrower, so their type steps down to fit */
-.rm-narrow .rm-text,
-.rm-narrow .rm-numbers,
-.rm-narrow .rm-roles,
-.rm-narrow .rm-price {
-  padding: 44px;
-}
-.rm-narrow .rm-contact {
-  padding: 0 44px;
-}
-.rm-narrow .rm-contact h2 {
-  font-size: 56px;
-}
-.rm-narrow .rm-contact div {
-  flex-direction: column;
-  align-items: flex-start;
-  font-size: 20px;
 }
 
 /* ignura's and ignaru's marks are dark tiles; a faint edge keeps the tile visible on the dark ground */
 .rm img[src$="ignura.png"],
 .rm img[src$="ignaru.png"] {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
-}
-
-/* round 5: fewer words, more pictures */
-.rm-text {
-  justify-content: flex-end;
-}
-.rm-text h2 {
-  font-size: 64px;
-}
-.rm-roles span {
-  font-size: 24px;
-}
-.rm-numbers dd {
-  font-size: 24px;
-}
-/* each price leads with a real thing of that kind he made */
-.rm-price {
-  padding: 0 0 36px;
-}
-.rm-price .shot {
-  display: block;
-  width: 100%;
-  height: 52%;
-  object-fit: cover;
-  object-position: top;
-  margin-bottom: 28px;
-  pointer-events: none;
-}
-.rm-price h3,
-.rm-price .big,
-.rm-price .rm-btn {
-  margin-left: 40px;
-  margin-right: 40px;
-}
-.rm-narrow .rm-price {
-  padding: 0 0 32px;
-}
-.rm-contact > img {
-  width: 140px;
-  height: 140px;
-  margin-bottom: 20px;
-  object-fit: contain;
-  pointer-events: none;
-}
-.rm-contact h2 {
-  margin-bottom: 36px;
 }
 
 /* figma style: the selected frame wears a selection box with four handles; an ad also gets its name tag, and the
