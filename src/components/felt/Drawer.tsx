@@ -620,7 +620,7 @@ const PAGES: Record<DrawerId, Page> = {
         Hi, I&apos;m Jawad. Here&apos;s my <Circ>work</Circ>.
       </>
     ),
-    line: "15, in London, building Ignaru. I design ads and sites for startups. Below: the ads and brand studies, the products I started, the sites I built and where I have worked.",
+    line: "In London, building Ignaru. I design ads and sites for startups. Below: the ads and brand studies, the products I started, the sites I built and where I have worked.",
     mark: "/felt/jawad-head-320.webp",
     bar: () => ({ ...call, also: mail }),
     body: ({ z, go }) => (

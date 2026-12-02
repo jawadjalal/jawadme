@@ -110,10 +110,9 @@ const LIST = [
   more("launchpoint", "launchpoint", "copied videos don't get paid. launchpoint ad."),
 ];
 
-/** The home hall hangs every ad. Thauma, his roblox studio's own brand, hangs there and keeps its /w address, but is
- *  never on the /work wall, its counts or its filters. */
-export const HALL: Ad[] = LIST;
+/** Thauma, his roblox studio's own brand, is off every wall and list (2 Dec: he asked for it gone). */
 export const ADS: Ad[] = LIST.filter((a) => a.campaign !== "thauma");
+export const HALL: Ad[] = ADS;
 export const adById = (id: string) => HALL.find((a) => a.id === id);
 export const adsOf = (campaign: string) => ADS.filter((a) => a.campaign === campaign);
 

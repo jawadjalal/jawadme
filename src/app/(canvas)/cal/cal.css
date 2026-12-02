@@ -1,0 +1,142 @@
+/* /cal: the home page's dark ground and Inter Tight, the calendar sitting straight on it. */
+
+:root:has(.cl) {
+  background: #0a0a0b;
+  color-scheme: dark;
+}
+
+.cl {
+  --ground: #0a0a0b;
+  --ink: #ededef;
+  --ink-2: #a4a4aa;
+  --ink-3: #8b8b92;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-tight), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.cl *,
+.cl *::before,
+.cl *::after {
+  box-sizing: border-box;
+}
+.cl *:focus,
+.cl *:focus-visible {
+  outline: none;
+}
+
+.cl-brand {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  left: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.cl-brand span {
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.cl-body {
+  width: min(1000px, 100%);
+  margin: 0 auto;
+  padding: 88px 16px 48px;
+}
+.cl-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 0 4px;
+}
+.cl-head img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.cl-head h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.cl-head p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+/* the embed keeps its final height from the first paint, so nothing below it jumps when it loads */
+.cl .cal-box {
+  position: relative;
+  min-height: 572px; /* Cal's month view, measured at 1024 and 1440 */
+}
+.cl .cal-host {
+  width: 100%;
+}
+.cl .cal-host iframe {
+  background: transparent;
+}
+.cl .cal-box[data-state="ready"] .cal-host {
+  animation: cl-in 0.4s ease both;
+}
+.cl .cal-skel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.cl .cal-skel p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+.cl .cal-note {
+  padding: 16px 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.cl .cal-note a,
+.cl-foot a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+.cl-foot {
+  margin: 20px 0 0;
+  padding: 0 4px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+@keyframes cl-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .cl-body {
+    padding: 64px 8px 32px;
+  }
+  .cl-head {
+    padding: 0 8px;
+  }
+  .cl-head h1 {
+    font-size: 26px;
+  }
+  .cl .cal-box {
+    min-height: 1440px; /* the month and the day's times stacked, measured at 390 */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl .cal-box[data-state="ready"] .cal-host {
+    animation: none;
+  }
+}
