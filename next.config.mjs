@@ -40,6 +40,9 @@ const nextConfig = {
       { source: "/composer/", destination: "/composer/index.html" },
       { source: "/composer/demo", destination: "/composer/demo.html" },
       { source: "/composer/docs", destination: "/composer/docs.html" },
+      // FRACTURE, the open-source browser game (github.com/jawadjalal/fracture), served from its own deployment
+      { source: "/fracture", destination: "https://fracture-psi.vercel.app/" },
+      { source: "/fracture/:path*", destination: "https://fracture-psi.vercel.app/:path*" },
       { source: "/magnitude", destination: "https://magnitude-game.vercel.app/magnitude" },
       { source: "/magnitude/:path*", destination: "https://magnitude-game.vercel.app/magnitude/:path*" },
       // the Launchpoint post factory: its own deployment, served under the same base path; the model key and access
