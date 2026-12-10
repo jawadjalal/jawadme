@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(../../public/jj/fonts/Inter-300_700.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:GM;src:url(../../public/jj/fonts/GeistMono-400.woff2) format("woff2");font-weight:400 500}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#222;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.p{width:1120px;height:630px;position:relative;overflow:hidden;margin-bottom:10px}
+.paper{background:radial-gradient(120% 120% at 50% 0%,#fff 0%,#E4E5E8 100%);color:#0A0A0B}
+.ink{background:radial-gradient(120% 120% at 50% 0%,#1A1B1E 0%,#0A0A0B 100%);color:#F4F4F2}
+.mono{font:500 15px/1 GM,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6E7178}
+.ink .mono{color:rgba(244,244,242,.5)}
+.band{position:absolute;left:0;right:0;bottom:0;height:46%;background:url(../../public/jj/g-live.jpg) center bottom/100% 190%}
+.ad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:540px;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 40px -16px rgba(10,10,11,.35),0 40px 80px -40px rgba(10,10,11,.3)}
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* founder */
+#founder .wm{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:470px}
+#founder .mono{position:absolute;left:0;right:0;bottom:120px;text-align:center}
+/* who */
+#who .face{position:absolute;left:96px;top:96px;width:120px;height:120px;border-radius:50%;background:#F4F4F2 url(../../public/design/jawad-memoji.webp) center/112%}
+#who h2{position:absolute;left:96px;top:250px;font-weight:400;font-size:64px;letter-spacing:-.035em;line-height:1.05}
+#who h2 span{color:rgba(244,244,242,.5)}
+#who .mono{position:absolute;left:96px;top:110px;left:250px}
+/* composer */
+#composer .l{position:absolute;left:96px;top:96px}
+#composer .n{font-weight:400;font-size:150px;letter-spacing:-.05em;line-height:1;margin-top:40px}
+#composer .s{font-size:26px;letter-spacing:-.02em;color:#6E7178;margin-top:14px}
+#composer q{position:absolute;right:96px;bottom:96px;width:380px;font-size:24px;line-height:1.3;letter-spacing:-.02em;quotes:none}
+#composer q small{display:block;margin-top:14px;font:500 14px/1 GM,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6E7178}
+/* timeline */
+#timeline .mono.h{position:absolute;left:96px;top:96px}
+#timeline ul{position:absolute;left:96px;right:96px;top:190px;list-style:none}
+#timeline li{display:grid;grid-template-columns:1.1fr 1.6fr .6fr;align-items:center;height:96px;box-shadow:0 -1px 0 rgba(244,244,242,.12);font-size:32px;letter-spacing:-.025em}
+#timeline li span:nth-child(2){color:rgba(244,244,242,.55)}
+#timeline li span:last-child{text-align:right;font:500 17px/1 GM,monospace;letter-spacing:.06em;text-transform:uppercase;color:rgba(244,244,242,.55)}
+#timeline li.now span:last-child{color:#fff}
+#timeline li.now span:last-child:before{content:"";display:inline-block;width:9px;height:9px;background:#1E50FF;margin-right:12px;vertical-align:1px}
+</style></head><body>
+<div class="p paper" id="founder"><img class="wm" src="../../public/jj/hypjam.svg"><div class="mono">Founder &nbsp;·&nbsp; hypjam.com</div></div>
+<div class="p ink" id="who"><div class="band"></div><div class="face"></div><div class="mono">London</div><h2>Jawad Jalal.<br><span>15. I design and build things.</span></h2></div>
+<div class="p paper" id="composer"><div class="l"><div class="mono">Composer &nbsp;·&nbsp; open source</div><div class="n">23.9k</div><div class="s">views on the launch post</div></div><q>“This is the type of post that should get you a job imo.”<small>Theo, creator of T3 Code</small></q></div>
+<div class="p ink" id="timeline"><div class="mono h">Where I've worked</div><ul>
+<li class="now"><span>hypJam</span><span>Founder</span><span>Now</span></li>
+<li><span>MenuFit</span><span>Product designer</span><span>Before</span></li>
+<li><span>Okara</span><span>Product development intern</span><span>Before</span></li></ul></div>
+<div class="p paper" id="ad-shown-told"><img class="ad" src="../../public/ads/best/shown-told.webp"></div><div class="p paper" id="ad-hyperspell"><img class="ad" src="../../public/ads/more/hyperspell.webp"></div><div class="p paper" id="ad-outpace-corners"><img class="ad" src="../../public/ads/best/outpace-corners.webp"></div><div class="p paper" id="ad-whop-income"><img class="ad" src="../../public/ads/best/whop-income.webp"></div><div class="p paper" id="ad-offense"><img class="ad" src="../../public/ads/more/offense.webp"></div><div class="p paper" id="ad-outpace-team"><img class="ad" src="../../public/ads/best/outpace-team.webp"></div>
+<div class="p ink" id="ad-whop-blimp"><img class="full" src="../../public/ads/more/whop-blimp.webp"></div>
+</body></html>

@@ -7,22 +7,22 @@
 import { useEffect, useRef, useState } from "react";
 import { CAL_LINK, calApi, calConfig, cleanSrc } from "@/components/cal";
 
-export function CalInline({ email, theme }: { email: string; theme?: "light" | "dark" }) {
+export function CalInline({ email, theme, tag }: { email: string; theme?: "light" | "dark"; tag?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [src, setSrc] = useState("direct");
   useEffect(() => {
     const el = host.current;
     if (!el || el.childElementCount) return;
-    const tag = cleanSrc(new URLSearchParams(location.search).get("src"));
-    setSrc(tag);
-    const api = calApi(tag);
-    api("inline", { elementOrSelector: el, calLink: CAL_LINK, config: theme ? { ...calConfig(tag), theme } : calConfig(tag) });
+    const src = cleanSrc(new URLSearchParams(location.search).get("src") ?? tag);
+    setSrc(src);
+    const api = calApi(src);
+    api("inline", { elementOrSelector: el, calLink: CAL_LINK, config: theme ? { ...calConfig(src), theme } : calConfig(src) });
     api("on", { action: "linkReady", callback: () => setState("ready") });
     api("on", { action: "linkFailed", callback: () => setState("failed") });
     const t = window.setTimeout(() => setState((s) => (s === "loading" ? "failed" : s)), 15000);
     return () => window.clearTimeout(t);
-  }, [theme]);
+  }, [theme, tag]);
   return (
     <div className="cal-box" data-state={state}>
       <div ref={host} className="cal-host" />
