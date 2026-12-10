@@ -56,7 +56,7 @@ html:has(.jj) body { margin: 0; }
 
 /* hero */
 .jj .hero { position: relative; z-index: 2; padding: 104px 24px 0; text-align: center; max-width: 1240px; margin: 0 auto; }
-.jj .hero h1 { font-size: 56px; line-height: 1.06; font-weight: 500; letter-spacing: -0.04em; text-wrap: balance; color: var(--ink); }
+.jj .hero h1 { font-size: 56px; line-height: 1.06; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; color: var(--ink); }
 .jj .hero h1 span { display: block; }
 .jj .hero h1 .dim { color: rgba(10, 10, 11, 0.45); }
 .jj .hero .row { justify-content: center; gap: 12px; margin-top: 28px; }
@@ -162,7 +162,7 @@ html:has(.jj) body { margin: 0; }
   .jj .hero h1 { font-size: 32px; }
   .jj .foot h2, .jj .foot .sub { font-size: 26px; }
   .jj .drum { margin-top: 28px; }
-  .jj .statement { padding-top: 96px; }
+  .jj .statement { padding-top: 56px; }
   .jj .statement p { font-size: 24px; }
   .jj .exp { margin-top: 48px; }
   .jj .exp a { padding: 16px; }

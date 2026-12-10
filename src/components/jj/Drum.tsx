@@ -28,8 +28,8 @@ export function Drum({ panels }: { panels: Panel[] }) {
 
     function geo() {
       const m = innerWidth <= 860;
-      const W = m ? Math.round(innerWidth * 0.78) : Math.round(Math.min(760, innerWidth * 0.53));
-      const R = (W * 1.06) / (2 * Math.sin(STEP / 2));
+      const W = m ? Math.round(innerWidth * 0.68) : Math.round(Math.min(760, innerWidth * 0.53));
+      const R = (W * (m ? 0.98 : 1.06)) / (2 * Math.sin(STEP / 2));
       return { m, W, H: Math.round((W * 9) / 16), R, P: W * (m ? 2.6 : 2.3) };
     }
     function build() {
