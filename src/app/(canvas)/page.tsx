@@ -25,7 +25,7 @@ export default function Home() {
     <Shell>
       <section className="hero">
         <h1>I&apos;m Jawad. I&apos;m building hypJam.</h1>
-        <p className="sub">15, in London. Organic growth for ambitious companies: you pay only for views that are real.</p>
+        <p className="sub">15, in London. Organic growth for ambitious companies, and you pay only for real views.</p>
         <div className="row">
           <Link href="/ambitious" className="btn sec">Are you ambitious?</Link>
           <Open kind="book" className="btn pri">Book a call</Open>

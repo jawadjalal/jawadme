@@ -88,9 +88,9 @@ export function Globe() {
         gx.stroke();
         gx.fillStyle = "#1E50FF";
         gx.fillRect(p[0] - 3.5, p[1] - 3.5, 7, 7);
-        gx.font = '500 11px "Geist Mono", ui-monospace, monospace';
+        gx.font = '600 12px Inter, system-ui, sans-serif';
         gx.textBaseline = "middle";
-        const t = "LONDON", w = gx.measureText(t).width + 14, lx = p[0] - w / 2, ly = p[1] + 26;
+        const t = "London", w = gx.measureText(t).width + 14, lx = p[0] - w / 2, ly = p[1] + 26;
         gx.fillStyle = "#F4F4F2";
         gx.fillRect(lx, ly - 10, w, 20);
         gx.fillStyle = "#0A0A0B";
