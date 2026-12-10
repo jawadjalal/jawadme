@@ -45,6 +45,7 @@ export function Drum({ panels }: { panels: Panel[] }) {
         pic.className = "dpic";
         cap.className = "dcap";
         el.style.width = G.W + "px";
+        el.style.left = -G.W / 2 + "px";
         el.style.height = G.H + "px";
         el.dataset.slot = String(i);
         el.append(pic, cap);
@@ -67,7 +68,7 @@ export function Drum({ panels }: { panels: Panel[] }) {
         }
         const d = k - pos;
         sl.el.style.display = Math.abs(d) > 3.2 ? "none" : "";
-        sl.el.style.transform = `rotateY(${d * STEP}rad) translate3d(${-G.W / 2}px,0,${G.R}px)`;
+        sl.el.style.transform = `rotateY(${d * STEP}rad) translateZ(${G.R}px)`;
         sl.el.classList.toggle("mid", Math.abs(d) < 0.5);
       }
     }
