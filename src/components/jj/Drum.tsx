@@ -1,16 +1,17 @@
 "use client";
 
-// Outpace's outward-curved carousel, ported from the hypJam r5 landing: each panel is cut into vertical strips set on
-// the inside of a ring, so the row bows away from the reader. Drag turns it 1:1, scroll turns it slowly, hover lifts a
-// panel. Clicking a side panel brings it to the front; clicking the front one follows its link.
+// The home carousel. One flat, sharp face per card on a ring, so the row bows toward the reader like Outpace's. It
+// advances by itself every 5.5 s with an eased snap and pauses on hover, drag and focus. Drag turns it, a side card
+// comes to the centre on click, and the centre card follows its link.
 
 import { useEffect, useRef } from "react";
 import type { Panel } from "@/content/jj";
 
-const SLOTS = 12, STRIPS = 16, STEP = (Math.PI * 2) / SLOTS;
+const SLOTS = 12, STEP = (Math.PI * 2) / SLOTS, EVERY = 5500, SNAP = 650;
 const mod = (a: number, n: number) => ((a % n) + n) % n;
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-type Slot = { k: number | null; pn: number; strips: HTMLDivElement[]; capL: HTMLDivElement; capR: HTMLDivElement; lift: number };
+type Slot = { el: HTMLDivElement; pic: HTMLDivElement; cap: HTMLDivElement; k: number | null; pn: number };
 
 export function Drum({ panels }: { panels: Panel[] }) {
   const drumRef = useRef<HTMLDivElement>(null);
@@ -20,169 +21,165 @@ export function Drum({ panels }: { panels: Panel[] }) {
     const drum = drumRef.current!, ring = ringRef.current!;
     const N = panels.length;
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let G = geo();
     const slots: Slot[] = [];
-    let auto = 0, drag = 0, vel = 0, hover = -1, mx = 0, my = 0, tmx = 0, tmy = 0, raf = 0;
-    let anim: (() => void) | null = null;
-    let down: { x: number; d: number } | null = null, moved = 0;
+    let G = geo();
+    let pos = 0, tween: { from: number; to: number; t0: number } | null = null, raf = 0, timer = 0;
+    let hover = false, focus = false, down: { x: number; p: number; id: number } | null = null, moved = 0, lastX = 0, lastT = 0, vel = 0;
 
     function geo() {
       const m = innerWidth <= 860;
-      const k = m ? Math.min(1, (innerWidth - 60) / 527) * 0.62 : Math.min(1, innerWidth / 1440) * 1.12;
-      const W = Math.round(527 * (m ? 0.62 : k) * (m ? Math.min(1.25, innerWidth / 390) : 1));
-      const s = W / 527;
-      return { m, W, H: Math.round((W * 297) / 527), R: 1114 * s, P: 1723 * s, tilt: -6 };
+      const W = m ? Math.round(innerWidth * 0.78) : Math.round(Math.min(760, innerWidth * 0.53));
+      const R = (W * 1.06) / (2 * Math.sin(STEP / 2));
+      return { m, W, H: Math.round((W * 9) / 16), R, P: W * (m ? 2.6 : 2.3) };
     }
     function build() {
       G = geo();
       ring.innerHTML = "";
       slots.length = 0;
       drum.style.perspective = G.P + "px";
-      const sw = G.W / STRIPS;
+      drum.style.height = G.H + (G.m ? 84 : 92) + "px";
       for (let i = 0; i < SLOTS; i++) {
-        const strips: HTMLDivElement[] = [];
-        for (let j = 0; j < STRIPS; j++) {
-          const e = document.createElement("div");
-          e.className = "strip";
-          e.dataset.slot = String(i);
-          e.style.width = sw + 2 + "px";
-          e.style.height = G.H + "px";
-          e.style.backgroundSize = G.W + "px " + G.H + "px";
-          e.style.backgroundPosition = -j * sw + "px 0";
-          ring.appendChild(e);
-          strips.push(e);
-        }
-        const capL = document.createElement("div"), capR = document.createElement("div");
-        capL.className = "cap";
-        capR.className = "cap r";
-        ring.append(capL, capR);
-        slots.push({ k: null, pn: 0, strips, capL, capR, lift: 0 });
+        const el = document.createElement("div"), pic = document.createElement("div"), cap = document.createElement("div");
+        el.className = "dface";
+        pic.className = "dpic";
+        cap.className = "dcap";
+        el.style.width = G.W + "px";
+        el.style.height = G.H + "px";
+        el.dataset.slot = String(i);
+        el.append(pic, cap);
+        ring.appendChild(el);
+        slots.push({ el, pic, cap, k: null, pn: 0 });
       }
-      const top = Math.round(G.H * 0.12) + 8;
-      ring.style.top = top + "px";
-      drum.style.perspectiveOrigin = "50% " + (top + G.H * 0.12) + "px";
     }
-    const P = () => auto + drag + scrollY / 900;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
     function layout() {
-      const p = P(), c = Math.round(p), sw = G.W / STRIPS, half = G.W / G.R / 2;
-      ring.style.transform = `translateZ(${-G.R}px) rotateX(${G.tilt + my * 1.6}deg) rotateY(${mx * 2.2}deg)`;
+      const c = Math.round(pos);
+      ring.style.transform = `translateZ(${-G.R}px)`;
       for (let i = 0; i < SLOTS; i++) {
         const k = c - 5 + mod(i - (c - 5), SLOTS), sl = slots[i];
         if (sl.k !== k) {
           sl.k = k;
           sl.pn = mod(k, N);
           const pn = panels[sl.pn];
-          sl.strips.forEach((e) => (e.style.backgroundImage = `url(${pn.img})`));
-          sl.capL.innerHTML = esc(pn.t) + "<small>" + esc(pn.d) + "</small>";
-          sl.capR.innerHTML = esc(pn.r) + (pn.rs ? "<small>" + esc(pn.rs) + "</small>" : "");
+          sl.pic.style.backgroundImage = `url(${pn.img})`;
+          sl.cap.innerHTML = "<b>" + esc(pn.t) + "</b> " + esc(pn.d);
         }
-        const th = (k - p) * STEP;
-        sl.lift += ((hover === i ? 14 : 0) - sl.lift) * 0.18;
-        const R = G.R + sl.lift;
-        sl.strips.forEach((e, j) => {
-          const a = th + ((j + 0.5) / STRIPS - 0.5) * (G.W / G.R);
-          e.style.transform = `rotateY(${a}rad) translate3d(${-sw / 2}px,0,${R}px)`;
-        });
-        const cy = G.H + (G.m ? 10 : 14);
-        sl.capL.style.transform = `rotateY(${th - half + 120 / G.R}rad) translate3d(-120px,${cy}px,${G.R}px)`;
-        sl.capL.style.width = "240px";
-        sl.capR.style.transform = `rotateY(${th + half - 70 / G.R}rad) translate3d(-70px,${cy}px,${G.R}px)`;
-        sl.capR.style.width = "140px";
-        const vis = Math.abs(th) < 1.25;
-        sl.capL.style.opacity = sl.capR.style.opacity = vis ? "1" : "0";
-        sl.capL.style.color = hover === i ? "#000" : "";
+        const d = k - pos;
+        sl.el.style.display = Math.abs(d) > 3.2 ? "none" : "";
+        sl.el.style.transform = `rotateY(${d * STEP}rad) translate3d(${-G.W / 2}px,0,${G.R}px)`;
+        sl.el.classList.toggle("mid", Math.abs(d) < 0.5);
       }
     }
-    function goTo(k: number) {
-      const from = drag, to = drag + (k - P()), t0 = performance.now();
-      anim = () => {
-        const q = Math.min(1, (performance.now() - t0) / 650), e = 1 - Math.pow(1 - q, 3);
-        drag = from + (to - from) * e;
-        if (q >= 1) anim = null;
-      };
+    function goTo(to: number) {
+      if (RM) {
+        pos = to;
+        tween = null;
+        layout();
+      } else tween = { from: pos, to, t0: performance.now() };
+      arm();
     }
-    function follow(pn: Panel) {
-      if (!pn.href) return;
-      if (pn.href.startsWith("http")) window.open(pn.href, "_blank", "noopener");
-      else location.href = pn.href;
+    function arm() {
+      clearTimeout(timer);
+      if (RM) return;
+      timer = window.setTimeout(() => {
+        if (hover || focus || down || document.hidden) arm();
+        else goTo(Math.round(pos) + 1);
+      }, EVERY);
     }
+    const centreSlot = (el: EventTarget | null) => {
+      const f = (el as HTMLElement | null)?.closest?.(".dface") as HTMLElement | null;
+      return f ? slots[Number(f.dataset.slot)] : null;
+    };
     const onDown = (e: PointerEvent) => {
-      down = { x: e.clientX, d: drag };
+      if (e.button !== 0) return;
+      tween = null;
+      down = { x: e.clientX, p: pos, id: e.pointerId };
       moved = 0;
+      lastX = e.clientX;
+      lastT = performance.now();
       vel = 0;
-      anim = null;
-      drum.setPointerCapture(e.pointerId);
-      drum.classList.add("dragging");
     };
     const onMove = (e: PointerEvent) => {
-      const r = drum.getBoundingClientRect();
-      tmx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      tmy = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      if (down) {
-        const dx = e.clientX - down.x;
-        moved = Math.max(moved, Math.abs(dx));
-        const nd = down.d - dx / (G.R * STEP);
-        vel = (nd - drag) / 16;
-        drag = nd;
-      } else {
-        const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
-        hover = el && el.classList.contains("strip") ? Number(el.dataset.slot) : -1;
-        drum.style.cursor = hover >= 0 && slots[hover] && Math.abs((slots[hover].k ?? 0) - P()) < 0.5 && panels[slots[hover].pn].href ? "pointer" : "";
-      }
-    };
-    const onLeave = () => {
-      hover = -1;
-      tmx = tmy = 0;
+      if (!down) return;
+      const dx = e.clientX - down.x;
+      moved = Math.max(moved, Math.abs(dx));
+      if (moved >= 5) drum.classList.add("dragging");
+      pos = down.p - dx / (G.R * STEP * 0.62);
+      const now = performance.now();
+      vel = ((lastX - e.clientX) / (G.R * STEP * 0.62)) / Math.max(1, now - lastT);
+      lastX = e.clientX;
+      lastT = now;
     };
     const onUp = (e: PointerEvent) => {
       drum.classList.remove("dragging");
       const was = down;
       down = null;
-      if (!was || moved >= 5) return;
-      const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
-      if (!el || !el.classList.contains("strip")) return;
-      const sl = slots[Number(el.dataset.slot)];
-      if (Math.abs((sl.k ?? 0) - P()) < 0.5) follow(panels[sl.pn]);
-      else goTo(sl.k ?? 0);
+      if (!was) return;
+      if (moved < 5) {
+        const sl = centreSlot(e.target);
+        if (sl && sl.k !== null) {
+          if (Math.abs(sl.k - pos) < 0.5) {
+            const pn = panels[sl.pn];
+            if (pn.href) pn.href.startsWith("http") ? window.open(pn.href, "_blank", "noopener") : (location.href = pn.href);
+          } else goTo(sl.k);
+        }
+        return;
+      }
+      goTo(Math.round(pos + Math.max(-1.5, Math.min(1.5, vel * 220))));
+    };
+    const onHover = (e: PointerEvent) => {
+      hover = e.type === "pointerenter" && e.pointerType === "mouse";
+      if (e.type === "pointermove" && !down) {
+        const sl = centreSlot(e.target);
+        drum.style.cursor = sl && sl.k !== null && Math.abs(sl.k - pos) < 0.5 && !panels[sl.pn].href ? "" : "pointer";
+      }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") goTo(Math.round(P()) + 1);
-      if (e.key === "ArrowLeft") goTo(Math.round(P()) - 1);
-      if (e.key === "Enter") follow(panels[mod(Math.round(P()), N)]);
+      const t = tween ? tween.to : Math.round(pos);
+      if (e.key === "ArrowRight") goTo(t + 1);
+      if (e.key === "ArrowLeft") goTo(t - 1);
+      if (e.key === "Enter") {
+        const h = panels[mod(Math.round(pos), N)].href;
+        if (h) window.open(h, h.startsWith("http") ? "_blank" : "_self", "noopener");
+      }
     };
+    const onFocus = () => (focus = true);
+    const onBlur = () => (focus = false);
     const onResize = () => build();
     drum.addEventListener("pointerdown", onDown);
     drum.addEventListener("pointermove", onMove);
-    drum.addEventListener("pointerleave", onLeave);
-    drum.addEventListener("pointerup", onUp);
+    drum.addEventListener("pointermove", onHover);
+    drum.addEventListener("pointerenter", onHover);
+    drum.addEventListener("pointerleave", onHover);
+    addEventListener("pointerup", onUp);
     drum.addEventListener("keydown", onKey);
+    drum.addEventListener("focus", onFocus);
+    drum.addEventListener("blur", onBlur);
     addEventListener("resize", onResize);
     build();
-    let last = performance.now();
+    arm();
     const frame = (now: number) => {
-      const dt = Math.min(50, now - last);
-      last = now;
-      if (!down && !RM) {
-        auto += dt * (hover >= 0 ? 0.00001 : 0.000035);
-        drag += vel * dt;
-        vel *= 0.92;
-        if (Math.abs(vel) < 1e-5) vel = 0;
+      if (tween) {
+        const t = Math.min(1, (now - tween.t0) / SNAP);
+        pos = tween.from + (tween.to - tween.from) * ease(t);
+        if (t >= 1) tween = null;
       }
-      if (anim) anim();
-      mx += (tmx - mx) * 0.06;
-      my += (tmy - my) * 0.06;
       layout();
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(timer);
       drum.removeEventListener("pointerdown", onDown);
       drum.removeEventListener("pointermove", onMove);
-      drum.removeEventListener("pointerleave", onLeave);
-      drum.removeEventListener("pointerup", onUp);
+      drum.removeEventListener("pointermove", onHover);
+      drum.removeEventListener("pointerenter", onHover);
+      drum.removeEventListener("pointerleave", onHover);
+      removeEventListener("pointerup", onUp);
       drum.removeEventListener("keydown", onKey);
+      drum.removeEventListener("focus", onFocus);
+      drum.removeEventListener("blur", onBlur);
       removeEventListener("resize", onResize);
     };
   }, [panels]);
@@ -192,9 +189,7 @@ export function Drum({ panels }: { panels: Panel[] }) {
       <div className="ring" ref={ringRef} />
       <ul className="sr">
         {panels.map((p) => (
-          <li key={p.img}>
-            {p.href ? <a href={p.href}>{p.alt}</a> : p.alt}
-          </li>
+          <li key={p.img}>{p.href ? <a href={p.href}>{p.alt}</a> : p.alt}</li>
         ))}
       </ul>
     </div>

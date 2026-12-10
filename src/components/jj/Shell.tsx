@@ -1,4 +1,4 @@
-// The page frame of the jawad jalal pages: wordmark, tag nav, page rules, the dark footer and the call modals.
+// The page frame of the jawad jalal pages: wordmark, tag nav, the dark footer and the call modals.
 
 import Link from "next/link";
 import "@/styles/jj.css";
@@ -41,8 +41,6 @@ export function Footer() {
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className={"jj " + inter.variable}>
-      <span className="rule l" aria-hidden="true" />
-      <span className="rule r" aria-hidden="true" />
       <Link href="/" className="wm-top" aria-label="jawad jalal, home">
         jawad jalal<i />
       </Link>

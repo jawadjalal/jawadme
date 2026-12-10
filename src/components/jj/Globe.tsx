@@ -51,7 +51,7 @@ export function Globe() {
       }
       gx.setTransform(dpr, 0, 0, dpr, 0, 0);
       gx.clearRect(0, 0, W, H);
-      const mob = W < 760, Rr = mob ? W * 0.95 : Math.min(W * 0.44, 640), cx = W / 2, cy = (mob ? 150 : 170) + Rr;
+      const mob = W < 760, Rr = mob ? W * 0.95 : Math.min(W * 0.44, 640), cx = W / 2, cy = (mob ? 24 : 16) + Rr;
       if (!gDrag && !RM) rot += 0.0004;
       const tilt = -0.5, cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
       const Pj = (v: [number, number, number]) => {

@@ -17,7 +17,7 @@ export function Modals() {
   const [kind, setKind] = useState<ModalKind | null>(null);
   const [ycBook, setYcBook] = useState(false);
   const last = useRef<Element | null>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dlgRef = useRef<HTMLDivElement>(null);
 
   const open = useCallback((k: ModalKind) => {
     last.current = document.activeElement;
@@ -50,7 +50,7 @@ export function Modals() {
   useEffect(() => {
     if (!kind) return;
     document.documentElement.style.overflow = "hidden";
-    closeRef.current?.focus();
+    dlgRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     addEventListener("keydown", onKey);
     return () => {
@@ -60,16 +60,14 @@ export function Modals() {
   }, [kind, close]);
 
   if (!kind) return null;
-  const label = kind === "yc" ? "hypJam for YC" : kind === "ambitious" ? "For ambitious people" : "Book a call";
   const booking = kind !== "yc" || ycBook;
 
   return (
     <div className="md" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className={"mb mb-" + kind + (booking ? " is-book" : "")} role="dialog" aria-modal="true" aria-labelledby="md-h">
+      <div ref={dlgRef} tabIndex={-1} className={"mb mb-" + kind + (booking ? " is-book" : "")} role="dialog" aria-modal="true" aria-labelledby="md-h">
         <div className="mq">
           <div className="mtop">
-            <span>{label}</span>
-            <button ref={closeRef} type="button" className="mx" onClick={close} aria-label="Close">
+            <button type="button" className="mx" onClick={close} aria-label="Close">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
@@ -150,10 +148,8 @@ function Aside({ kind, booking }: { kind: ModalKind; booking: boolean }) {
   if (kind === "yc" && !booking)
     return (
       <aside className="mp mp-yc">
-        <span className="gr" />
-        <img className="shot" src="/jj/panels/hj-botcheck.jpg" alt="hypJam's bot check, with sample data" />
+        <img className="shot" src="/jj/ui/yc-bot-check.jpg" alt="hypJam's bot check on a post, with sample data" />
         <p className="cap">Every post gets a bot check before anyone is paid.</p>
-        <img className="wm" src="/jj/hypjam-white.svg" alt="hypJam" />
       </aside>
     );
   const rows =

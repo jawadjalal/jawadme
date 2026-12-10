@@ -16,7 +16,7 @@ export function CalInline({ email, theme, tag }: { email: string; theme?: "light
     if (!el || el.childElementCount) return;
     const src = cleanSrc(new URLSearchParams(location.search).get("src") ?? tag);
     setSrc(src);
-    const api = calApi(src);
+    const api = calApi(src, theme === "light");
     api("inline", { elementOrSelector: el, calLink: CAL_LINK, config: theme ? { ...calConfig(src), theme } : calConfig(src) });
     api("on", { action: "linkReady", callback: () => setState("ready") });
     api("on", { action: "linkFailed", callback: () => setState("failed") });
