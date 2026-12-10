@@ -22,13 +22,14 @@ export function Drum({ panels }: { panels: Panel[] }) {
     const N = panels.length;
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const slots: Slot[] = [];
+    panels.forEach((pn) => (new Image().src = pn.img));
     let G = geo();
     let pos = 0, tween: { from: number; to: number; t0: number } | null = null, raf = 0, timer = 0;
     let hover = false, focus = false, down: { x: number; p: number; id: number } | null = null, moved = 0, lastX = 0, lastT = 0, vel = 0;
 
     function geo() {
       const m = innerWidth <= 860;
-      const W = m ? Math.round(innerWidth * 0.68) : Math.round(Math.min(760, innerWidth * 0.53));
+      const W = m ? Math.round(innerWidth * 0.72) : Math.round(Math.min(760, innerWidth * 0.53));
       const R = (W * (m ? 0.98 : 1.06)) / (2 * Math.sin(STEP / 2));
       return { m, W, H: Math.round((W * 9) / 16), R, P: W * (m ? 2.6 : 2.3) };
     }
@@ -37,7 +38,7 @@ export function Drum({ panels }: { panels: Panel[] }) {
       ring.innerHTML = "";
       slots.length = 0;
       drum.style.perspective = G.P + "px";
-      drum.style.height = G.H + (G.m ? 84 : 92) + "px";
+      drum.style.height = G.H + (G.m ? 60 : 92) + "px";
       for (let i = 0; i < SLOTS; i++) {
         const el = document.createElement("div"), pic = document.createElement("div"), cap = document.createElement("div");
         el.className = "dface";
