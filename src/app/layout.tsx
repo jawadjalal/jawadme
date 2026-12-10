@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { PostHog } from "@/components/PostHog";
 import { IDENTITY } from "@/lib/profile";
-import { JsonLd, X_HANDLE, person, website } from "@/lib/seo";
+import { JsonLd, X_HANDLE, hypjam, person, website } from "@/lib/seo";
 import { ACCENT_CSS } from "@/lib/accent";
 import { MOTION_CSS } from "@/lib/motion";
 
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <style dangerouslySetInnerHTML={{ __html: ACCENT_CSS + MOTION_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <JsonLd data={[person(), website()]} />
+        <JsonLd data={[person(), hypjam(), website()]} />
       </head>
       <body className="min-h-dvh font-sans antialiased">
         {/* The wobble every drawn line on the page shares: `filter: url(#hand)`. */}

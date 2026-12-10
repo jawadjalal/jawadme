@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly" = "monthly") => ({ url: abs(path), changeFrequency, priority });
   return [
     page("/", 1, "weekly"),
+    page("/ambitious", 0.8),
     page("/work", 0.9, "weekly"),
     page("/about", 0.8),
     page("/cal", 0.8),

@@ -14,7 +14,7 @@ const head = () => [
   "",
   "> " + ENTITY,
   "",
-  "jawad jalal's own site, jawadjalal.com. headline: \"" + SITE.headline + "\". in his words: \"hi! i'm jawad jalal. i'm in london, designing and building things.\"",
+  "jawad jalal's own site, jawadjalal.com. he is the founder of hypjam (https://hypjam.com): organic growth for ambitious companies, where you pay only for verified views.",
 ];
 
 const facts = () => ["## facts", "", ...FAQ.flatMap((f) => ["### " + f.q, "", f.a, ""])];
@@ -22,7 +22,9 @@ const facts = () => ["## facts", "", ...FAQ.flatMap((f) => ["### " + f.q, "", f.
 const pages = () => [
   "## pages",
   "",
-  `- [home](${abs("/")}): the hero, his experience, a selection of ads and work`,
+  `- [home](${abs("/")}): who he is, what he is building (hypJam) and his experience`,
+  `- [hypjam](https://hypjam.com): his company, organic growth for ambitious companies`,
+  `- [are you ambitious?](${abs("/ambitious")}): why he wants to talk to ambitious people, and a 15 minute call`,
   `- [work](${abs("/work")}): the gallery: ${ADS.length} ads grouped by brand first, then websites, his design tool ignaru, 3d and his roblox game`,
   `- [about](${abs("/about")}): who he is, where he has worked, and the short answers`,
   `- [book a call](${abs("/cal")}): a free 15 minute video call`,
