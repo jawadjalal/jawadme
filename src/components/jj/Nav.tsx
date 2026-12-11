@@ -30,6 +30,8 @@ export function Nav() {
       const foot = document.querySelector(".foot")?.getBoundingClientRect().top ?? Infinity;
       setOn(scrollY > Math.min(innerHeight * 0.5, 420) && foot > innerHeight - 200);
       setBar(scrollY > 40);
+      const night = document.querySelector(".night")?.getBoundingClientRect().top ?? Infinity;
+      document.querySelector(".jj")?.classList.toggle("dark-top", night < 40);
     };
     f();
     addEventListener("scroll", f, { passive: true });

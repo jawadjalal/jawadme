@@ -30,6 +30,7 @@ html:has(.jj) body { margin: 0; }
 /* wordmark and tag nav */
 .jj .nbar { display: none; }
 .jj .wm-top { position: fixed; top: 22px; left: 28px; z-index: 30; font-weight: 600; font-size: 19px; letter-spacing: -0.04em; line-height: 1; display: inline-flex; align-items: center; gap: 5px; }
+.jj.dark-top .wm-top { color: #fff; }
 .jj .wm-top i { width: 6px; height: 6px; background: var(--blue); display: inline-block; margin-top: 8px; }
 .jj .tags { position: fixed; left: 28px; bottom: 26px; z-index: 30; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.4s, transform 0.4s; }
 .jj .tags.on { opacity: 1; transform: none; pointer-events: auto; }
@@ -158,7 +159,7 @@ html:has(.jj) body { margin: 0; }
 @keyframes jj-up { from { transform: translateY(100%); } }
 
 @media (max-width: 860px) {
-  .jj .nbar { display: block; position: fixed; left: 0; right: 0; top: 0; height: 64px; z-index: 29; background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 0 rgba(10, 10, 11, 0.08); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .jj .nbar { display: block; position: fixed; left: 0; right: 0; top: 0; height: 64px; z-index: 29; background: #fff; box-shadow: 0 1px 0 rgba(10, 10, 11, 0.08); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
   .jj .nbar.on { opacity: 1; }
   .jj .wm-top { left: 18px; top: 22px; }
   .jj .tags { display: none; }
