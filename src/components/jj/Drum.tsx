@@ -38,14 +38,13 @@ export function Drum({ panels }: { panels: Panel[] }) {
     let hover = false, focus = false, offscreen = false;
     let down: { x: number; p: number; id: number } | null = null, moved = 0, lastX = 0, lastT = 0, vel = 0;
     const src = (img: string) => (G.m ? portrait(img) : img);
-    const preload = () => panels.forEach((pn) => (new Image().src = src(pn.img)));
+    const preload = () => window.setTimeout(() => panels.slice(1, 4).forEach((pn) => (new Image().src = src(pn.img))), 2500);
 
     function build() {
       G = geo();
       ring.innerHTML = "";
       slots.length = 0;
       drum.style.perspective = G.P + "px";
-      drum.style.height = Math.round(G.H + 64) + "px";
       drum.style.perspectiveOrigin = `50% ${30 + G.H * 0.3}px`;
       ring.style.top = "30px";
       for (let i = 0; i < SLOTS; i++) {

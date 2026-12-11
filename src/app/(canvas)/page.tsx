@@ -23,6 +23,8 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <Shell>
+      <link rel="preload" as="image" href={PANELS[0].img} media="(min-width: 861px)" fetchPriority="high" />
+      <link rel="preload" as="image" href={PANELS[0].img.replace(/\.jpg$/, "-m.jpg")} media="(max-width: 860px)" fetchPriority="high" />
       <section className="hero">
         <h1>
           <span>I&apos;m Jawad. I&apos;m building hypJam.</span>
