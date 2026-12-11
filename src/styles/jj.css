@@ -109,7 +109,7 @@ html:has(.jj) body { margin: 0; }
 .jj .bar { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 8px 28px 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
 .jj .bar nav { display: flex; gap: 20px; }
 .jj .bar a:hover { color: #fff; }
-.jj .big { margin: 16px 0 0; padding: 0 0 0.24em; font-weight: 600; font-size: 22.8vw; line-height: 0.92; letter-spacing: -0.055em; color: rgba(244, 244, 242, 0.14); white-space: nowrap; user-select: none; text-align: center; }
+.jj .big { margin: 16px 0 0; padding: 0 0 0.36em; font-weight: 600; font-size: 22.8vw; line-height: 0.92; letter-spacing: -0.055em; color: rgba(244, 244, 242, 0.14); white-space: nowrap; user-select: none; text-align: center; }
 
 /* modals */
 .jj-md, .md { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(10, 10, 11, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: jj-fade 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); font-family: var(--f-jj), "Helvetica Neue", Arial, sans-serif; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
