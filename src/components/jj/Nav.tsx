@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Open } from "./Open";
+import { Book } from "./Book";
 import { IDENTITY } from "@/lib/profile";
 
 function Links({ onGo }: { onGo?: () => void }) {
@@ -13,9 +13,8 @@ function Links({ onGo }: { onGo?: () => void }) {
       <a href="https://hypjam.com" target="_blank" rel="noopener noreferrer" onClick={onGo}>hypJam ↗</a>
       <Link href="/work" onClick={onGo}>Work</Link>
       <Link href="/ambitious" onClick={onGo}>Ambitious?</Link>
-      <span onClick={onGo} style={{ display: "contents" }}><Open kind="book">Book a call</Open></span>
+      <Book src="nav" onGo={onGo} />
       <span className="gap" />
-      <span onClick={onGo} style={{ display: "contents" }}><Open kind="yc">YC founder?</Open></span>
       <a href={"mailto:" + IDENTITY.email} onClick={onGo}>Email</a>
     </>
   );
@@ -28,7 +27,9 @@ export function Nav() {
   useEffect(() => {
     const f = () => {
       const foot = document.querySelector(".foot")?.getBoundingClientRect().top ?? Infinity;
-      setOn(scrollY > Math.min(innerHeight * 0.5, 420) && foot > innerHeight - 200);
+      const wall = document.querySelector(".wall")?.getBoundingClientRect();
+      const overWall = wall ? wall.top < innerHeight && wall.bottom > 0 : false;
+      setOn(scrollY > Math.min(innerHeight * 0.5, 420) && foot > innerHeight - 200 && !overWall);
       setBar(scrollY > 40);
       const night = document.querySelector(".night")?.getBoundingClientRect().top ?? Infinity;
       document.querySelector(".jj")?.classList.toggle("dark-top", night < 40);

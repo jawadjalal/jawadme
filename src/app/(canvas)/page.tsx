@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Drum } from "@/components/jj/Drum";
-import { Open } from "@/components/jj/Open";
-import { ScrollRead } from "@/components/jj/ScrollRead";
+import { Book } from "@/components/jj/Book";
 import { Shell } from "@/components/jj/Shell";
-import { PANELS, STATEMENT, TIMELINE } from "@/content/jj";
+import { Wall } from "@/components/jj/Wall";
+import { TIMELINE, WALL } from "@/content/jj";
 import { IDENTITY } from "@/lib/profile";
 import { X_HANDLE } from "@/lib/seo";
 
 const TITLE = "Jawad Jalal, founder of hypJam";
-const DESCRIPTION =
-  "Jawad Jalal is 15 and in London. He is building hypJam, organic growth for ambitious companies where you only pay for verified views.";
+const DESCRIPTION = "Jawad Jalal is 15 and in London. He designs ads and builds hypJam, creator campaigns run by agents.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -23,8 +21,6 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <Shell>
-      <link rel="preload" as="image" href={PANELS[0].img} media="(min-width: 861px)" fetchPriority="high" />
-      <link rel="preload" as="image" href={PANELS[0].img.replace(/\.jpg$/, "-m.jpg")} media="(max-width: 860px)" fetchPriority="high" />
       <section className="hero">
         <h1>
           <span>I&apos;m Jawad. I&apos;m building hypJam.</span>
@@ -32,24 +28,22 @@ export default function Home() {
         </h1>
         <div className="row">
           <Link href="/ambitious" className="btn sec">Are you ambitious?</Link>
-          <Open kind="book" className="btn pri">Book a call</Open>
+          <Book src="hero" className="btn pri" />
         </div>
-        <Open kind="yc" className="yc-link">Are you a YC founder? →</Open>
       </section>
-      <Drum panels={PANELS} />
-      <ScrollRead paragraphs={STATEMENT} />
-      <div className="exp">
+      <Wall rows={WALL} />
+      <section className="exp" aria-label="Experience">
         {TIMELINE.map((t) => (
           <a key={t.co} href={t.href} target="_blank" rel="noopener noreferrer">
-            <span>
-              <span className="co">{t.co}</span>
-              <span className="ro">{t.role}</span>
+            <img className="lg" src={t.logo} alt="" width={40} height={40} />
+            <span className="tx">
+              <span className="co">{t.co}<span className="ro">{t.role}</span></span>
+              <span className="ln">{t.line}</span>
             </span>
             <span className="wh">{t.when}</span>
           </a>
         ))}
-      </div>
-      <div className="gap160" />
+      </section>
     </Shell>
   );
 }

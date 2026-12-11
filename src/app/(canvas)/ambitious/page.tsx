@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Open } from "@/components/jj/Open";
+import { Book } from "@/components/jj/Book";
 import { Shell } from "@/components/jj/Shell";
 import { AMBITIOUS } from "@/content/jj";
 import { IDENTITY } from "@/lib/profile";
@@ -28,7 +28,7 @@ export default function Ambitious() {
         <p className="sig-line">Jawad</p>
         <div className="row">
           <Link href="/" className="btn sec">Back home</Link>
-          <Open kind="ambitious" className="btn pri">Book a call</Open>
+          <Book src="ambitious" className="btn pri" />
         </div>
       </article>
       <div className="gap160" />
