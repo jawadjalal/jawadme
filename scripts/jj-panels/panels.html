@@ -16,8 +16,8 @@ h2{font-weight:500;font-size:46px;letter-spacing:-.035em;line-height:1.05}
 .area{position:absolute;left:0;right:0}
 .d .area{top:158px;bottom:0}
 .m .area{top:196px;bottom:0}
-.ui{position:absolute;left:70px;right:70px;top:0;height:500px;border-radius:14px 14px 0 0;background-repeat:no-repeat;box-shadow:0 2px 4px rgba(10,10,11,.08),0 30px 60px -24px rgba(10,10,11,.5)}
-.m .ui{left:40px;right:40px;height:600px}
+.ui{position:absolute;left:40px;right:40px;top:0;height:500px;border-radius:14px 14px 0 0;background-repeat:no-repeat;box-shadow:0 2px 4px rgba(10,10,11,.08),0 30px 60px -24px rgba(10,10,11,.5)}
+.m .ui{left:36px;right:0;height:600px;border-radius:14px 0 0 0}
 .ad{position:absolute;left:0;right:0;top:0;bottom:12px;display:flex;align-items:center;justify-content:center}
 .m .ad{left:40px;right:40px;bottom:30px}
 .ad img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:6px;box-shadow:0 2px 4px rgba(10,10,11,.08),0 30px 60px -26px rgba(10,10,11,.5)}
@@ -27,7 +27,7 @@ h2{font-weight:500;font-size:46px;letter-spacing:-.035em;line-height:1.05}
 .band{position:absolute;left:0;right:0;bottom:0;height:46%;background:url(../../public/jj/g-live.jpg) center bottom/100% 190%}
 .stat{position:absolute;left:70px;right:70px;top:10px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
 .m .stat{grid-template-columns:1fr;left:50px;right:50px;gap:30px;top:20px;text-align:center}
-.stat .n{font-size:168px;font-weight:500;letter-spacing:-.06em;line-height:.9}
+.stat .n{font-size:190px;font-weight:500;letter-spacing:-.06em;line-height:.9}
 .m .stat .n{font-size:150px}
 .stat .nl{margin-top:10px;font-size:20px;letter-spacing:-.02em;color:rgba(10,10,11,.6)}
 .stat q{display:block;font-size:30px;font-weight:500;line-height:1.2;letter-spacing:-.035em;quotes:none}
@@ -44,13 +44,13 @@ h2{font-weight:500;font-size:46px;letter-spacing:-.035em;line-height:1.05}
 .tl li.now span:before{content:"";display:inline-block;width:10px;height:10px;background:#1E50FF;margin-right:10px}
 </style></head><body>
 <script>
-// UI crops: c = [x, y] of the source pixel at the box centre, z = zoom. Real screenshots, cropped, never redrawn.
+// UI crops: at = [x, y] of the source pixel at the box top-left, z = zoom. Real screenshots, cropped, never redrawn.
 const U = (src, d, m) => ({ src, d, m });
 const CARDS = [
- { id: "founder", g: "paper", t: "hypJam", s: "The company I'm building", ui: U("brief-composer", { c: [805, 392], z: 1.5 }, { c: [740, 330], z: 1.5 }) },
- { id: "hj-runs", g: "paper", t: "Runs", s: "Every run in one list", ui: U("runs-list", { c: [720, 405], z: 1.3 }, { c: [640, 400], z: 1.5 }) },
- { id: "hj-botcheck", g: "paper", t: "Bot check", s: "Bot views never reach the payout", ui: U("post-review", { c: [800, 540], z: 1.3 }, { c: [740, 520], z: 1.45 }) },
- { id: "hj-payouts", g: "paper", t: "Payouts", s: "Approve, then pay everyone at once", ui: U("agent-run", { c: [800, 400], z: 1.2 }, { c: [740, 400], z: 1.5 }) },
+ { id: "founder", g: "paper", t: "hypJam", s: "The company I'm building", ui: U("brief-composer", { at: [375, 232], z: 1.22 }, { at: [375, 232], z: 1.1 }) },
+ { id: "hj-runs", g: "paper", t: "Runs", s: "Every run in one list", ui: U("runs-list", { at: [325, 228], z: 1.09 }, { at: [332, 228], z: 1.1 }) },
+ { id: "hj-botcheck", g: "paper", t: "Bot check", s: "Bot views never reach the payout", ui: U("post-review", { at: [375, 345], z: 1.22 }, { at: [375, 345], z: 1.1 }) },
+ { id: "hj-payouts", g: "paper", t: "Payouts", s: "Approve, then pay everyone at once", ui: U("agent-run", { at: [375, 200], z: 1.22 }, { at: [375, 200], z: 1.1 }) },
  { id: "who", g: "ink", t: "Jawad Jalal", s: "15, in London", kind: "who" },
  { id: "composer", g: "paper", t: "Composer", s: "The input box for agent apps. Open source", kind: "stat" },
  { id: "timeline", g: "ink", t: "Experience", s: "hypJam, MenuFit, Okara", kind: "tl" },
@@ -62,7 +62,7 @@ const CARDS = [
 ];
 const body = (c, k) => {
   if (c.ui) { const u = c.ui[k], W = k === "d" ? 980 : 520, H = k === "d" ? 500 : 600;
-    const px = (W / 2 - u.c[0] * u.z).toFixed(1), py = (H / 2 - u.c[1] * u.z + (k === "d" ? 0 : 0)).toFixed(1);
+    const px = (-u.at[0] * u.z).toFixed(1), py = (-u.at[1] * u.z).toFixed(1);
     return `<div class="ui" style="background-image:url(../../public/jj/ui/${c.ui.src}.jpg);background-size:${1600 * u.z}px auto;background-position:${px}px ${py}px"></div>`; }
   if (c.ad) return `<div class="ad"><img src="../../public/ads/${c.ad}.webp"></div>`;
   if (c.kind === "who") return `<div class="band"></div><div class="face"></div>`;
