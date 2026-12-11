@@ -18,12 +18,15 @@ const LINKS = [
 export function Footer() {
   return (
     <footer className="foot">
-      <h2>Building something ambitious?</h2>
-      <p className="sub">15 minutes, on video.</p>
-      <div className="row">
-        <Open kind="yc" className="btn sec dk">Are you a YC founder?</Open>
-        <Open kind="book" className="btn pri">Book a call</Open>
+      <div className="cta">
+        <h2>Building something ambitious?</h2>
+        <p className="sub">15 minutes, on video.</p>
+        <div className="row">
+          <Open kind="yc" className="btn sec">Are you a YC founder?</Open>
+          <Open kind="book" className="btn pri">Book a call</Open>
+        </div>
       </div>
+      <div className="night">
       <Globe />
       <div className="bar">
         <span>© 2026 Jawad Jalal · London</span>
@@ -34,6 +37,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="big" aria-hidden="true">jawad jalal</div>
+      </div>
     </footer>
   );
 }

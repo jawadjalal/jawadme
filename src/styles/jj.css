@@ -56,7 +56,7 @@ html:has(.jj) body { margin: 0; }
 
 /* hero */
 .jj .hero { position: relative; z-index: 2; padding: 104px 24px 0; text-align: center; max-width: 1240px; margin: 0 auto; }
-.jj .hero h1 { font-size: 56px; line-height: 1.06; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; color: var(--ink); }
+.jj .hero h1 { font-size: clamp(26px, 6.8vw, 56px); line-height: 1.06; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; color: var(--ink); }
 .jj .hero h1 span { display: block; }
 .jj .hero h1 .dim { color: rgba(10, 10, 11, 0.45); }
 .jj .hero .row { justify-content: center; gap: 12px; margin-top: 28px; }
@@ -64,14 +64,14 @@ html:has(.jj) body { margin: 0; }
 .jj .hero .yc-link:hover { color: var(--ink); }
 
 /* drum */
-.jj .drum { position: relative; margin-top: 36px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; z-index: 1; outline-offset: -4px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.jj .drum { position: relative; margin-top: 36px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; z-index: 1; outline-offset: -4px; }
+.jj .drum::before, .jj .drum::after { content: ""; position: absolute; top: 0; bottom: 0; width: 8%; z-index: 3; pointer-events: none; }
+.jj .drum::before { left: 0; background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0)); }
+.jj .drum::after { right: 0; background: linear-gradient(270deg, #fff, rgba(255, 255, 255, 0)); }
 .jj .drum.dragging { cursor: grabbing; }
-.jj .ring { position: absolute; left: 50%; top: 4px; width: 0; height: 0; transform-style: preserve-3d; }
-.jj .dface { position: absolute; top: 0; transform-origin: 50% 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.jj .dpic { width: 100%; height: 100%; border-radius: 14px; background: #eceef1 center / cover no-repeat; }
-.jj .dcap { position: absolute; left: 0; right: 0; top: 100%; padding-top: 14px; font: 400 14px/1.35 var(--f-jj), Arial, sans-serif; letter-spacing: -0.01em; color: var(--ink); text-align: center; white-space: nowrap; pointer-events: none; opacity: 0.55; transition: opacity 0.3s; }
-.jj .dcap b { font-weight: 600; }
-.jj .dface.mid .dcap { opacity: 1; }
+.jj .ring { position: absolute; left: 50%; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+.jj .dface { position: absolute; top: 0; transform-origin: 50% 50%; background: #eceef1 center / cover no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.jj .dsh { position: absolute; transform-origin: 50% 0; background: radial-gradient(closest-side, rgba(10, 10, 11, 0.3), rgba(10, 10, 11, 0)); backface-visibility: hidden; pointer-events: none; }
 
 /* statement and experience */
 .jj .statement { padding: 180px 24px 0; max-width: 868px; margin: 0 auto; }
@@ -96,16 +96,18 @@ html:has(.jj) body { margin: 0; }
 .jj .amb .row { margin-top: 40px; }
 
 /* footer */
-.jj .foot { position: relative; z-index: 2; background: var(--ink); color: #f4f4f2; text-align: center; overflow: hidden; padding-top: 120px; }
-.jj .foot h2 { font-size: 32px; line-height: 1.15; font-weight: 400; letter-spacing: -0.03em; padding: 0 24px; }
-.jj .foot .sub { color: rgba(255, 255, 255, 0.45); font-size: 32px; line-height: 1.15; letter-spacing: -0.03em; padding: 0 24px; }
-.jj .foot .row { justify-content: center; margin-top: 28px; padding: 0 24px; }
-.jj .world { position: relative; height: 470px; margin-top: 56px; cursor: grab; touch-action: pan-y; }
+.jj .foot { position: relative; z-index: 2; background: #fff; color: var(--ink); text-align: center; overflow: hidden; }
+.jj .foot .cta { padding: 150px 24px 96px; }
+.jj .foot h2 { font-size: 32px; line-height: 1.15; font-weight: 400; letter-spacing: -0.03em; }
+.jj .foot .sub { color: var(--steel); font-size: 32px; line-height: 1.15; letter-spacing: -0.03em; }
+.jj .foot .row { justify-content: center; margin-top: 28px; }
+.jj .night { background: var(--ink); color: #f4f4f2; padding-top: 40px; }
+.jj .world { position: relative; height: 470px; margin-top: 0; cursor: grab; touch-action: pan-y; }
 .jj .world canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .jj .bar { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 8px 28px 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
 .jj .bar nav { display: flex; gap: 20px; }
 .jj .bar a:hover { color: #fff; }
-.jj .big { margin: 20px 0 0; padding-bottom: 2vw; font-weight: 600; font-size: 17vw; line-height: 1; letter-spacing: -0.05em; color: rgba(244, 244, 242, 0.08); white-space: nowrap; user-select: none; text-align: center; }
+.jj .big { margin: 16px 0 0; padding: 0 0 0.1em; font-weight: 600; font-size: 22.8vw; line-height: 0.92; letter-spacing: -0.055em; color: rgba(244, 244, 242, 0.14); white-space: nowrap; user-select: none; text-align: center; }
 
 /* modals */
 .jj-md, .md { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(10, 10, 11, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: jj-fade 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); font-family: var(--f-jj), "Helvetica Neue", Arial, sans-serif; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
@@ -159,7 +161,7 @@ html:has(.jj) body { margin: 0; }
   .jj .tags { display: none; }
   .jj .menu-btn { display: block; }
   .jj .hero { padding-top: 88px; }
-  .jj .hero h1 { font-size: 32px; }
+  .jj .hero h1 span:first-child { white-space: nowrap; }
   .jj .foot h2, .jj .foot .sub { font-size: 26px; }
   .jj .drum { margin-top: 28px; }
   .jj .statement { padding-top: 40px; }
@@ -171,8 +173,9 @@ html:has(.jj) body { margin: 0; }
   .jj .amb h1 { font-size: 36px; }
   .jj .amb p { font-size: 18px; }
   .jj .gap160 { height: 96px; }
-  .jj .foot { padding-top: 88px; }
-  .jj .world { height: 340px; margin-top: 40px; }
+  .jj .foot .cta { padding: 96px 24px 64px; }
+  .jj .night { padding-top: 24px; }
+  .jj .world { height: 340px; margin-top: 0; }
   .jj .bar { padding: 8px 18px 0; font-size: 13px; }
   .jj .bar nav { gap: 14px; flex-wrap: wrap; }
   .md { align-items: flex-end; padding: 0; }
