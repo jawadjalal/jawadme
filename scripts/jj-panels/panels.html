@@ -2,44 +2,74 @@
 @font-face{font-family:Inter;src:url(../../public/jj/fonts/Inter-300_700.woff2) format("woff2");font-weight:300 700}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#222;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
-.p{width:1600px;height:900px;position:relative;overflow:hidden;margin-bottom:10px}
+.p{position:relative;overflow:hidden;margin:0 0 10px;display:block}
+.p.d{width:1120px;height:630px}
+.p.m{width:600px;height:760px}
 .paper{background:linear-gradient(180deg,#F1F2F4 0%,#E3E4E8 100%);color:#0A0A0B}
 .ink{background:radial-gradient(120% 120% at 50% 0%,#1A1B1E 0%,#0A0A0B 100%);color:#F4F4F2}
-h2{position:absolute;left:80px;top:76px;font-weight:500;font-size:54px;letter-spacing:-.035em;line-height:1.05}
-.sub{position:absolute;left:80px;top:164px;width:470px;font-size:28px;line-height:1.3;letter-spacing:-.02em;color:rgba(10,10,11,.6)}
+.hd{position:absolute;left:0;right:0;top:40px;text-align:center}
+.m .hd{top:44px;padding:0 40px}
+h2{font-weight:500;font-size:46px;letter-spacing:-.035em;line-height:1.05}
+.sub{margin-top:10px;font-size:21px;line-height:1.3;letter-spacing:-.02em;color:rgba(10,10,11,.6)}
+.m .sub{font-size:22px}
 .ink .sub{color:rgba(244,244,242,.6)}
-.sub.sm{font-size:26px}
-.ui{position:absolute;right:80px;top:calc((900px - var(--h)*var(--s)*1px)/2);width:calc(var(--w)*var(--s)*1px);height:calc(var(--h)*var(--s)*1px);border-radius:16px;background:var(--f) no-repeat;background-size:calc(1600*var(--s)*1px) auto;background-position:calc(var(--x)*var(--s)*-1px) calc(var(--y)*var(--s)*-1px);box-shadow:0 2px 4px rgba(10,10,11,.08),0 40px 80px -32px rgba(10,10,11,.5)}
-.adp{display:flex;align-items:center;justify-content:center}
-.ad{display:block;max-height:740px;max-width:1440px;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 2px 4px rgba(10,10,11,.08),0 36px 72px -30px rgba(10,10,11,.5)}
-.ink .ad{box-shadow:0 2px 4px rgba(0,0,0,.4),0 36px 80px -30px rgba(0,0,0,.9)}
-#who .band{position:absolute;left:0;right:0;bottom:0;height:52%;background:url(../../public/jj/g-live.jpg) center bottom/100% 190%}
-#who .face{position:absolute;right:140px;top:140px;width:620px;height:620px;border-radius:50%;background:#F4F4F2 url(../../public/design/jawad-memoji.webp) center/112%;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
-#composer .n{position:absolute;left:80px;bottom:64px;font-weight:500;font-size:300px;letter-spacing:-.06em;line-height:.8}
-#composer .nl{position:absolute;left:88px;bottom:300px;font-size:26px;letter-spacing:-.02em;color:rgba(10,10,11,.6)}
-#composer q{position:absolute;right:80px;top:230px;width:620px;font-size:44px;font-weight:500;line-height:1.18;letter-spacing:-.035em;quotes:none}
-#composer q small{display:block;margin-top:24px;font-size:24px;font-weight:400;letter-spacing:-.02em;color:rgba(10,10,11,.6)}
-#timeline ul{position:absolute;left:640px;right:80px;top:150px;list-style:none;display:grid;gap:14px}
-#timeline li{display:grid;grid-template-columns:1fr auto;align-items:center;height:190px;padding:0 44px;border-radius:22px;background:rgba(244,244,242,.07)}
-#timeline li b{display:block;font-weight:500;font-size:52px;letter-spacing:-.035em}
-#timeline li i{display:block;font-style:normal;margin-top:6px;font-size:26px;letter-spacing:-.02em;color:rgba(244,244,242,.6)}
-#timeline li span{font-size:26px;letter-spacing:-.02em;color:rgba(244,244,242,.6)}
-#timeline li.now span{color:#fff}
-#timeline li.now span:before{content:"";display:inline-block;width:12px;height:12px;background:#1E50FF;margin-right:14px}
+.area{position:absolute;left:0;right:0}
+.d .area{top:158px;bottom:0}
+.m .area{top:196px;bottom:0}
+.ui{position:absolute;left:70px;right:70px;top:0;height:500px;border-radius:14px 14px 0 0;background-repeat:no-repeat;box-shadow:0 2px 4px rgba(10,10,11,.08),0 30px 60px -24px rgba(10,10,11,.5)}
+.m .ui{left:40px;right:40px;height:600px}
+.ad{position:absolute;left:0;right:0;top:0;bottom:12px;display:flex;align-items:center;justify-content:center}
+.m .ad{left:40px;right:40px;bottom:30px}
+.ad img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:6px;box-shadow:0 2px 4px rgba(10,10,11,.08),0 30px 60px -26px rgba(10,10,11,.5)}
+.ink .ad img{box-shadow:0 2px 4px rgba(0,0,0,.4),0 30px 70px -26px rgba(0,0,0,.9)}
+.face{position:absolute;left:50%;top:6px;width:430px;height:430px;margin-left:-215px;border-radius:50%;background:#F4F4F2 url(../../public/design/jawad-memoji.webp) center/112%;box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
+.m .face{top:20px;width:400px;height:400px;margin-left:-200px}
+.band{position:absolute;left:0;right:0;bottom:0;height:46%;background:url(../../public/jj/g-live.jpg) center bottom/100% 190%}
+.stat{position:absolute;left:70px;right:70px;top:10px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.m .stat{grid-template-columns:1fr;left:50px;right:50px;gap:30px;top:20px;text-align:center}
+.stat .n{font-size:168px;font-weight:500;letter-spacing:-.06em;line-height:.9}
+.m .stat .n{font-size:150px}
+.stat .nl{margin-top:10px;font-size:20px;letter-spacing:-.02em;color:rgba(10,10,11,.6)}
+.stat q{display:block;font-size:30px;font-weight:500;line-height:1.2;letter-spacing:-.035em;quotes:none}
+.m .stat q{font-size:28px}
+.stat q small{display:block;margin-top:14px;font-size:18px;font-weight:400;letter-spacing:-.02em;color:rgba(10,10,11,.6)}
+.tl{position:absolute;left:150px;right:150px;top:0;display:grid;gap:12px}
+.m .tl{left:40px;right:40px;gap:14px}
+.tl li{list-style:none;display:grid;grid-template-columns:1fr auto;align-items:center;height:128px;padding:0 34px;border-radius:18px;background:rgba(244,244,242,.08)}
+.m .tl li{height:150px}
+.tl b{display:block;font-weight:500;font-size:40px;letter-spacing:-.035em}
+.tl i{display:block;font-style:normal;margin-top:4px;font-size:20px;letter-spacing:-.02em;color:rgba(244,244,242,.6)}
+.tl span{font-size:20px;letter-spacing:-.02em;color:rgba(244,244,242,.6)}
+.tl li.now span{color:#fff}
+.tl li.now span:before{content:"";display:inline-block;width:10px;height:10px;background:#1E50FF;margin-right:10px}
 </style></head><body>
-<div class="p paper" id="founder"><h2>hypJam</h2><p class="sub sm">Organic growth for ambitious companies. You pay only for views that are real.</p><div class="ui" style="--f:url(../../public/jj/ui/brief-composer.jpg);--x:376;--y:154;--w:848;--h:592;--s:1.13"></div></div>
-<div class="p paper" id="hj-runs"><h2>Runs</h2><div class="ui" style="--f:url(../../public/jj/ui/runs-list.jpg);--x:325;--y:121;--w:950;--h:658;--s:1.01"></div></div>
-<div class="p paper" id="hj-botcheck"><h2>Bot check</h2><div class="ui" style="--f:url(../../public/jj/ui/post-review.jpg);--x:376;--y:148;--w:848;--h:604;--s:1.13"></div></div>
-<div class="p paper" id="hj-payouts"><h2>Payouts</h2><div class="ui" style="--f:url(../../public/jj/ui/agent-run.jpg);--x:376;--y:201;--w:848;--h:498;--s:1.13"></div></div>
-<div class="p ink" id="who"><div class="band"></div><h2>Jawad Jalal</h2><p class="sub">15, in London. I design and build things.</p><div class="face"></div></div>
-<div class="p paper" id="composer"><h2>Composer</h2><p class="sub" style="width:640px">The input box for agent apps. Open source.</p><div class="nl">views on the launch post</div><div class="n">23.9k</div><q>“This is the type of post that should get you a job imo.”<small>Theo, creator of T3 Code</small></q></div>
-<div class="p ink" id="timeline"><h2>Experience</h2><ul>
-<li class="now"><div><b>hypJam</b><i>Founder</i></div><span>Now</span></li>
-<li><div><b>MenuFit</b><i>Product designer</i></div><span>Before</span></li>
-<li><div><b>Okara</b><i>Product development intern</i></div><span>Before</span></li></ul></div>
-<div class="p paper adp" id="ad-shown-told"><img class="ad" src="../../public/ads/best/shown-told.webp"></div>
-<div class="p paper adp" id="ad-hyperspell"><img class="ad" src="../../public/ads/more/hyperspell.webp"></div>
-<div class="p paper adp" id="ad-outpace-corners"><img class="ad" src="../../public/ads/best/outpace-corners.webp"></div>
-<div class="p paper adp" id="ad-offense"><img class="ad" src="../../public/ads/more/offense.webp"></div>
-<div class="p ink adp" id="ad-whop-blimp"><img class="ad" src="../../public/ads/more/whop-blimp.webp"></div>
+<script>
+// UI crops: c = [x, y] of the source pixel at the box centre, z = zoom. Real screenshots, cropped, never redrawn.
+const U = (src, d, m) => ({ src, d, m });
+const CARDS = [
+ { id: "founder", g: "paper", t: "hypJam", s: "The company I'm building", ui: U("brief-composer", { c: [805, 392], z: 1.5 }, { c: [740, 330], z: 1.5 }) },
+ { id: "hj-runs", g: "paper", t: "Runs", s: "Every run in one list", ui: U("runs-list", { c: [720, 405], z: 1.3 }, { c: [640, 400], z: 1.5 }) },
+ { id: "hj-botcheck", g: "paper", t: "Bot check", s: "Bot views never reach the payout", ui: U("post-review", { c: [800, 540], z: 1.3 }, { c: [740, 520], z: 1.45 }) },
+ { id: "hj-payouts", g: "paper", t: "Payouts", s: "Approve, then pay everyone at once", ui: U("agent-run", { c: [800, 400], z: 1.2 }, { c: [740, 400], z: 1.5 }) },
+ { id: "who", g: "ink", t: "Jawad Jalal", s: "15, in London", kind: "who" },
+ { id: "composer", g: "paper", t: "Composer", s: "The input box for agent apps. Open source", kind: "stat" },
+ { id: "timeline", g: "ink", t: "Experience", s: "hypJam, MenuFit, Okara", kind: "tl" },
+ { id: "ad-shown-told", g: "paper", t: "Shown Media", s: "Shown, not told. An ad I designed", ad: "best/shown-told" },
+ { id: "ad-hyperspell", g: "paper", t: "Hyperspell", s: "A brain for your company. An ad I designed", ad: "more/hyperspell" },
+ { id: "ad-outpace-corners", g: "paper", t: "Outpace", s: "No corners cut. An ad I designed", ad: "best/outpace-corners" },
+ { id: "ad-offense", g: "paper", t: "Offense", s: "Give your agent a swarm. An ad I designed", ad: "more/offense" },
+ { id: "ad-whop-blimp", g: "ink", t: "Whop", s: "The blimp. An ad I designed", ad: "more/whop-blimp" },
+];
+const body = (c, k) => {
+  if (c.ui) { const u = c.ui[k], W = k === "d" ? 980 : 520, H = k === "d" ? 500 : 600;
+    const px = (W / 2 - u.c[0] * u.z).toFixed(1), py = (H / 2 - u.c[1] * u.z + (k === "d" ? 0 : 0)).toFixed(1);
+    return `<div class="ui" style="background-image:url(../../public/jj/ui/${c.ui.src}.jpg);background-size:${1600 * u.z}px auto;background-position:${px}px ${py}px"></div>`; }
+  if (c.ad) return `<div class="ad"><img src="../../public/ads/${c.ad}.webp"></div>`;
+  if (c.kind === "who") return `<div class="band"></div><div class="face"></div>`;
+  if (c.kind === "stat") return `<div class="stat"><div><div class="n">23.9k</div><div class="nl">views on the launch post</div></div><q>“This is the type of post that should get you a job imo.”<small>Theo, creator of T3 Code</small></q></div>`;
+  return `<ul class="tl"><li class="now"><div><b>hypJam</b><i>Founder</i></div><span>Now</span></li><li><div><b>MenuFit</b><i>Product designer</i></div><span>Before</span></li><li><div><b>Okara</b><i>Product development intern</i></div><span>Before</span></li></ul>`;
+};
+for (const k of ["d", "m"]) for (const c of CARDS)
+  document.body.insertAdjacentHTML("beforeend", `<div class="p ${k} ${c.g}" id="${c.id}${k === "m" ? "-m" : ""}"><div class="hd"><h2>${c.t}</h2><p class="sub">${c.s}</p></div><div class="area">${body(c, k)}</div></div>`);
+</script>
 </body></html>
