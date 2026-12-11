@@ -59,3 +59,9 @@ export const BEVEL: DesignPiece[] = [
   p("bevel-believer", 740, 742, "bevel", "the believer", "a robed figure in a tall gold mitre, sculpted and lit against black."),
   p("bevel-rifle", 800, 495, "bevel", "rifle", "a scoped rifle on dark cloth, spent cartridges scattered around it."),
 ];
+
+export const GAMES: DesignPiece[] = [
+  p("dd-poster", 1280, 720, "derelict depths", "key art", "derelict depths key art: a miner in a white suit with a drill beside the purple mole king."),
+  p("dd-king", 1280, 720, "derelict depths", "thumbnail", "derelict depths thumbnail: the armoured mole king looms over a purple robot in a crystal cave."),
+  p("dd-dive", 1280, 720, "derelict depths", "thumbnail", "derelict depths thumbnail: a miner on a yellow tiled floor under the game's logo."),
+];

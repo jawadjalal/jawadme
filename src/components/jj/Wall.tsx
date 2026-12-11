@@ -1,6 +1,6 @@
 "use client";
 
-// The first screen's wall: his ads, with his sites, product screens and 3D work between them, in three rows that
+// The first screen's wall: every ad in his curation, with his sites, product design, 3D and game art between them, in rows that
 // drift in opposite directions. The wall pins while the page scrolls past it and the scroll pushes the rows along.
 // Under reduced motion it holds still.
 
@@ -52,8 +52,8 @@ export function Wall({ rows }: { rows: Tile[][] }) {
               {[...row, ...row].map((t, j) => {
                 const copy = j >= row.length;
                 return (
-                  <a key={j} href={"/w/" + t.id} className="tile" style={{ aspectRatio: `${t.w} / ${t.h}` }} aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined}>
-                    <img src={t.src} alt={copy ? "" : t.alt} width={t.w} height={t.h} loading={j < 6 ? "eager" : "lazy"} decoding="async" />
+                  <a key={j} href={t.href} className="tile" style={{ aspectRatio: `${t.w} / ${t.h}` }} aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined}>
+                    <img src={t.src} alt={copy ? "" : t.alt} width={t.w} height={t.h} loading={j < 8 ? "eager" : "lazy"} decoding="async" />
                   </a>
                 );
               })}

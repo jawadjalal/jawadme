@@ -4,7 +4,7 @@
 
 import { ADS, type Ad } from "@/content/ads";
 import { PROJECTS, type Media, type Project } from "@/content/work";
-import { BEVEL, CONCEPTS, COSMOS, IGNARU, SITES, type DesignPiece } from "@/lib/design";
+import { BEVEL, CONCEPTS, COSMOS, GAMES, IGNARU, SITES, type DesignPiece } from "@/lib/design";
 
 /** A picture with its own address at /w/<id>. */
 export type Piece = { id: string; src: string; sm: string; w: number; h: number; alt: string; line: string; group: string; credit: string; kind: string; spec: boolean; slides?: Pic[]; video?: string };
@@ -42,6 +42,7 @@ export const ROOMS: Room[] = [
   { key: "concepts", title: "concepts", note: "pitch sites, redesigns and templates.", count: CONCEPTS.length + " sites", entries: CONCEPTS.map(web), section: "web" },
   { key: "cosmos-models", title: "cosmos models", note: "his 3d portfolio from age 13, and 3d art for blade ball and fish it, two of roblox's biggest games (over 11 billion visits between them).", count: COSMOS.length + " pieces", entries: COSMOS.map(design("3d by jawad jalal", "3d")), section: "3d" },
   { key: "bevel", title: "bevel", note: "the 3d art team he founded. these pieces are the team's.", count: BEVEL.length + " pieces", entries: BEVEL.map(design("made by the 3d art team he founded", "3d")), section: "3d" },
+  { key: "derelict-depths", title: "derelict depths", note: "his roblox mining game.", count: GAMES.length + " pieces", entries: GAMES.map(design("designed by jawad jalal", "game art")), section: "3d" },
   { key: "fracture", title: fracture.name, note: fracture.lines.join(" "), count: "roblox game", entries: [projectEntry(fracture)], section: "3d", caseHref: "/work/" + fracture.slug },
 ];
 

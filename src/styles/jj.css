@@ -67,15 +67,16 @@ html:has(.jj) body { margin: 0; }
 
 /* wall */
 .jj .wall { position: relative; height: calc(100svh + 60vh); margin-top: -20px; }
-.jj .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding-top: 56px; --rh: min(300px, calc((100svh - 96px) / 3)); }
+.jj .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding-top: 56px; --rh: min(200px, calc((100svh - 104px) / 5)); }
 .jj .lane { height: var(--rh); }
-.jj .track { display: flex; gap: 10px; height: 100%; width: max-content; will-change: transform; }
-.jj .tile { height: 100%; flex: none; border-radius: 8px; overflow: hidden; background: var(--tone); }
+.jj .track { display: flex; gap: 8px; height: 100%; width: max-content; will-change: transform; }
+.jj .tile { height: 100%; flex: none; border-radius: 6px; overflow: hidden; background: var(--tone); }
 .jj .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .jj .tile:hover img { transform: scale(1.03); }
 
 /* experience */
-.jj .exp { position: relative; z-index: 2; max-width: 760px; margin: 32px auto 0; padding: 0 24px; display: grid; gap: 4px; }
+.jj .all { display: flex; justify-content: center; margin-top: 24px; }
+.jj .exp { position: relative; z-index: 2; max-width: 760px; margin: 40px auto 0; padding: 0 24px; display: grid; gap: 4px; }
 .jj .exp a { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; background: var(--tone); border-radius: 12px; transition: background 0.15s; }
 .jj .exp a:hover { background: #e9eaee; }
 .jj .exp .lg { width: 40px; height: 40px; padding: 6px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(10, 10, 11, 0.06); object-fit: contain; }
@@ -120,8 +121,8 @@ html:has(.jj) body { margin: 0; }
   .jj .hero h1 span:first-child { white-space: nowrap; }
   .jj .foot h2, .jj .foot .sub { font-size: 26px; }
   .jj .wall { margin-top: -24px; height: calc(100svh + 50vh); }
-  .jj .pin { gap: 8px; padding-top: 60px; --rh: calc((100svh - 96px) / 3); }
-  .jj .track { gap: 8px; }
+  .jj .pin { gap: 6px; padding-top: 60px; --rh: calc((100svh - 96px) / 5); }
+  .jj .track { gap: 6px; }
   .jj .exp { padding: 0 12px; }
   .jj .exp a { gap: 12px; padding: 10px 12px 10px 10px; }
   .jj .exp .ro { margin-left: 6px; }

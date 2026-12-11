@@ -32,6 +32,9 @@ export default function Home() {
         </div>
       </section>
       <Wall rows={WALL} />
+      <div className="all">
+        <Link href="/work" className="btn sec">See all work</Link>
+      </div>
       <section className="exp" aria-label="Experience">
         {TIMELINE.map((t) => (
           <a key={t.co} href={t.href} target="_blank" rel="noopener noreferrer">

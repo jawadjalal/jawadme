@@ -2,30 +2,47 @@
 // ~/Documents/career/PROOF.md and the captain's site decisions: no client, number or quote that is not there.
 
 import { ADS } from "./ads";
-import { BEVEL, CONCEPTS, COSMOS, IGNARU, SITES } from "@/lib/design";
+import { BEVEL, CONCEPTS, COSMOS, GAMES, IGNARU, SITES } from "@/lib/design";
 
 export const HYPJAM = { name: "hypJam", href: "https://hypjam.com", line: "Organic growth for ambitious companies." };
 
-export type Tile = { id: string; src: string; w: number; h: number; alt: string };
+export type Tile = { key: string; href: string; src: string; w: number; h: number; alt: string };
 
-/** His other work for the wall, strongest first: product screens, sites, then 3D and Roblox art. */
-const WORK = ["site-menufit", "ignaru-canvas", "blade-ball", "site-mercy", "bevel-cathedral", "fish-it", "site-bevel", "ignaru-wall", "cosmos-lantern", "site-tavola", "bevel-tree-golem", "site-lune"];
+/** His other work for the wall, strongest first: sites, product design, 3D and Roblox art, his own brands. */
+const WORK = [
+  "site-menufit", "ignaru-canvas", "blade-ball", "site-mercy", "dd-poster", "bevel-cathedral", "site-tavola", "ignaru-agent", "fish-it", "site-bevel",
+  "ignaru-wall", "cosmos-lantern", "site-lune", "dd-king", "bevel-tree-golem", "site-parade", "ignaru-shader", "cosmos-scythe", "site-hyperspell", "bevel-throne-hall",
+  "site-ruled", "ignaru-ship", "cosmos-tree-giant", "site-treg", "bevel-library", "site-fxpheno", "ignaru-library", "cosmos-fan", "site-splittingpoint",
+];
+/** Case covers with no piece of their own: they open their case page. */
+const CASES: Tile[] = [
+  { key: "ignura", href: "/work/ignura", src: "/jj/wall/ignura.webp", w: 1920, h: 1440, alt: "the ignura studio home page beside a wall of its ads" },
+  { key: "ignura-seo", href: "/work/ignura-seo", src: "/jj/wall/ignura-seo.webp", w: 1920, h: 1200, alt: "climb google and ai chats: the ignura seo landing with its pipe and ball machine" },
+  { key: "coresrent", href: "/work/coresrent", src: "/jj/wall/coresrent.webp", w: 1440, h: 900, alt: "coresrent, the first screen with its webgl scene" },
+  { key: "fracture", href: "/work/fracture", src: "/jj/wall/fracture.webp", w: 1920, h: 1080, alt: "fracture key art: a miner swings at the armoured mole king in a torchlit hall" },
+  { key: "fracture-strike", href: "/work/fracture", src: "/jj/wall/fracture-strike.webp", w: 1920, h: 1080, alt: "fracture key art: a miner splits a gold vein, sparks and ore flying" },
+];
 
-/** The home wall: his top-ranked 4:5 ads dealt across three rows so the best open every row, with one of his other
- *  pieces after every few ads. */
+export const WALL_ROWS = 5;
+
+/** The home wall: every ad in his curation, in its order, dealt across the rows so each row opens with his best,
+ *  with his sites, product design, 3D and game art set between them. Other work uses a wall-sized copy in /jj/wall. */
 export const WALL: Tile[][] = (() => {
-  const ads = ADS.filter((a) => a.w * 5 === a.h * 4).slice(0, 30);
-  const pool = [...SITES, ...CONCEPTS, ...IGNARU, ...COSMOS, ...BEVEL];
-  const work = WORK.map((id) => pool.find((d) => d.id === id)!);
-  return [0, 1, 2].map((r) => {
-    const row: Tile[] = [];
-    ads.filter((_, i) => i % 3 === r).forEach((a, i) => {
-      row.push({ id: a.id, src: a.sm, w: a.w, h: a.h, alt: a.alt });
-      const d = [2, 5, 7, 9].includes(i) ? work[r + 3 * [2, 5, 7, 9].indexOf(i)] : null;
-      if (d) row.push({ id: d.id, src: d.src, w: d.w, h: d.h, alt: d.alt });
-    });
-    return row;
+  const pool = [...SITES, ...CONCEPTS, ...IGNARU, ...COSMOS, ...BEVEL, ...GAMES];
+  const work: Tile[] = WORK.map((id) => pool.find((d) => d.id === id)!).map((d) => ({ key: d.id, href: "/w/" + d.id, src: `/jj/wall/${d.id}.webp`, w: d.w, h: d.h, alt: d.alt }));
+  work.splice(3, 0, CASES[0]);
+  work.splice(9, 0, CASES[3]);
+  work.splice(14, 0, CASES[1]);
+  work.splice(20, 0, CASES[2]);
+  work.splice(26, 0, CASES[4]);
+  const ads: Tile[] = ADS.map((a) => ({ key: a.id, href: "/w/" + a.id, src: a.sm, w: a.w, h: a.h, alt: a.alt }));
+  const rows: Tile[][] = Array.from({ length: WALL_ROWS }, () => []);
+  ads.forEach((a, i) => rows[i % WALL_ROWS].push(a));
+  work.forEach((t, i) => {
+    const row = rows[i % WALL_ROWS], at = 2 + Math.floor(i / WALL_ROWS) * 3;
+    row.splice(Math.min(at, row.length), 0, t);
   });
+  return rows;
 })();
 
 export const TIMELINE = [
