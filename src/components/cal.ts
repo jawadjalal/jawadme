@@ -23,6 +23,17 @@ export const THEME = {
   },
 } as const;
 
+/** The jawad jalal modals' calendar: white, one tone step off it for the day cells, brand blue. Its own namespace, so the site's light theme is untouched. */
+export const MODAL_NS = "callm";
+export const MODAL_THEME = {
+  ...THEME,
+  styles: { branding: { brandColor: "#1E50FF" } },
+  cssVarsPerTheme: {
+    light: { "cal-brand": "#1E50FF", "cal-brand-emphasis": "#0F2FB3", "cal-brand-text": "#ffffff", "cal-bg": "#FFFFFF", "cal-bg-muted": "#F4F4F5", "cal-bg-emphasis": "#E9EAEE", "cal-bg-subtle": "#F4F4F5", "cal-border": "#E4E5E8", "cal-border-emphasis": "#0A0A0B", "cal-border-subtle": "#E4E5E8", "cal-border-booker": "#E4E5E8", "cal-text": "#0A0A0B", "cal-text-emphasis": "#0A0A0B", "cal-text-subtle": "#6E7178", "cal-text-muted": "#6E7178" },
+    dark: THEME.cssVarsPerTheme.dark,
+  },
+} as const;
+
 /** A channel tag from a query string or a caller: lower-case letters, digits and dashes, else "direct". */
 export function cleanSrc(v: string | null | undefined) {
   return v && /^[a-z0-9-]{1,40}$/.test(v) ? v : "direct";
@@ -32,7 +43,6 @@ export function cleanSrc(v: string | null | undefined) {
 export const calConfig = (src: string) => ({ layout: THEME.layout, theme: THEME.theme, src, "metadata[src]": src });
 
 let current = "direct";
-let wired = false;
 
 export const trackBooking = (event: "book_open" | "booked", src: string) => track(event, { src });
 
@@ -70,18 +80,20 @@ function loadCal(): Cal {
   return cal;
 }
 
-/** The "call" namespace, set up once per page with the site's theme and the booked event. */
-export function calApi(src: string) {
+/** The "call" namespace (or the modal one), set up once per page with its theme and the booked event. */
+const wired: Record<string, boolean> = {};
+export function calApi(src: string, modal = false) {
   current = src;
   const Cal = loadCal();
-  if (!wired) {
-    wired = true;
-    Cal("init", NS, { origin: "https://cal.com" });
-    const api = Cal.ns[NS];
-    api("ui", { hideEventTypeDetails: true, ...THEME });
+  const ns = modal ? MODAL_NS : NS;
+  if (!wired[ns]) {
+    wired[ns] = true;
+    Cal("init", ns, { origin: "https://cal.com" });
+    const api = Cal.ns[ns];
+    api("ui", { hideEventTypeDetails: true, ...(modal ? MODAL_THEME : THEME) });
     api("on", { action: "bookingSuccessfulV2", callback: () => trackBooking("booked", current) });
   }
-  return Cal.ns[NS];
+  return Cal.ns[ns];
 }
 
 export const openBooking = (src: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
