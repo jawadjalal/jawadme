@@ -29,7 +29,7 @@ export const MODAL_THEME = {
   ...THEME,
   styles: { branding: { brandColor: "#1E50FF" } },
   cssVarsPerTheme: {
-    light: { "cal-brand": "#1E50FF", "cal-brand-emphasis": "#0F2FB3", "cal-brand-text": "#ffffff", "cal-bg": "#FFFFFF", "cal-bg-muted": "#F3F4F6", "cal-bg-emphasis": "#E9EAEE", "cal-bg-subtle": "#F3F4F6", "cal-border": "#E4E5E8", "cal-border-emphasis": "#0A0A0B", "cal-border-subtle": "#E4E5E8", "cal-border-booker": "#E4E5E8", "cal-text": "#0A0A0B", "cal-text-emphasis": "#0A0A0B", "cal-text-subtle": "#6E7178", "cal-text-muted": "#6E7178" },
+    light: { "cal-brand": "#1E50FF", "cal-brand-emphasis": "#0F2FB3", "cal-brand-text": "#ffffff", "cal-bg": "#FFFFFF", "cal-bg-muted": "#F4F4F5", "cal-bg-emphasis": "#E9EAEE", "cal-bg-subtle": "#F4F4F5", "cal-border": "#E4E5E8", "cal-border-emphasis": "#0A0A0B", "cal-border-subtle": "#E4E5E8", "cal-border-booker": "#E4E5E8", "cal-text": "#0A0A0B", "cal-text-emphasis": "#0A0A0B", "cal-text-subtle": "#6E7178", "cal-text-muted": "#6E7178" },
     dark: THEME.cssVarsPerTheme.dark,
   },
 } as const;

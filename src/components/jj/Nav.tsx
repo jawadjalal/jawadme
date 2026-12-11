@@ -23,9 +23,14 @@ function Links({ onGo }: { onGo?: () => void }) {
 
 export function Nav() {
   const [on, setOn] = useState(false);
+  const [bar, setBar] = useState(false);
   const [sheet, setSheet] = useState(false);
   useEffect(() => {
-    const f = () => setOn(scrollY > Math.min(innerHeight * 0.5, 420));
+    const f = () => {
+      const foot = document.querySelector(".foot")?.getBoundingClientRect().top ?? Infinity;
+      setOn(scrollY > Math.min(innerHeight * 0.5, 420) && foot > innerHeight - 200);
+      setBar(scrollY > 40);
+    };
     f();
     addEventListener("scroll", f, { passive: true });
     return () => removeEventListener("scroll", f);
@@ -38,6 +43,7 @@ export function Nav() {
   }, [sheet]);
   return (
     <>
+      <div className={"nbar" + (bar ? " on" : "")} aria-hidden="true" />
       <nav className={"tags" + (on ? " on" : "")} aria-label="Site">
         <Links />
       </nav>

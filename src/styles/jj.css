@@ -28,6 +28,7 @@ html:has(.jj) body { margin: 0; }
 .jj .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* wordmark and tag nav */
+.jj .nbar { display: none; }
 .jj .wm-top { position: fixed; top: 22px; left: 28px; z-index: 30; font-weight: 600; font-size: 19px; letter-spacing: -0.04em; line-height: 1; display: inline-flex; align-items: center; gap: 5px; }
 .jj .wm-top i { width: 6px; height: 6px; background: var(--blue); display: inline-block; margin-top: 8px; }
 .jj .tags { position: fixed; left: 28px; bottom: 26px; z-index: 30; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.4s, transform 0.4s; }
@@ -74,7 +75,7 @@ html:has(.jj) body { margin: 0; }
 .jj .dsh { position: absolute; transform-origin: 50% 0; background: radial-gradient(closest-side, rgba(10, 10, 11, 0.3), rgba(10, 10, 11, 0)); backface-visibility: hidden; pointer-events: none; }
 
 /* statement and experience */
-.jj .statement { padding: 180px 24px 0; max-width: 868px; margin: 0 auto; }
+.jj .statement { padding: 120px 24px 0; max-width: 868px; margin: 0 auto; }
 .jj .statement p { font-size: 30px; line-height: 1.25; font-weight: 500; letter-spacing: -0.03em; }
 .jj .statement p + p { margin-top: 28px; }
 .jj .statement .w { opacity: 0.16; transition: opacity 0.2s; }
@@ -107,7 +108,7 @@ html:has(.jj) body { margin: 0; }
 .jj .bar { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 8px 28px 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
 .jj .bar nav { display: flex; gap: 20px; }
 .jj .bar a:hover { color: #fff; }
-.jj .big { margin: 16px 0 0; padding: 0 0 0.1em; font-weight: 600; font-size: 22.8vw; line-height: 0.92; letter-spacing: -0.055em; color: rgba(244, 244, 242, 0.14); white-space: nowrap; user-select: none; text-align: center; }
+.jj .big { margin: 16px 0 0; padding: 0 0 0.24em; font-weight: 600; font-size: 22.8vw; line-height: 0.92; letter-spacing: -0.055em; color: rgba(244, 244, 242, 0.14); white-space: nowrap; user-select: none; text-align: center; }
 
 /* modals */
 .jj-md, .md { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(10, 10, 11, 0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: jj-fade 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); font-family: var(--f-jj), "Helvetica Neue", Arial, sans-serif; color: #0a0a0b; -webkit-font-smoothing: antialiased; }
@@ -157,6 +158,8 @@ html:has(.jj) body { margin: 0; }
 @keyframes jj-up { from { transform: translateY(100%); } }
 
 @media (max-width: 860px) {
+  .jj .nbar { display: block; position: fixed; left: 0; right: 0; top: 0; height: 64px; z-index: 29; background: rgba(255, 255, 255, 0.94); box-shadow: 0 1px 0 rgba(10, 10, 11, 0.08); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .jj .nbar.on { opacity: 1; }
   .jj .wm-top { left: 18px; top: 22px; }
   .jj .tags { display: none; }
   .jj .menu-btn { display: block; }

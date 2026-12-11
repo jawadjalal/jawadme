@@ -19,7 +19,7 @@ type Slot = { el: HTMLDivElement; sh: HTMLDivElement; k: number | null; pn: numb
 function geo() {
   const m = innerWidth <= 860;
   const step = m ? 0.244 : 0.314;
-  const W = m ? Math.round(Math.min(innerWidth * 0.86, 560)) : Math.round(Math.min(1.12, innerWidth / 1440) * 620);
+  const W = m ? Math.round(Math.min(innerWidth * 0.86, 560)) : Math.round(Math.min(1.12, innerWidth / 1440) * 640);
   const H = Math.round((W * (m ? 760 : 630)) / (m ? 600 : 1120));
   return { m, step, W, H, R: ((m ? 1.012 : 1.055) * W) / Math.sin(step), P: (m ? 4.2 : 4) * W, tilt: m ? 0 : -6 };
 }
@@ -45,7 +45,7 @@ export function Drum({ panels }: { panels: Panel[] }) {
       ring.innerHTML = "";
       slots.length = 0;
       drum.style.perspective = G.P + "px";
-      drum.style.height = Math.round(G.H * 1.08 + 70) + "px";
+      drum.style.height = Math.round(G.H + 64) + "px";
       drum.style.perspectiveOrigin = `50% ${30 + G.H * 0.3}px`;
       ring.style.top = "30px";
       for (let i = 0; i < SLOTS; i++) {
