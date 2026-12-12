@@ -1,11 +1,10 @@
-// The page frame of the jawad jalal pages: wordmark, tag nav, the dark footer and the call modals.
+// The page frame of the jawad jalal pages: wordmark, tag nav and the dark footer.
 
 import Link from "next/link";
 import "@/styles/jj.css";
 import { Globe } from "./Globe";
-import { Modals } from "./Modals";
+import { Book } from "./Book";
 import { Nav } from "./Nav";
-import { Open } from "./Open";
 import { inter } from "./font";
 
 const LINKS = [
@@ -22,8 +21,8 @@ export function Footer() {
         <h2>Building something ambitious?</h2>
         <p className="sub">15 minutes, on video.</p>
         <div className="row">
-          <Open kind="yc" className="btn sec">Are you a YC founder?</Open>
-          <Open kind="book" className="btn pri">Book a call</Open>
+          <a href="mailto:hijawadjalal@gmail.com" className="btn sec">Email me</a>
+          <Book src="footer" className="btn pri" />
         </div>
       </div>
       <div className="night">
@@ -51,7 +50,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <Nav />
       <main>{children}</main>
       <Footer />
-      <Modals />
     </div>
   );
 }

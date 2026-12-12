@@ -20,7 +20,8 @@ const nextConfig = {
   // the game page is /fracture; every older address for it (the earlier names, its book) lands there
   async redirects() {
     return [
-      { source: "/call", destination: "/cal", permanent: true },
+      { source: "/cal", destination: "https://cal.com/jawad-jalal-hesqbk/15min", permanent: false },
+      { source: "/call", destination: "https://cal.com/jawad-jalal-hesqbk/15min", permanent: false },
       { source: "/ads", destination: "/work", permanent: true },
       { source: "/work/okara", destination: "/", permanent: false },
       { source: "/work/menufit", destination: "/", permanent: false },

@@ -4,5 +4,5 @@ export { contentType, size } from "../_og/jj";
 export const alt = "Jawad Jalal, founder of hypJam";
 
 export default function Image() {
-  return jjCard("Jawad Jalal", "Founder of hypJam · 15 · London");
+  return jjCard("Jawad Jalal", "Founder of hypJam · London");
 }

@@ -1,6 +1,6 @@
 // The design work hung on /work beside the ads, by room. Lines and names come from his own site (the work list he
 // published, its descriptions kept) and from the owners' sites: Bevel is the 3D art team he founded, so its pieces are
-// credited to the team; Cosmos Models is his 3D portfolio from when he was 13. Pictures live in public/work/d.
+// credited to the team; Cosmos Models is his early 3D portfolio. Pictures live in public/work/d.
 
 export type DesignPiece = { id: string; src: string; sm: string; w: number; h: number; group: string; line: string; alt: string; spec: boolean };
 
@@ -58,4 +58,10 @@ export const BEVEL: DesignPiece[] = [
   p("bevel-mining-rig", 1009, 565, "bevel", "mining rig", "a mining rig recovered from a cave, rusted metal among rocks and roots."),
   p("bevel-believer", 740, 742, "bevel", "the believer", "a robed figure in a tall gold mitre, sculpted and lit against black."),
   p("bevel-rifle", 800, 495, "bevel", "rifle", "a scoped rifle on dark cloth, spent cartridges scattered around it."),
+];
+
+export const GAMES: DesignPiece[] = [
+  p("dd-poster", 1280, 720, "derelict depths", "key art", "derelict depths key art: a miner in a white suit with a drill beside the purple mole king."),
+  p("dd-king", 1280, 720, "derelict depths", "thumbnail", "derelict depths thumbnail: the armoured mole king looms over a purple robot in a crystal cave."),
+  p("dd-dive", 1280, 720, "derelict depths", "thumbnail", "derelict depths thumbnail: a miner on a yellow tiled floor under the game's logo."),
 ];
