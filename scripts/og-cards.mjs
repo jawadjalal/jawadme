@@ -1,10 +1,10 @@
-// Builds every share card on the site into public/og/: one for the home page, /call, /blog and each blog post, and one
+// Builds every share card on the site into public/og/: one for /call, /blog and each blog post, and one
 // for every piece on the wall (/w/<file>). One clean system: white ground, Instrument Sans (the site's face, OFL,
 // copied to scripts/fonts), ink type, the work itself as the only colour, and the same small footer on every card.
 // No purple, no gradients, no wall of thumbnails: X shows a card about 500 wide, so one idea per card.
 //
 //   node scripts/og-cards.mjs            (all cards)
-//   ONLY=home,call node scripts/og-cards.mjs
+//   ONLY=call,blog node scripts/og-cards.mjs
 //
 // Pieces are read from src/content/feed.ts (through sucrase), so a new piece on the wall needs only a rerun.
 
@@ -33,7 +33,6 @@ const data = (p) => {
 };
 const FONT = b64("scripts/fonts/instrument-sans-latin.woff2");
 const MEMOJI = data("public/design/jawad-die.webp");
-const CAR = data("public/work/2026-11/sticker-car.svg");
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const BASE = `
@@ -106,22 +105,7 @@ const pieceCard = (p) => {
   );
 };
 
-const HEADLINE = `<span class="lead">Too young <img class="stk car" src="${CAR}" alt=""> to drive, <img class="stk mj" src="${MEMOJI}" alt=""></span>but I'm a design mastermind.`;
-
 const cards = [
-  {
-    name: "home",
-    html: page(
-      `
-      .t{position:absolute;left:72px;right:72px;top:150px}
-      h1{font-size:84px;font-weight:600;line-height:1.04;letter-spacing:-.05em}
-      h1 .lead{display:block;color:#a3a3a3;font-weight:500}
-      .sub{margin-top:34px;font-size:30px;color:#5e5e5e;letter-spacing:-.015em}
-      .sub i{font-style:normal;color:#c4c4c4;margin:0 12px}
-      `,
-      `<div class="t"><h1>${HEADLINE}</h1><p class="sub">Brand design<i>·</i>Ads<i>·</i>Design engineering</p></div>`,
-    ),
-  },
   { name: "call", html: textCard({ eyebrow: "Jawad Jalal", main: "Let's make yours.", sub: "Book a short video call about ads, brands and design for your startup.", button: "call me" }) },
   { name: "blog", html: textCard({ eyebrow: "Blog", main: "Notes on design, products and launching apps.", sub: "By Jawad Jalal, founder of Ignura and Ignaru." }) },
   ...POSTS.map((p) => ({ name: `blog-${p.slug}`, html: textCard({ eyebrow: "Blog", main: esc(p.title), sub: esc(p.description) }) })),
