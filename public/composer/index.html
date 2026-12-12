@@ -2,46 +2,44 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<base href="/composer/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>if (/[?&]film=1/.test(location.search)) document.documentElement.classList.add('fm', 'hero');</script>
+<base href="/composer/">
 <title>Composer: the input box for agent apps</title>
-<meta name="description" content="An open-source composer for agent apps, the thread above it, and a Captain that runs a swarm of agents. Mentions, skills, voice, a model picker with real provider logos, questions and connectors. Shape it live, copy the code. MIT.">
+<meta name="description" content="An open-source composer for agent apps: the field, attach, the model, a Captain switch and send. The thread above it shows the plan and the swarm. Copy the code. MIT.">
 <link rel="canonical" href="https://jawadjalal.com/composer">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jawadjalal.com/composer">
 <meta property="og:title" content="Composer: the input box for agent apps">
-<meta property="og:description" content="A composer, its thread, and a Captain that fans work out to a swarm. Shape it live, copy the code. Open source, MIT.">
+<meta property="og:description" content="The field, attach, the model, a Captain switch and send. Open source, MIT.">
 <meta property="og:image" content="https://jawadjalal.com/composer/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Composer: the input box for agent apps">
-<meta name="twitter:description" content="A composer, its thread, and a Captain that fans work out to a swarm. Shape it live, copy the code. Open source, MIT.">
+<meta name="twitter:description" content="The field, attach, the model, a Captain switch and send. Open source, MIT.">
 <meta name="twitter:image" content="https://jawadjalal.com/composer/og.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<link rel="stylesheet" href="kit/composer-kit.css?v=50">
+<link rel="stylesheet" href="kit/composer-kit.css?v=61">
 <style>
 :root{
-  --sw-off:#DCDFE4; --sw-on:#111214; --ground:#F6F7F9; --panel:#FBFBFC; --ink:#111214; --ink-1:#33363C; --ink-2:#5B5F67; --ink-3:#7B8089;
+  --ground:#F6F7F9; --panel:#FBFBFC; --ink:#111214; --ink-1:#33363C; --ink-2:#5B5F67; --ink-3:#7B8089;
   --rule:rgba(17,18,20,.08); --hover:rgba(17,18,20,.05); --press:rgba(17,18,20,.085);
   --sink:rgba(17,18,20,.045); --sink-sh:inset 0 1px 2px rgba(17,18,20,.08),inset 0 0 0 1px rgba(17,18,20,.06),0 1px 0 rgba(255,255,255,.9);
   --raise:0 1px 2px rgba(17,18,20,.1),0 0 0 1px rgba(17,18,20,.07);
-  --surface:#FFFFFF; --dot:rgba(17,18,20,.085);
-  --accent-ink:#1F45D6; --btn:#111214; --btn-ink:#FFFFFF;
+  --surface:#FFFFFF; --accent-ink:#1F45D6; --btn:#111214; --btn-ink:#FFFFFF;
   --menu-sh:0 1px 2px rgba(17,18,20,.07),0 14px 36px rgba(17,18,20,.14),inset 0 0 0 1px rgba(17,18,20,.08);
   --sans:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --spring:cubic-bezier(.3,1.35,.5,1);
+  --cw:720px;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --sw-off:#3A3D42; --sw-on:#C9CCD1; --ground:#0E0F11; --panel:#121316; --ink:#ECEDEF; --ink-1:#CDD0D5; --ink-2:#A3A7AF; --ink-3:#80848C;
+  --ground:#0E0F11; --panel:#121316; --ink:#ECEDEF; --ink-1:#CDD0D5; --ink-2:#A3A7AF; --ink-3:#80848C;
   --rule:rgba(255,255,255,.07); --hover:rgba(255,255,255,.055); --press:rgba(255,255,255,.09);
   --sink:rgba(0,0,0,.3); --sink-sh:inset 0 1px 2px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.05);
   --raise:0 1px 2px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.06);
-  --surface:#202126; --dot:rgba(255,255,255,.075);
-  --accent-ink:#A9BAFF; --btn:#ECEDEF; --btn-ink:#111214;
+  --surface:#202126; --accent-ink:#A9BAFF; --btn:#ECEDEF; --btn-ink:#111214;
   --menu-sh:0 1px 2px rgba(0,0,0,.45),0 16px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.08);
   color-scheme:dark;
 }
@@ -49,512 +47,381 @@
 *:focus,*:focus-visible{outline:none}
 html,body{margin:0}
 body{background:var(--ground);color:var(--ink);font:400 14px/1.45 var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .25s ease,color .25s ease}
-button,input,textarea,select{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
-
-.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
-
-/* the control surface */
-.cfg{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;background:var(--panel);box-shadow:inset -1px 0 0 var(--rule);padding:14px 18px 24px;scrollbar-width:thin;transition:background-color .25s ease}
-.brand{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;letter-spacing:-.01em;height:32px}
-.brand svg{width:16px;height:16px;fill:currentColor}
-.brand .v{color:var(--ink-3);font-weight:400;font-size:12.5px}
-.sec{padding:16px 0 14px;box-shadow:inset 0 1px 0 var(--rule)}
-.sec.first{box-shadow:none;padding-top:10px}
-.sec h2{margin:0 0 10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
-.sec h2 .note{font-weight:400;color:var(--ink-3);font-size:12px;margin-left:auto}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
-.row>.lab{color:var(--ink-1);font-size:13px;white-space:nowrap}
-.stack{display:flex;flex-direction:column;gap:4px}
-.sub{padding:4px 0 2px 12px;margin-left:6px;box-shadow:inset 1px 0 0 var(--rule)}
 [hidden]{display:none!important}
 
-/* segmented control with a sliding thumb */
-.seg{position:relative;display:inline-flex;gap:2px;padding:0}
-.seg .thumb{position:absolute;top:auto;bottom:-1px;height:2px;left:0;width:0;border-radius:1px;background:var(--ink);transition:left .26s var(--spring),width .26s var(--spring)}
-.seg button{position:relative;font-size:12.5px;color:var(--ink-2);height:24px;padding:0 6px;border-radius:4px;transition:color .15s ease}
+/* one column: the composer is the page */
+.page{max-width:calc(var(--cw) + 96px);margin:0 auto;padding:0 48px}
+.head{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px;letter-spacing:-.01em}
+.brand svg{width:16px;height:16px;fill:currentColor}
+.links{display:flex;gap:2px}
+.tlink{font-size:13px;color:var(--ink-3);padding:5px 9px;border-radius:5px;transition:background-color .12s ease,color .12s ease}
+.tlink:hover{background:var(--hover);color:var(--ink-1)}
+.intro{padding:28px 0 24px}
+.intro h1{margin:0;font-size:30px;line-height:1.12;font-weight:500;letter-spacing:-.024em}
+.intro p{margin:10px 0 0;color:var(--ink-2);font-size:15px;line-height:1.5}
+
+/* the look: theme, accent, corner radius. Nothing else changes how it looks. */
+.look{display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;padding:4px 0 28px;font-size:13px;color:var(--ink-2)}
+.look .row{display:flex;align-items:center;gap:12px;min-height:30px}
+.seg{position:relative;display:inline-flex;gap:2px}
+.seg .thumb{position:absolute;bottom:-1px;height:2px;left:0;width:0;border-radius:1px;background:var(--ink);transition:left .26s var(--spring),width .26s var(--spring)}
+.seg button{position:relative;font-size:13px;color:var(--ink-2);height:26px;padding:0 6px;border-radius:4px;transition:color .15s ease}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{color:var(--ink);font-weight:500}
-
-/* switch */
-.sw{position:relative;width:30px;height:18px;border-radius:9px;background:var(--sw-off);box-shadow:none;flex:none;transition:background-color .2s ease}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:7px;background:var(--surface);box-shadow:var(--raise);transition:transform .26s var(--spring),width .16s ease}
-.sw[aria-checked="true"]{background:var(--sw-on)}
-.sw[aria-checked="true"]::after{transform:translateX(12px)}
-.sw:active::after{width:17px}
-.sw[aria-checked="true"]:active::after{transform:translateX(9px)}
-.tog{display:flex;align-items:center;gap:10px;min-height:28px;cursor:pointer;font-size:13px;color:var(--ink-1);margin:0 -6px;padding:0 6px;border-radius:5px;transition:background-color .12s ease}
-.tog:hover{background:var(--hover)}
-.tog .t{flex:1}
-.tog .aside{color:var(--ink-3);font-size:12px}
-
-/* fields are pressed in */
-.field{width:100%;background:var(--sink);box-shadow:var(--sink-sh);border:0;border-radius:5px;padding:6px 9px;font-size:13px;color:var(--ink);height:30px;transition:background-color .12s ease}
-.field:hover{background:var(--press)}
-.field::placeholder{color:var(--ink-3)}
-.num{width:46px;text-align:right;font-variant-numeric:tabular-nums;height:26px;padding:3px 7px}
-
-/* dropdown button and its menu */
-.dd{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 10px;border-radius:5px;background:var(--sink);box-shadow:var(--sink-sh);font-size:13px;font-weight:500;transition:background-color .12s ease,transform .14s var(--spring)}
-.dd:hover,.dd[aria-expanded="true"]{background:var(--press)}
-.dd:active{transform:scale(.96)}
-.dd .cv{width:10px;height:10px;opacity:.6;fill:currentColor}
-.dd .v{display:inline-block;min-width:10px}
-.dd .v.k{font-family:var(--mono)}
-.ddm{position:fixed;z-index:2000;min-width:180px;padding:5px;border-radius:9px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--menu-sh);transform-origin:top left;animation:ddin .26s var(--spring)}
-@keyframes ddin{from{opacity:0;transform:translateY(-5px) scale(.94)}to{opacity:1;transform:none}}
-.ddm .gh{padding:6px 9px 3px;font-size:11.5px;font-weight:500;color:var(--ink-3)}
-.ddm .o{display:flex;align-items:center;gap:9px;height:30px;padding:0 8px 0 10px;margin-left:3px;border-radius:5px;font-size:13px;cursor:pointer}
-.ddm .o.act{background:var(--hover)}
-.ddm .o .d{color:var(--ink-3);font-size:12px}
-.ddm .o .ck{margin-left:auto;width:12px;height:12px;fill:var(--accent-ink)}
-.ddm .o .k{font:500 13px var(--mono);width:16px;text-align:center}
-
-/* list editors: rows you can add to, edit and remove */
-.list{display:flex;flex-direction:column;gap:0;background:var(--sink);box-shadow:var(--sink-sh);border-radius:6px;padding:2px 4px}
-.item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;animation:itemin .3s var(--spring)}
-@keyframes itemin{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
-.item.out{animation:itemout .18s ease forwards}
-@keyframes itemout{to{opacity:0;transform:scale(.96)}}
-.item{min-height:30px;box-shadow:inset 0 -1px 0 var(--rule)}
-.item .two{display:grid;grid-template-columns:1.25fr 1fr;gap:6px;min-width:0}
-.bmk{display:grid;place-items:center;width:14px;height:14px;color:var(--ink)}
-.bmk svg{width:13px;height:13px}
-:root[data-theme="dark"] .bmk .dk path{fill:currentColor}
-.item .two:has(> .field:only-child){grid-template-columns:1fr}
-.item .two .field{background:transparent;box-shadow:none;padding:4px 4px}
-.item .two .field:hover,.item .two .field:focus{background:var(--hover)}
-.item .two .field{height:26px}
-.item .two .field.d{color:var(--ink-3);font-size:12.5px;height:26px}
-.mk{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;background:var(--surface);box-shadow:var(--raise);transition:transform .16s var(--spring)}
-.mk:hover{transform:translateY(-1px)}
-.mk:active{transform:scale(.92)}
-.mk .ck-gl,.glyphs .ck-gl{width:16px;height:16px;fill:currentColor}
-.mk .ck-gl .p1,.mk .ck-gl.ph .p0{display:none}.mk .ck-gl.ph .p1{display:inline}
-.ix{display:flex;align-items:center;justify-content:flex-end;gap:4px}
-.list[data-list="agents"] .ix{width:92px}
-.list[data-list="conn"] .ix{width:62px}
-.icon-btn{width:26px;height:26px;border-radius:5px;display:grid;place-items:center;color:var(--ink-3);transition:background-color .12s ease,color .12s ease,transform .14s var(--spring)}
-.icon-btn:hover{background:var(--hover);color:var(--ink)}
-.icon-btn:active{transform:scale(.9)}
-.icon-btn svg{width:8px;height:8px;fill:currentColor}
-.wk{font-size:11.5px;color:var(--ink-3);height:22px;padding:0 7px;border-radius:4px;transition:background-color .12s ease,color .12s ease}
-.wk:hover{background:var(--hover)}
-.wk[aria-pressed="true"]{color:var(--accent-ink);background:color-mix(in srgb,var(--accent-ink) 12%,transparent)}
-.add{align-self:stretch;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 4px;margin:0;border-radius:5px;font-size:12.5px;color:var(--ink-2);transition:background-color .12s ease,transform .14s var(--spring)}
-.add:hover{background:var(--hover);color:var(--ink)}
-.add:active{transform:scale(.96)}
-.add svg{width:10px;height:10px;fill:currentColor}
-.glyphs{position:fixed;z-index:2000;padding:8px;border-radius:9px;display:grid;grid-template-columns:repeat(4,36px);gap:4px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--menu-sh);animation:ddin .26s var(--spring);transform-origin:top left}
-.glyphs button{width:36px;height:36px;border-radius:6px;display:grid;place-items:center;transition:background-color .1s ease,transform .14s var(--spring)}
-.glyphs button:hover{background:var(--hover);transform:scale(1.08)}
-.glyphs button[aria-pressed="true"]{background:var(--press)}
-.glyphs .ck-gl .p1{display:none}
-
 .swatches{display:flex;gap:5px;align-items:center}
 .swt{width:20px;height:20px;border-radius:5px;position:relative;box-shadow:inset 0 0 0 1px rgba(127,127,127,.25);transition:transform .16s var(--spring)}
 .swt:hover{transform:scale(1.1)}
 .swt:active{transform:scale(.9)}
 .swt::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:1px;background:#fff;opacity:0;transform:scale(.4);transition:opacity .15s ease,transform .22s var(--spring)}
 .swt[aria-pressed="true"]::after{opacity:1;transform:none}
-.swt[data-accent="#111214"]::after{background:#fff}
 .slider{display:flex;align-items:center;gap:10px}
 .slider input{-webkit-appearance:none;appearance:none;width:112px;height:18px;background:none;cursor:pointer}
-/* a recessed track, an ink fill to the value, a raised square-ish thumb that grows on press */
 .slider input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,50%) 100% no-repeat,var(--sink);box-shadow:var(--sink-sh)}
 .slider input::-moz-range-track{height:6px;border-radius:3px;background:var(--sink);box-shadow:var(--sink-sh)}
 .slider input::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
 .slider input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-4px;border-radius:4px;background:var(--surface);box-shadow:var(--raise);transition:transform .16s var(--spring)}
 .slider input::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:4px;background:var(--surface);box-shadow:var(--raise)}
 .slider input:active::-webkit-slider-thumb{transform:scale(1.18)}
-.slider .val{width:36px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-3);font-size:12px}
+.slider .val{width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-3);font-size:12px}
 
-.presets{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0 10px}
-.presets button{height:28px;padding:0 9px;border-radius:5px;font-size:12.5px;font-weight:500;color:var(--ink-2);transition:background-color .12s ease,box-shadow .2s ease,color .12s ease,transform .14s var(--spring)}
-.presets button:hover{color:var(--ink)}
-.presets button[aria-pressed="true"]{color:var(--ink)}
-.ptabs{position:relative;display:flex;gap:18px;width:100%;margin:10px 0 8px;box-shadow:inset 0 -1px 0 var(--rule)}
-.ptabs .thumb{position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--ink);transition:left .26s var(--spring),width .26s var(--spring)}
-.ptabs button{position:relative;height:32px;font-size:13px;color:var(--ink-2);transition:color .15s ease}
-.ptabs button:hover,.ptabs button[aria-pressed="true"]{color:var(--ink);font-weight:500}
-.brand .pdd{margin-left:auto}
-.lhead{margin-bottom:6px}
-.ltabs{display:flex;width:100%;margin:0 0 10px}
-.ltabs button{flex:1;padding:0 4px;font-size:12px}
-.pane{display:flex;flex-direction:column;gap:2px}
-.grp{padding:6px 0 8px;box-shadow:inset 0 -1px 0 var(--rule)}
-.grp:last-child{box-shadow:none}
-.gt{font-size:12px;font-weight:500;color:var(--ink-3);padding:10px 0 2px}
-.hint{font-size:12px;color:var(--ink-3);padding:0 0 4px}
-.aside{color:var(--ink-3);font-size:12px}
-.presets button:hover{background:var(--hover)}
-.presets button:active{transform:scale(.98)}
-.presets button[aria-pressed="true"]{background:var(--surface);box-shadow:var(--raise)}
-
-/* output: a dotted canvas so the glass has something to frost, then the code */
-.out{min-width:0;display:flex;flex-direction:column}
-.head{display:flex;align-items:center;justify-content:flex-end;gap:2px;height:56px;padding:0 28px}
-@media (min-width:961px){ .head{display:none} .intro{padding-top:40px} .cfg .links{position:absolute;left:12px;bottom:12px;display:flex;gap:2px} .cfg{padding-bottom:56px} }
-.tlink{font-size:13px;color:var(--ink-3);padding:5px 9px;border-radius:5px;transition:background-color .12s ease,color .12s ease}
-.tlink:hover{background:var(--hover);color:var(--ink-1)}
-.dflt{font-size:11.5px;color:var(--ink-3);padding:0 2px}
-.intro{padding:2vh 48px 0;max-width:880px}
-.intro h1{margin:0;font-size:30px;line-height:1.12;font-weight:500;letter-spacing:-.024em}
-.intro p{margin:10px 0 0;max-width:none;color:var(--ink-2);font-size:15px;line-height:1.5}
-.stage{position:relative;margin:8px 0 0;padding:8px 48px 26px;min-height:400px;display:flex;flex-direction:column;align-items:center;
-    box-shadow:inset 0 1px 0 var(--rule),inset 0 -1px 0 var(--rule)}
+/* the stage: the thread above, the composer below */
+.stage{padding:0 0 26px}
+.chat{display:flex;flex-direction:column}
+#thread{display:flex;flex-direction:column;height:clamp(320px,56vh,560px);margin:0 0 6px}
+#thread .ckt{flex:1}
 #composer{position:relative;width:100%;display:flex;justify-content:center}
-.thread{width:100%;max-width:var(--cw,720px);display:flex;flex-direction:column;gap:10px;margin:0 0 22px;font-size:14px;line-height:1.5}
-.thread .msg{max-width:78%;color:var(--ink-2)}
-.thread .msg.me{align-self:flex-end;padding:8px 12px;border-radius:8px;background:var(--sink);color:var(--ink-1)}
-.tog:has(.sw[aria-checked="false"]) .t{color:var(--ink-3)}
-.try{position:relative;width:100%;max-width:var(--cw,720px);display:flex;justify-content:space-between;gap:16px;color:var(--ink-3);font-size:12.5px;padding-top:16px}
-.try kbd{font:500 12px var(--mono);color:var(--ink-2)}
-.try button{color:var(--ink-3);padding:2px 6px;margin:-2px -6px;border-radius:4px}
-.try button:hover{color:var(--ink);background:var(--hover)}
-/* try a state: plain text buttons that put the live composer into an edge case */
-.states{position:relative;width:100%;max-width:var(--cw,720px);display:flex;flex-wrap:wrap;align-items:center;gap:2px 2px;padding-top:10px;font-size:12.5px;color:var(--ink-3)}
-.states{padding-top:14px}
-.states .h{margin-right:6px}
-.states .reset{margin-left:auto}
-.states .spick{margin-right:2px}
-.states button{height:24px;padding:0 5px;border-radius:4px;color:var(--ink-2);transition:background-color .12s ease,color .12s ease,transform .14s var(--spring)}
+.states{display:flex;align-items:center;gap:2px;padding-top:14px;font-size:12.5px;color:var(--ink-3)}
+.states button{height:28px;padding:0 8px;border-radius:4px;color:var(--ink-2);transition:background-color .12s ease,color .12s ease,transform .14s var(--spring)}
 .states button:hover{background:var(--hover);color:var(--ink)}
 .states button:active{transform:scale(.95)}
-.states .spick{height:28px;padding:0 8px 0 10px;margin-right:8px;color:var(--ink)}
-.states button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-3);text-underline-offset:4px}
-.cyc{font-size:12px;height:22px;padding:0 4px;border-radius:4px;color:var(--ink-3);background:transparent;white-space:nowrap;transition:background-color .12s ease,color .12s ease,transform .14s var(--spring)}
-.cyc:hover{background:var(--hover);color:var(--ink-1)}
-.cyc:active{transform:scale(.94)}
-.cyc[data-s="auth"]{color:var(--ink-1)}
-.cyc[data-s="error"]{color:#C4321F}
-:root[data-theme="dark"] .cyc[data-s="error"]{color:#FF8A75}
-.list[data-list="conn"] .ix{width:auto}
-.quietbtn{align-self:flex-start;height:28px;padding:0 10px;margin:4px 0 0 -4px;border-radius:5px;font-size:12.5px;font-weight:500;color:var(--ink-1);background:var(--surface);box-shadow:var(--raise);transition:transform .14s var(--spring)}
-.quietbtn:active{transform:scale(.96)}
+.states .reset{margin-left:auto}
+.dd{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 10px;border-radius:5px;background:var(--sink);box-shadow:var(--sink-sh);font-size:13px;font-weight:500;color:var(--ink)!important}
+.dd:hover,.dd[aria-expanded="true"]{background:var(--press)!important}
+.dd .cv{width:10px;height:10px;opacity:.6;fill:currentColor}
+.ddm{position:fixed;z-index:2000;min-width:200px;max-height:70vh;overflow:auto;padding:5px;border-radius:9px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--menu-sh);transform-origin:top left;animation:ddin .26s var(--spring)}
+@keyframes ddin{from{opacity:0;transform:translateY(-5px) scale(.94)}to{opacity:1;transform:none}}
+.ddm .gh{padding:6px 9px 3px;font-size:11.5px;font-weight:500;color:var(--ink-3)}
+.ddm .o{display:flex;align-items:center;gap:9px;height:30px;padding:0 8px 0 10px;margin-left:3px;border-radius:5px;font-size:13px;cursor:pointer}
+.ddm .o.act{background:var(--hover)}
+.ddm .o .d{color:var(--ink-3);font-size:12px}
+.ddm .o .ck{margin-left:auto;width:12px;height:12px;fill:var(--accent-ink)}
+.ddm.sheet{left:0!important;right:0;top:auto!important;bottom:0;width:auto;min-width:0;max-height:72dvh;padding:22px 8px calc(12px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -1px 0 var(--rule),0 -18px 48px rgba(10,11,13,.24)}
+.ddm.sheet::before{content:"";position:sticky;top:-14px;display:block;width:36px;height:4px;margin:-12px auto 8px;border-radius:2px;background:var(--ink-3);opacity:.35;z-index:2}
+.ddm.sheet .o{min-height:48px;font-size:15px}
 
-.code{padding:8px 48px 64px;max-width:980px}
-.tabs{display:flex;align-items:center;gap:6px;height:56px}
+/* the code */
+.code{padding:24px 0 56px;box-shadow:inset 0 1px 0 var(--rule)}
+.tabs{display:flex;align-items:center;gap:6px;height:48px}
 .tabs .sp{flex:1}
-.paper{height:32px;padding:0 14px;border-radius:5px;background:var(--btn);color:var(--btn-ink);font-size:13px;font-weight:500;display:inline-flex;align-items:center;transition:transform .14s var(--spring),opacity .12s ease}
+.paper{height:32px;padding:0 14px;border-radius:4px;background:var(--btn);color:var(--btn-ink);font-size:13px;font-weight:500;display:inline-flex;align-items:center;transition:transform .14s var(--spring),opacity .12s ease}
 .paper:hover{opacity:.9}
 .paper:active{transform:scale(.96)}
-.quiet{height:32px;padding:0 10px;border-radius:5px;font-size:13px;color:var(--ink-2);display:inline-flex;align-items:center;transition:background-color .12s ease,transform .14s var(--spring)}
-.quiet:hover{background:var(--hover);color:var(--ink)}
-.quiet:active{transform:scale(.96)}
+.install{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:13px;color:var(--ink-2)}
+.install code{font:12.5px var(--mono);color:var(--ink);background:var(--panel);padding:6px 10px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--rule);min-width:0;overflow:auto;white-space:nowrap}
 .file{font:12px var(--mono);color:var(--ink-3);padding:0 0 10px}
-.srcw{position:relative}
-pre.src{margin:0;padding:16px 18px;background:var(--sink);box-shadow:var(--sink-sh);border-radius:6px;font:12.5px/1.6 var(--mono);color:var(--ink-1);overflow:auto;max-height:560px;tab-size:2;scrollbar-width:thin}
+pre.src{margin:0;padding:16px 18px;background:var(--sink);box-shadow:var(--sink-sh);border-radius:6px;font:12.5px/1.6 var(--mono);color:var(--ink-1);overflow:auto;max-height:520px;tab-size:2;scrollbar-width:thin}
 pre.src .c{color:var(--ink-3)}
 pre.src .s{color:var(--accent-ink)}
-.film{padding:0 48px 72px;max-width:980px}
-.film video{display:block;width:100%;height:auto;border-radius:6px;background:var(--panel)}
-.film p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);max-width:64ch}
-.film a{color:var(--ink);box-shadow:inset 0 -1px 0 var(--rule)}
-@media (max-width:960px){.film{padding:0 16px 56px}}
 .files{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--ink-3)}
 .files a{color:var(--ink-2);box-shadow:inset 0 -1px 0 var(--rule)}
 .files a:hover{color:var(--ink)}
 
-@media (max-width:960px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  .out{min-width:0}
-  .cfg{position:static;height:auto;box-shadow:inset 0 1px 0 var(--rule);order:2;padding:18px 16px 40px}
-  .out{order:1}
-  .head{justify-content:space-between;padding:0 16px}
-  .intro{padding:8px 16px 0}
-  .stage{padding:16px 16px 20px;min-height:360px}
-  .code{padding:8px 16px 40px}
-}
-@media (max-width:560px){ .try{flex-direction:column;align-items:flex-start;gap:4px} }
-@media (min-width:961px){ .head .brand{display:none} }
-@media (max-width:960px){ .cfg .brand{display:none} }
-/* the swarm build: simulation note, the phone beside the desktop, the install line */
-.sim{width:100%;max-width:var(--cw,720px);margin:0 0 10px;font-size:12.5px;line-height:1.5;color:var(--ink-3)}
-.devices{display:flex;justify-content:center;align-items:flex-start;gap:44px;width:100%}
-.devices .chat{flex:0 1 var(--cw,720px)}
-.phonef{display:none;flex:none;margin:0;width:312px}
-.phonef .pscr{width:312px;height:640px;overflow:hidden;border-radius:22px;background:var(--panel);box-shadow:0 0 0 1px var(--rule),0 24px 48px -28px rgba(17,18,20,.35)}
-.phonef iframe{display:block;width:390px;height:800px;border:0;transform:scale(.8);transform-origin:0 0;background:transparent}
-.phonef figcaption{margin-top:10px;font-size:12px;color:var(--ink-3);text-align:center}
-@media (min-width:1360px){ .phonef{display:block} .sim{max-width:calc(var(--cw,720px) + 356px)} }
-.install{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;color:var(--ink-2)}
-.install code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--ink);background:var(--panel);padding:6px 10px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--rule);min-width:0;overflow:auto;white-space:nowrap}
-html.phone .cfg,html.phone .head,html.phone .intro,html.phone .states,html.phone .code,html.phone .film,html.phone .phonef,html.phone .sim,html.phone .cfgscrim{display:none!important}
-html.phone .app{grid-template-columns:minmax(0,1fr)}
-html.phone .stage{margin:0;padding:10px 12px 12px;min-height:0}
-html.phone #thread{height:calc(100vh - 170px)}
-html.phone body{overflow:hidden}
-/* film mode (?film=1): the composer alone on the ground, then the playground opens out around it */
-html.fm{scrollbar-width:none}
-html.fm::-webkit-scrollbar{display:none}
-html.fm .cfg,html.fm .head,html.fm .intro,html.fm .sim,html.fm .phonef,html.fm .states,html.fm #thread{transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.2,.7,.2,1)}
-html.fm .cfg{transition-delay:.35s}
-html.fm .head{transition-delay:.55s}
-html.fm .intro{transition-delay:.65s}
-html.fm .phonef{transition-delay:.85s}
-html.fm .sim,html.fm .states,html.fm .code,html.fm .stage{transition-delay:1.05s}
-html.fm .code{transition:opacity .9s ease}
-html.fm .stage{transition:box-shadow .9s ease}
-html.fm.hero .cfg{opacity:0;transform:translateX(-48px)}
-html.fm.hero .head,html.fm.hero .intro{opacity:0;transform:translateY(-18px)}
-html.fm.hero .phonef{opacity:0;transform:translateX(48px)}
-html.fm.hero .sim,html.fm.hero .states,html.fm.hero .code,html.fm.hero #thread{opacity:0}
-html.fm.hero .stage{box-shadow:none}
-@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+/* the film */
+.film{padding:0 0 56px}
+.film video{display:block;width:100%;height:auto;border-radius:6px;background:var(--panel)}
+.film p{margin:12px 0 0;font-size:13px;line-height:1.55;color:var(--ink-2);max-width:64ch}
+.film a{color:var(--ink);box-shadow:inset 0 -1px 0 var(--rule)}
 
-.ddm.sheet{left:0!important;right:0;top:auto!important;bottom:0;width:auto;min-width:0;max-width:none;max-height:72dvh;overflow:auto;padding:22px 8px calc(12px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -1px 0 var(--rule),0 -18px 48px rgba(10,11,13,.24)}
-.ddm.sheet::before{content:"";position:sticky;top:-14px;display:block;width:36px;height:4px;margin:-12px auto 8px;border-radius:2px;background:var(--ink-3);opacity:.35;z-index:2}
-.ddm.sheet .o{min-height:48px;font-size:15px}
-@media (max-width:400px){ .head #share{display:none} }
-/* the conversation and the composer, one column */
-.chat{width:100%;max-width:var(--cw,720px);display:flex;flex-direction:column}
-#thread{display:flex;flex-direction:column;height:clamp(320px,56vh,560px);margin:0 0 6px}
-#thread .ckt{flex:1}
-.sheetbar,.cfgscrim,.cust{display:none}
-@media (max-width:960px){
-  .cust{display:inline-block}
-  .cfg{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;height:auto;max-height:86vh;max-height:86dvh;order:0;padding:0 16px calc(28px + env(safe-area-inset-bottom));
-    border-radius:16px 16px 0 0;box-shadow:0 -1px 0 var(--rule),0 -18px 48px rgba(10,11,13,.2);transform:translateY(104%);visibility:hidden;
-    transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s linear .38s;overscroll-behavior:contain}
-  .cfg.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.2,.9,.25,1),visibility 0s}
-  .sheetbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;height:52px;margin:0 -16px 4px;padding:0 10px 0 16px;background:var(--panel);font-weight:500;font-size:15px}
-  .sheetbar::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--ink-3);opacity:.35}
-  .sheetbar .tlink{height:44px;padding:0 12px;font-size:14px;color:var(--ink);font-weight:500}
-  .cfgscrim{display:block;position:fixed;inset:0;z-index:59;background:rgba(10,11,13,.32);opacity:0;pointer-events:none;transition:opacity .3s ease}
-  .cfgscrim.on{opacity:1;pointer-events:auto}
-  .head .tlink{height:44px;display:inline-flex;align-items:center}
-}
+/* the footer: what this page is, small */
+.foot{padding:18px 0 32px;box-shadow:inset 0 1px 0 var(--rule);font-size:12px;line-height:1.5;color:var(--ink-3)}
+
 @media (max-width:560px){
+  .page{padding:0 16px}
+  .head{height:52px}
+  .head .tlink{height:44px;display:inline-flex;align-items:center;padding:0 8px}
+  .intro{padding:12px 0 16px}
   .intro h1{font-size:24px}
   .intro p{font-size:14px}
-  .stage{padding:12px 12px 16px;min-height:0}
-  #thread{height:max(320px,calc(100dvh - 330px))}
-  .states{gap:0}
-  .states button{height:44px;padding:0 8px}
-  .head .links .tlink[href="demo.html"]{display:none}
-  .head{padding:0 6px 0 12px}
-  .head .brand{white-space:nowrap;font-size:14px}
-  .head .links{display:flex;white-space:nowrap}
-  .head .tlink{padding:5px 7px}
-  /* every target in the panel is at least 44px tall */
-  .row,.tog,.item{min-height:44px}
-  .dd{height:40px}
-  .num{height:36px}
-  .icon-btn{width:44px;height:44px}
-  .add{height:44px}
-  .swt{width:32px;height:32px}
-  .field{min-height:44px;font-size:16px}
-  .quietbtn{height:40px}
-  .cyc{height:36px;padding:0 8px}
-  .paper,.quiet{height:44px}
+  .look{gap:0 24px;padding:0 0 20px}
+  .look .row{min-height:44px}
   .seg button{height:40px;padding:0 10px}
-  .ptabs button{height:44px}
-  .sw::before{content:"";position:absolute;inset:-13px -8px}
-  .states .reset{margin-left:0}
+  .swt{width:32px;height:32px}
+  #thread{height:max(320px,calc(100dvh - 360px))}
+  .states button,.dd{height:44px}
   .tabs{flex-wrap:wrap;height:auto;padding:6px 0;row-gap:4px}
-  #dl{display:none}
-  .code{padding:8px 12px 40px}
+  .paper{height:44px}
 }
-
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="cfgscrim" id="cfgscrim"></div>
-  <aside class="cfg" id="cfg" aria-label="Composer settings">
-    <div class="sheetbar"><span>Customise</span><button type="button" class="tlink" id="cfgdone">Done</button></div>
-    <div class="brand"><svg viewBox="0 0 14 14"><path d="M1 1h12v9H6l-3 3v-3H1z"/></svg>composer-kit <span class="v">0.5</span></div>
-    <div id="controls"></div>
-  </aside>
-  <main class="out">
-    <div class="head">
-      <div class="brand"><svg viewBox="0 0 14 14"><path d="M1 1h12v9H6l-3 3v-3H1z"/></svg>composer-kit</div>
-      <div class="links"><button class="tlink cust" id="custom" type="button" aria-controls="cfg" aria-expanded="false">Customise</button><a class="tlink" href="demo.html">Demo</a><a class="tlink" href="https://github.com/jawadjalal/composer">GitHub</a><button class="tlink" id="share" type="button">Copy link</button></div>
+<div class="page">
+  <header class="head">
+    <div class="brand"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1h12v9H6l-3 3v-3H1z"/></svg>composer-kit</div>
+    <nav class="links"><a class="tlink" href="demo.html">Demo</a><a class="tlink" href="https://github.com/jawadjalal/composer">GitHub</a></nav>
+  </header>
+  <div class="intro">
+    <h1>The input box for your agent app</h1>
+    <p>The field, attach, the model, the Captain, send. One JS file, one CSS file, MIT.</p>
+  </div>
+  <main class="stage" id="stage">
+    <div class="chat">
+      <div id="thread"></div>
+      <div id="composer"></div>
     </div>
-    <div class="intro">
-      <h1>The input box for your agent app</h1>
-      <p>Shape it in the panel, try each state, copy the code. One JS file, one CSS file, MIT.</p>
+    <div class="states" aria-label="Try a state">
+      <button type="button" class="dd" id="spick" aria-haspopup="listbox" aria-expanded="false"><span class="v">Try a state</span></button>
+      <button type="button" id="clear" class="reset">Reset</button>
     </div>
-    <div class="stage" id="stage">
-      <p class="sim" id="sim">Simulation. The thread plays scripted demo data; no model is called and nothing you type leaves this page.</p>
-      <div class="devices">
-        <div class="chat" id="chat">
-          <div id="thread"></div>
-          <div id="composer"></div>
-        </div>
-        <figure class="phonef" id="phonef" aria-label="The same config at phone width"><div class="pscr"><iframe id="phone" title="The composer at phone width" loading="lazy" tabindex="-1"></iframe></div><figcaption>Phone, 390 px</figcaption></figure>
-      </div>
-      <div class="states" id="states" aria-label="Try a state">
-        <button type="button" class="dd spick" id="spick" aria-haspopup="listbox" aria-expanded="false"><span class="v">Every state</span></button><button type="button" data-state="replay">Replay</button><button type="button" id="clear" class="reset">Reset</button>
-      </div>
-    </div>
-    <section class="code" id="code" aria-label="Code">
-      <div class="tabs">
-        <div class="seg" id="tabs" role="tablist"><span class="thumb"></span><button type="button" role="tab" data-tab="html" aria-pressed="true">HTML</button><button type="button" role="tab" data-tab="react" aria-pressed="false">React</button><button type="button" role="tab" data-tab="config" aria-pressed="false">Config</button><button type="button" role="tab" data-tab="payload" aria-pressed="false">Payload</button></div>
-        <span class="sp"></span>
-        <button class="quiet" type="button" id="dl">Download page</button>
-        <button class="paper" type="button" id="copy">copy code</button>
-      </div>
-      <div class="install" id="install"><code>npm i github:jawadjalal/composer</code><button class="tlink" type="button" id="copyi">Copy</button></div>
-      <div class="file" id="fname"></div>
-      <div class="srcw"><pre class="src" id="src" tabindex="0"></pre></div>
-      <div class="files">Kit files: <a href="kit/composer-kit.js" download>composer-kit.js</a><a href="kit/composer-kit.css" download>composer-kit.css</a><a href="kit/composer-kit.d.ts" download>composer-kit.d.ts</a><a href="kit/README.md" download>README.md</a></div>
-      <div class="files"><span>For React and Next.js: a typed component with a headless core and an AI SDK adapter, one shadcn command to install. <a href="/composer/docs">Read the docs</a></span></div>
-    </section>
-    <section class="film" aria-label="The film">
-      <video src="media/composer-film-16x9.mp4" autoplay muted loop playsinline preload="metadata"></video>
-      <p>The React composer in a create-t3-app, 38 seconds. A task goes in with an @security mention and is sent. The Captain plans, you approve, a swarm of 24 fans out and the tests come back. The model output is a real DeepSeek V4.1 Flash run on Morph, replayed at the speed it streamed; the agents are simulated. The app is <a href="https://github.com/jawadjalal/composer/tree/main/examples/t3">examples/t3</a>, MIT.</p>
-    </section>
   </main>
+  <div class="look" id="look" aria-label="Look">
+    <div class="row"><span>Theme</span><div class="seg" id="theme"><span class="thumb"></span><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="auto">Auto</button></div></div>
+    <div class="row"><span>Accent</span><div class="swatches" id="accents"></div></div>
+    <div class="row"><span>Corner radius</span><div class="slider"><input type="range" id="radius" min="0" max="22" step="1" aria-label="Corner radius"><span class="val" id="radiusv"></span></div></div>
+  </div>
+  <section class="code" id="code" aria-label="Code">
+    <div class="install"><code>npm i github:jawadjalal/composer</code><button class="tlink" type="button" id="copyi">Copy</button></div>
+    <div class="tabs">
+      <div class="seg" id="tabs" role="tablist"><span class="thumb"></span><button type="button" role="tab" data-tab="html" aria-pressed="true">HTML</button><button type="button" role="tab" data-tab="react" aria-pressed="false">React</button><button type="button" role="tab" data-tab="payload" aria-pressed="false">Payload</button></div>
+      <span class="sp"></span>
+      <button class="paper" type="button" id="copy">copy code</button>
+    </div>
+    <div class="file" id="fname"></div>
+    <pre class="src" id="src" tabindex="0"></pre>
+    <div class="files">Kit files: <a href="kit/composer-kit.js" download>composer-kit.js</a><a href="kit/composer-kit.css" download>composer-kit.css</a><a href="kit/composer-kit.d.ts" download>composer-kit.d.ts</a><a href="kit/README.md" download>README.md</a></div>
+    <div class="files"><span>For React and Next.js: a typed component with a headless core and an AI SDK adapter, one shadcn command to install. <a href="/composer/docs">Read the docs</a></span></div>
+  </section>
+  <section class="film" aria-label="The film">
+    <video src="media/composer-film-16x9.mp4" autoplay muted loop playsinline preload="metadata"></video>
+    <p>The React composer in a create-t3-app. A task with an @security mention is sent, and the same send box turns to Stop. The Captain plans, you approve, a swarm fans out, a second thought goes into the composer, and Stop ends the run. The model output is a real DeepSeek V4.1 Flash run on Morph, replayed at the speed it streamed; the agents are simulated. The app is <a href="https://github.com/jawadjalal/composer/tree/main/examples/t3">examples/t3</a>, MIT.</p>
+  </section>
+  <footer class="foot">Simulation. The thread plays scripted demo data; no model is called and nothing you type leaves this page.</footer>
 </div>
 
-<script src="kit/composer-kit.js?v=50"></script>
+<script src="kit/composer-kit.js?v=61"></script>
 <script>
 const $ = s => document.querySelector(s);
-const slug = s => String(s).trim().toLowerCase().replace(/[^a-z0-9./_-]+/g, '-').replace(/^-|-$/g, '');
-const clone = o => JSON.parse(JSON.stringify(o));
 const escH = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const ICO = {
-  chev: '<svg class="cv" viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M1 3h2v1H1zM2 4h2v1H2zM3 5h2v1H3zM4 6h2v1H4zM5 5h2v1H5zM6 4h2v1H6zM7 3h2v1H7z"/></svg>',
-  check: '<svg class="ck" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M10 1h2v2h-2zM8 3h2v2H8zM6 5h2v2H6zM4 7h2v2H4zM2 5h2v2H2zM0 3h2v2H0z"/></svg>',
-  x: '<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M0 0h2v1h1v1h2V1h1V0h2v2H7v1H6v2h1v1h1v2H6V7H5V6H3v1H2v1H0V6h1V5h1V3H1V2H0z"/></svg>',
-  plus: '<svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M4 0h2v4h4v2H6v4H4V6H0V4h4z"/></svg>',
-};
-const MARKS = ['eye', 'nib', 'flask', 'bolt', 'lens', 'shield', 'leaf', 'cube'];
+const CHEV = '<svg class="cv" viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="M1 3h2v1H1zM2 4h2v1H2zM3 5h2v1H3zM4 6h2v1H4zM5 5h2v1H5zM6 4h2v1H6zM7 3h2v1H7z"/></svg>';
+const CHECK = '<svg class="ck" viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M10 1h2v2h-2zM8 3h2v2H8zM6 5h2v2H6zM4 7h2v2H4zM2 5h2v2H2zM0 3h2v2H0z"/></svg>';
 
-/* ---------- presets ---------- */
-const BASE = {
-  look: { theme: 'light', accent: '#2E5BFF', send: 'inline', density: 'regular', placeholder: 'Describe the task, @ to mention, / for skills', width: 720, radius: 12, glass: .6, depth: .6 },
-  trig: { mention: '@', skill: '/', mentionOn: true, skillOn: true },
-  agents: [],
-  people: [],
-  files: [{ label: 'src/Field.tsx' }, { label: 'src/menu.ts' }, { label: 'README.md' }],
+/* ---------- the config: the look you set, and the lists the demo runs on ---------- */
+const look = { theme: 'light', accent: '#2E5BFF', radius: 12 };
+const ACCENTS = ['#2E5BFF', '#111214', '#127A55', '#C2410C', '#0E7490'];
+const LISTS = {
+  mentions: { files: [{ id: 'src/Field.tsx', label: 'Field.tsx', desc: 'src' }, { id: 'src/menu.ts', label: 'menu.ts', desc: 'src' }, { id: 'README.md', label: 'README.md' }] },
   skills: [
-    { label: 'review', desc: 'Review the diff against the house rules', key: '⌘⇧R' }, { label: 'plan', desc: 'Write a plan before touching code', key: '⌘⇧P' },
-    { label: 'test', desc: 'Write the failing test first', key: '⌘⇧T' }, { label: 'ship', desc: 'Open a PR when the checks pass', key: '⌘⇧S' },
+    { id: 'review', desc: 'Review the diff against the house rules', shortcut: '⌘⇧R' }, { id: 'plan', desc: 'Write a plan before touching code', shortcut: '⌘⇧P' },
+    { id: 'test', desc: 'Write the failing test first', shortcut: '⌘⇧T' }, { id: 'ship', desc: 'Open a PR when the checks pass', shortcut: '⌘⇧S' },
   ],
-  att: { image: true, file: true, log: true, logLines: 30, recording: true, maxMB: 25 },
-  show: { plus: true, model: true, ping: false, context: true, voice: true, queue: true, questions: true, captain: true, meter: true },
-  cap: { size: '12', autonomy: 'risk', budget: '2', density: 'standard', look: 'compass', types: { review: true, tests: true, build: true, research: true, security: true, docs: true, design: true, ship: false } },
-  ping: { send: true, queue: true, steer: true, notify: true },
-  models: [
-    { label: 'Opus 5.5', provider: 'Anthropic', desc: 'Hard, long tasks', context: '1M' },
-    { label: 'Sonnet 5.5', provider: 'Anthropic', desc: 'Fast and capable', context: '1M' },
-    { label: 'Haiku 5.5', provider: 'Anthropic', desc: 'Quick edits', context: '200K' },
-    { label: 'GPT-5', provider: 'OpenAI', desc: 'A second opinion', context: '400K' },
-    { label: 'Gemini 2.5 Pro', provider: 'Google', desc: 'Long documents', context: '1M' },
-    { label: 'Grok 4', provider: 'xAI', desc: 'Live web context', context: '256K' },
-  ],
-  modelDefault: 'Opus 5.5',
-  modelOpt: { effort: true, custom: true, search: 'auto' },
-  voice: { live: false, demoText: 'Check why the field drops the first key after a paste, then add a test' },
-  ctx: { repo: true, branch: true, sandbox: false, target: false, sizes: { Small: true, Medium: true, Large: true }, sandboxDefault: 'Medium', targetDefault: 'Cloud' },
-  repos: [{ label: 'composer-kit' }, { label: 'web' }],
-  branches: [{ label: 'main' }, { label: 'fix/paste-keys' }, { label: 'feat/context-row' }],
-  conn: [
-    { label: 'GitHub', desc: 'Reads repos and pull requests', on: true, status: 'connected' },
-    { label: 'Linear', desc: 'Issues in Composer', on: true, status: 'connected' },
-    { label: 'Slack', desc: '#composer and DMs', on: false, status: 'auth' },
-    { label: 'Sentry', desc: 'Errors and traces', on: false, status: 'error', error: 'Token expired. Sign in again to read issues.', errorAction: 'Sign in' },
-  ],
+  model: { default: 'opus-5-5', options: [
+    { id: 'opus-5-5', label: 'Opus 5.5', provider: 'Anthropic' }, { id: 'sonnet-5-5', label: 'Sonnet 5.5', provider: 'Anthropic' },
+    { id: 'haiku-5-5', label: 'Haiku 5.5', provider: 'Anthropic' }, { id: 'gpt-5', label: 'GPT-5', provider: 'OpenAI' },
+    { id: 'gemini-2-5-pro', label: 'Gemini 2.5 Pro', provider: 'Google' }, { id: 'grok-4', label: 'Grok 4', provider: 'xAI' },
+  ] },
+  plus: { connectors: [
+    { id: 'github', label: 'GitHub', scope: 'Reads repos and pull requests', on: true },
+    { id: 'linear', label: 'Linear', scope: 'Issues in Composer', on: true },
+    { id: 'slack', label: 'Slack', scope: '#composer and DMs', status: 'auth' },
+    { id: 'sentry', label: 'Sentry', scope: 'Errors and traces', status: 'error', error: 'Token expired. Sign in again to read issues.', errorAction: 'Sign in' },
+  ] },
 };
-const P = over => Object.assign(clone(BASE), over);
-const NOCAP = { ...BASE.show, captain: false };
-const PRESETS = {
-  captain: { name: 'Captain', desc: 'One lead, a swarm of twelve', st: P({}) },
-  mission: { name: 'Mission', desc: 'Mission control: dark, 24 agents, full send', st: P({
-    look: { ...BASE.look, theme: 'dark', accent: '#C98A0B', density: 'compact', send: 'notch', placeholder: 'Give the Captain a mission. @ an agent, / for a play', width: 780, radius: 4, glass: .2, depth: .85 },
-    skills: [{ label: 'sweep', desc: 'Every agent checks its lane again', key: '⌘⇧W' }, { label: 'freeze', desc: 'Hold all writes until you say', key: '⌘⇧F' }, { label: 'ship', desc: 'Merge and deploy when green', key: '⌘⇧S' }, { label: 'postmortem', desc: 'What failed and why', key: '⌘⇧M' }],
-    ctx: { ...BASE.ctx, sandbox: true, target: true, sandboxDefault: 'Large' },
-    cap: { size: '24', autonomy: 'full', budget: '5', density: 'mission', look: 'compass', types: { review: true, tests: true, build: true, research: true, security: true, docs: true, design: true, ship: true } } }) },
-  calm: { name: 'Calm', desc: 'Warm and roomy, asks first', st: P({
-    look: { ...BASE.look, accent: '#C2410C', send: 'round', placeholder: 'What should we work on?', width: 680, radius: 20, glass: .85, depth: .25 },
-    show: { ...BASE.show, context: false },
-    skills: [{ label: 'plan', desc: 'Talk it through before any code' }, { label: 'review', desc: 'A second read, gently' }],
-    cap: { size: '6', autonomy: 'ask', budget: '1', density: 'calm', look: 'model', types: { review: true, tests: true, build: true, research: true, security: false, docs: true, design: true, ship: false } } }) },
-  editor: { name: 'Editor', desc: 'Code first, one agent, handoffs', st: P({
-    look: { ...BASE.look, theme: 'dark', accent: '#0E7490', density: 'compact', placeholder: 'Edit, fix or explain. @ a file, / for a command', width: 760, radius: 8, glass: .4, depth: .7 },
-    show: NOCAP,
-    files: [{ label: 'src/Field.tsx' }, { label: 'src/caret.ts' }, { label: 'src/menu.ts' }, { label: 'test/field.test.ts' }],
-    skills: [{ label: 'fix', desc: 'Find the bug and patch it', key: '⌘K F' }, { label: 'explain', desc: 'What this code does', key: '⌘K E' }, { label: 'test', desc: 'Write the failing test first', key: '⌘K T' }, { label: 'review', desc: 'Hand it to the review agent', key: '⌘K R' }],
-    ctx: { ...BASE.ctx, target: true, targetDefault: 'Local' } }) },
-  minimal: { name: 'Minimal', desc: 'A box and a send button', st: P({
-    look: { ...BASE.look, accent: '#111214', send: 'round', placeholder: 'Ask anything', width: 640, radius: 12, glass: 0, depth: .15 },
-    trig: { mention: '@', skill: '/', mentionOn: false, skillOn: false }, agents: [], people: [], files: [], skills: [],
-    att: { image: true, file: true, log: false, logLines: 30, recording: false, maxMB: 25 },
-    show: { plus: true, model: false, ping: false, context: false, voice: false, queue: true, questions: false, captain: false, meter: false }, conn: [] }) },
-  dense: { name: 'Dense', desc: 'Every part, small and tight', st: P({
-    look: { ...BASE.look, density: 'compact', placeholder: 'Task, @ to mention, / for skills', width: 840, radius: 6, glass: .3, depth: .5 },
-    ctx: { ...BASE.ctx, sandbox: true, target: true },
-    cap: { ...BASE.cap, size: '24', budget: '5' } }) },
-  support: { name: 'Support', desc: 'Teammates and macros', st: P({
-    look: { ...BASE.look, accent: '#127A55', placeholder: 'Reply to the customer, @ to mention, / for a macro', radius: 10, glass: .3, depth: .4 },
-    agents: [], files: [], people: [{ label: 'Sam Ortiz', desc: 'Billing' }, { label: 'Priya Nair', desc: 'Tier 2' }, { label: 'Lee Chen', desc: 'Engineering on call' }],
-    skills: [{ label: 'refund', desc: 'Start a refund with the right reason code' }, { label: 'escalate', desc: 'Hand to tier 2 with a summary' }, { label: 'sorry', desc: 'The apology macro, in our voice' }],
-    att: { image: true, file: true, log: false, logLines: 30, recording: false, maxMB: 10 },
-    show: { plus: true, model: false, ping: false, context: false, voice: false, queue: false, questions: false, captain: false, meter: false },
-    conn: [{ label: 'Zendesk', desc: 'The ticket and its history', on: true, status: 'connected' }, { label: 'Stripe', desc: 'Charges for this customer', on: false, status: 'auth' }] }) },
-};
+const config = () => ({ look: { ...look }, ...LISTS });
 
-/* ---------- state to config ---------- */
-const SIZES = { Small: '2 CPU', Medium: '4 CPU', Large: '8 CPU' };
-function toConfig(st) {
-  const L = st.look, T = st.trig, S = st.show;
-  const cfg = { look: { ...L } };
-  cfg.triggers = { mention: T.mentionOn ? T.mention : false, skill: T.skillOn ? T.skill : false };
-  cfg.mentions = T.mentionOn ? {
-    agents: st.agents.filter(a => a.label.trim()).map(a => ({ id: slug(a.label), label: a.label.trim(), desc: a.desc, glyph: a.glyph, status: a.running ? 'running' : 'idle', meta: a.running ? 'working' : 'idle' })),
-    people: st.people.filter(a => a.label.trim()).map(a => { const h = slug(a.label.split(' ')[0]); return { id: h, label: a.label.trim(), desc: a.desc, meta: '@' + h }; }),
-    files: st.files.filter(f => f.label.trim()).map(f => { const p = f.label.trim(), i = p.lastIndexOf('/'); return i > 0 ? { id: p, label: p.slice(i + 1), desc: p.slice(0, i) } : { id: p, label: p }; }),
-  } : { agents: [], people: [], files: [] };
-  cfg.skills = T.skillOn ? st.skills.filter(s => s.label.trim()).map(s => ({ id: slug(s.label.replace(/^\//, '')), desc: s.desc, ...(s.key ? { shortcut: s.key } : {}) })) : [];
-  const A = st.att;
-  cfg.attachments = { image: A.image, file: A.file, log: A.log ? { minLines: +A.logLines || 30 } : false, recording: A.recording, maxMB: +A.maxMB || 25 };
-  const modes = ['send', 'queue', 'steer', 'notify'].filter(m => st.ping[m]);
-  cfg.ping = S.ping && modes.length ? { modes } : false;
-  const models = st.models.filter(m => m.label.trim()).map(m => ({ id: slug(m.label), label: m.label.trim(), provider: (m.provider || '').trim() || undefined, desc: m.desc, context: m.context, price: m.price }));
-  const def = models.find(m => m.label === st.modelDefault) || models[0], MO = st.modelOpt;
-  cfg.model = S.model && models.length ? { options: models, default: def.id, effort: MO.effort ? ['low', 'medium', 'high'] : undefined, defaultEffort: MO.effort ? 'medium' : undefined,
-    custom: MO.custom, search: MO.search === 'auto' ? undefined : MO.search === 'on' } : false;
-  cfg.voice = !!S.voice;
-  cfg.queue = !!S.queue;
-  cfg.questions = !!S.questions;
-  const ctx = [], C = st.ctx;
-  if (S.context) {
-    const opt = l => l.filter(x => x.label.trim()).map(x => ({ id: x.label.trim(), label: x.label.trim() }));
-    if (C.repo && opt(st.repos).length) ctx.push({ id: 'repo', label: 'Repo', heading: 'Repo', options: opt(st.repos) });
-    if (C.branch && opt(st.branches).length) ctx.push({ id: 'branch', label: 'Branch', heading: 'Branch', options: opt(st.branches) });
-    const sizes = Object.keys(SIZES).filter(k => C.sizes[k]);
-    if (C.sandbox && sizes.length) ctx.push({ id: 'sandbox', label: 'Sandbox', heading: 'Sandbox', align: 'end', hideNarrow: true, default: sizes.includes(C.sandboxDefault) ? C.sandboxDefault : sizes[0], options: sizes.map(k => ({ id: k, label: k + ' sandbox', desc: SIZES[k] })) });
-    if (C.target) ctx.push({ id: 'target', label: 'Run on', heading: 'Run on', align: 'end', hideNarrow: true, default: C.targetDefault, options: [{ id: 'Local', label: 'Local', desc: 'This machine' }, { id: 'Cloud', label: 'Cloud', desc: 'A fresh sandbox per task' }] });
-  }
-  cfg.context = ctx;
-  const conns = st.conn.filter(c => c.label.trim()).map(c => ({ id: slug(c.label), label: c.label.trim(), scope: c.desc, status: c.status || 'connected', on: !!c.on, ...(c.error ? { error: c.error } : {}), ...(c.errorAction ? { errorAction: c.errorAction } : {}) }));
-  cfg.plus = S.plus ? { connectors: conns } : false;
-  const K = st.cap, TY = Object.keys(K.types).filter(k => K.types[k]);
-  cfg.captain = S.captain ? { sizes: [6, 12, 24, 200, 1000], size: +K.size, autonomy: K.autonomy, budget: +K.budget, types: TY.length ? TY : ['build'] } : false;
-  cfg.meter = S.meter ? {} : false;
-  // with the Captain leading, @ reaches the whole swarm or one agent by number
-  if (S.captain && T.mentionOn) {
-    const lanes = swarmPlan(+K.size, cfg.captain.types);
-    cfg.mentions.agents = [{ id: 'swarm', label: 'swarm', desc: `All ${K.size} agents`, glyph: 'captain', color: 'currentColor' }]
-      .concat(lanes.flatMap(l => l.agents).slice(0, 24).map(a => ({ id: a.id, label: a.id, desc: `${TYPE(a.type).label}, ${a.lane}`, glyph: TYPE(a.type).glyph, color: TYPE(a.type).color })));
-  }
-  return cfg;
+/* ---------- the swarm the Captain runs: twelve agents across five lanes ---------- */
+const SIZE = 12, TYPES = ['build', 'design', 'tests', 'review', 'docs', 'research', 'security'];
+const TYPE = t => (window.ComposerKit && ComposerKit.types[t]) || { label: t, glyph: 'cube', color: '#6B6F77' };
+const LANES = [
+  { title: 'Move every colour to tokens', type: 'build', file: 'src/theme/tokens.ts', w: 2 },
+  { title: 'Dark pass on the nine settings screens', type: 'design', file: 'src/settings/Billing.tsx', w: 4 },
+  { title: 'Screenshot tests per screen', type: 'tests', file: 'src/settings/Billing.tsx', w: 3 },
+  { title: 'Contrast and focus audit', type: 'review', file: 'src/ui/Button.tsx', w: 2 },
+  { title: 'Docs and the changelog', type: 'docs', file: 'docs/theming.md', w: 1 },
+];
+function swarmPlan(n) {
+  const W = LANES.reduce((a, l) => a + l.w, 0);
+  const counts = LANES.map(l => Math.max(1, Math.floor(n * l.w / W)));
+  let i = 0; while (counts.reduce((a, b) => a + b, 0) < n) counts[(i++ % 3) + 1]++;
+  while (counts.reduce((a, b) => a + b, 0) > n) { const j = counts.indexOf(Math.max(...counts)); counts[j]--; }
+  let id = 0;
+  return LANES.map((l, li) => ({ title: l.title, type: l.type, file: l.file, agents: Array.from({ length: counts[li] }, (_, k) => {
+    id++;
+    return { id: 'agent-' + id, type: l.type, lane: l.title.toLowerCase(), ms: 1500 + ((id * 977) % 2300) + li * 260, ...(li === 2 && k === 1 ? { fail: true, retryMs: 1000, ms2: 1100 } : {}) };
+  }) })).filter(l => l.agents.length);
+}
+// with the Captain on, @ reaches the whole swarm or one agent by number
+const swarmMentions = () => [{ id: 'swarm', label: 'swarm', desc: `All ${SIZE} agents`, glyph: 'captain', color: 'currentColor' }]
+  .concat(swarmPlan(SIZE).flatMap(l => l.agents).map(a => ({ id: a.id, label: a.id, desc: `${TYPE(a.type).label}, ${a.lane}`, glyph: TYPE(a.type).glyph, color: TYPE(a.type).color })));
+const CAPTAIN = { label: 'Captain', type: 'captain', id: 'captain' };
+const TASK = 'Ship dark mode for the settings pages, with tests, an accessibility pass and docs.';
+const THINK = 'Settings is nine screens on one token file, so most of dark mode is token work. Each screen still needs a pass and a screenshot test. The risk is the shared Button: two screens override its colours, so the audit should look there first. I will split this into lanes and keep writes behind the tests.';
+function conflictOf(all, n) {
+  const d = all.find(a => a.type === 'design') || all[1] || all[0], r = all.find(a => a.type === 'review') || all[all.length - 1];
+  return { text: `Merging ${n} results. ${n - 1} merged cleanly.`, ms: 900, conflict: {
+    text: `**${d.id}** and **${r.id}** changed \`Button.tsx\` two ways.`,
+    a: { id: d.id, type: d.type, note: 'keeps the brand blue, 3.9:1', start: 18, lines: ['background: var(--accent);', 'color: var(--on-accent);'] },
+    b: { id: r.id, type: r.type, note: 'passes contrast, 4.6:1', start: 18, lines: ['background: var(--accent-strong);', 'color: #FFFFFF;'] },
+    question: 'Which Button should win?',
+    options: [{ label: 'Contrast first', desc: `${r.id}, 4.6:1` }, { label: 'Brand blue', desc: `${d.id}, 3.9:1` }, { label: 'Both, behind a flag' }],
+    settled: a => `Kept ${a.option.label.toLowerCase()}. Re-ran the 3 Button tests, all passing.` } };
 }
 
-/* ---------- code ---------- */
+let ck = null, th = null, run = 0, capLive = null, lastPayload = null, tab = 'html';
+const modelLabel = p => { const o = LISTS.model.options, m = p && p.model && o.find(x => x.id === p.model.id); return (m || o[0]).label; };
+const who = p => ({ label: modelLabel(p), model: modelLabel(p) });
+
+async function playCaptain(my, said) {
+  const live = () => my === run, plan = swarmPlan(SIZE), all = plan.flatMap(l => l.agents);
+  if (!said) th.user(TASK);
+  ck.setBusy(true);
+  const cap = th.agent(CAPTAIN); capLive = { turn: cap, plan };
+  await cap.reason(THINK, { ms: 2400, cps: 170 }); if (!live()) return;
+  await cap.say(`Here is the plan: ${plan.length} tasks across ${SIZE} agents.`, { cps: 120 }); if (!live()) return;
+  await cap.plan(plan, { density: 'standard' }); if (!live()) return;
+  await cap.swarm({ stagger: 60 }); if (!live()) return;
+  await cap.merge(conflictOf(all, SIZE)); if (!live()) return;
+  await cap.say('Dark mode is on `feat/dark-settings`: 9 screens, 31 screenshot tests passing, docs updated.', { cps: 120 }); if (!live()) return;
+  capLive = null; cap.done(); ck.finish();
+}
+const FIELD = ['function onPaste(e: ClipboardEvent) {', "  const text = e.clipboardData?.getData('text/plain') ?? '';", '  const sel = saveSelection(field);', '  removeToken(sel.anchorNode);', '  insertText(text);', '  restoreSelection(sel);', '}'];
+// what you send gets an answer: mid-run the Captain routes it; a new task runs the swarm; with the Captain off, one agent answers
+async function reply(p) {
+  if (p.mode === 'steer') {
+    if (!capLive) return;
+    const all = capLive.plan.flatMap(l => l.agents), at = (p.tokens || []).find(t => t.kind === 'agent');
+    const kw = [[/test|spec|snapshot/i, 'tests'], [/doc|readme|changelog/i, 'docs'], [/contrast|a11y|access|review|focus/i, 'review'], [/colou?r|token|theme/i, 'build'], [/screen|layout|spacing|design/i, 'design']];
+    const ty = (kw.find(([re]) => re.test(p.text)) || [])[1];
+    const to = at && at.id === 'swarm' ? null : at ? all.find(a => a.id === at.id) : all.find(a => a.type === ty) || all[0];
+    await th.handoff(CAPTAIN, to ? { id: to.id, label: to.id, type: to.type } : { id: 'swarm', label: 'every agent', type: 'captain' }, to ? `has it, ${to.lane}` : 'each lane checks it before merging');
+    return;
+  }
+  if (p.captain && !capLive) { playCaptain(++run, true); return; }
+  const my = run, a = th.agent(who(p)), tok = (p.tokens || []).find(x => x.kind === 'file');
+  await a.think(800); if (my !== run) return;
+  if (tok) { await a.tool({ kind: 'read', target: tok.id, ms: 600, body: { start: 112, lines: FIELD, count: '7 lines' } }); if (my !== run) return; }
+  const n = (p.attachments || []).length;
+  await a.say(p.queued ? 'Picked this up from the queue. ' + (tok ? `I read \`${tok.id}\` and can make the change now.` : 'On it now.')
+    : n ? `I have the ${n === 1 ? 'file' : n + ' files'}. ` + (tok ? `With \`${tok.id}\` open, I can make the change.` : 'Tell me what to change and I will.')
+    : tok ? `I read \`${tok.id}\`. Want me to make the change?` : 'This is the playground, so the replies are canned, but every part of the composer is real. Turn the Captain on and send a task to watch it plan and fan out.'); if (my !== run) return;
+  a.done(); ck.finish();
+}
+
+/* ---------- every state, scripted: the picker and ?state= show any one of them ---------- */
+const FIX = [['empty', 'Empty'], ['thinking', 'Thinking'], ['planning', 'Planning'], ['delegating', 'Delegating'], ['waiting', 'Waiting on agents'], ['reviewing', 'Reviewing'],
+  ['done', 'Done'], ['error', 'Error and retry'], ['queued', 'Queued'], ['conflict', 'Conflict'], ['offline', 'Offline']];
+const flags = { offline: false, paused: false };
+const enter = () => ck.el.querySelector('.ck-field').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+function calm() { th.clear(); ck.finish(); ck.clearQueue(); capLive = null; ck.setOffline(false); ck.setDisabled(false); flags.offline = flags.paused = false; ck.clear(); ck.setCaptain(true); }
+async function fixture(k) {
+  const my = ++run, live = () => my === run;
+  calm();
+  const lanes = (ms, fail) => swarmPlan(SIZE).map(l => ({ ...l, agents: l.agents.map(a => ({ ...a, ms: ms === Infinity ? 1e9 : ms + (a.ms % 600), fail: !!(fail && a.fail) })) }));
+  const lead = async () => { th.user(TASK); ck.setBusy(true); const c = th.agent(CAPTAIN); await c.reason(THINK, { ms: 200, cps: 4000 }); await c.say(`Here is the plan: ${LANES.length} tasks across ${SIZE} agents.`, { cps: 2000 }); return c; };
+  if (k === 'empty') return;
+  if (k === 'thinking') { th.user(TASK); ck.setBusy(true); th.agent(CAPTAIN).reason(THINK, { ms: 1e9, cps: 26 }); return; }
+  if (k === 'error') {
+    th.user('Run the field tests before we merge.'); ck.setBusy(true); const a = th.agent(who());
+    await a.tool({ kind: 'run', target: 'pnpm test field', ms: 300, body: { status: 'exited', lines: ['$ vitest run field', 'Worker 2 exited unexpectedly (SIGKILL)'] } }); if (!live()) return;
+    a.fail('The test runner was killed before it finished. Nothing was changed.', { after: 'The test runner was killed once. Retried.' }); return;
+  }
+  if (k === 'queued') {
+    ck.setCaptain(false);
+    th.user('The first key after a paste goes missing in Field.tsx. Can you find out why?'); ck.setBusy(true); th.agent(who()).think(1e9);
+    for (const t of ['Also add a test for IME input', 'Then open a PR against main']) { ck.insertText(t); enter(); await new Promise(r => setTimeout(r, 450)); if (!live()) return; }
+    return;
+  }
+  if (k === 'offline') { th.user(TASK); ck.setOffline(true); flags.offline = true; ck.insertText('Pause the docs lane until I am back'); return; }
+  const c = await lead(); if (!live()) return;
+  if (k === 'planning' || k === 'delegating' || k === 'waiting') {
+    await c.plan(lanes(Infinity), { density: 'standard' }); if (!live()) return;
+    if (k === 'delegating') c.state('delegating');
+    if (k === 'waiting') c.swarm();
+    return;
+  }
+  const plan = lanes(250, k === 'conflict');
+  await c.plan(plan, { density: 'standard' }); if (!live()) return;
+  await c.swarm({ stagger: 20 }); if (!live()) return;
+  if (k === 'reviewing') return;
+  if (k === 'conflict') { c.merge(conflictOf(plan.flatMap(l => l.agents), SIZE)); return; }
+  await c.merge({ text: `Merging ${SIZE} results. All merged cleanly.`, ms: 300 }); if (!live()) return;
+  await c.say('Dark mode is on `feat/dark-settings`: 9 screens, 31 screenshot tests passing.', { cps: 2000 }); if (!live()) return;
+  c.done(); ck.finish();
+}
+// the composer's own edge cases sit in the same picker
+const LONG = 'The paste handler drops the first key when the field is empty and a token was just removed. It looks like the selection is restored to the old token node after it is detached, so the next keydown lands on nothing.\n\nSteps: type @Fie, pick Field.tsx, press Backspace twice, then paste a short string and type one letter. Expected: the letter appears after the paste. Actual: it is swallowed, and the caret jumps to the start.\n\nI checked Safari and Chrome; both do it. Firefox does not. The fix is probably to place the caret against a fresh text node after removeTok, and to cover it with a test that pastes, removes and types in that order.';
+const CST = [
+  ['busy', 'Working', () => { ck.setBusy(true, 12000); ck.focus(); }],
+  ['offline', 'Offline', () => { flags.offline = !flags.offline; ck.setOffline(flags.offline); }],
+  ['limit', 'Rate limited', () => ck.limit(15)],
+  ['fail', 'Failed upload', () => ck.attach({ kind: 'file', name: 'design-review.pdf', size: '2.4 MB', fail: 1 })],
+  ['big', 'File too large', () => ck.attach({ kind: 'file', name: 'screen-recording.mov', bytes: 48.2e6 })],
+  ['many', 'Many files', () => ['Field.tsx', 'menu.ts', 'trace.log', 'before.png', 'after.png', 'notes.md', 'spec.pdf'].forEach((n, i) => setTimeout(() => ck.attach({ kind: n.endsWith('.log') ? 'log' : 'file', name: n, size: (12 + i * 37) + ' KB', first: 'TypeError: cannot read selection' }), i * 70))],
+  ['long', 'Long text', () => ck.insertText(LONG)],
+  ['paused', 'Paused', () => { flags.paused = !flags.paused; ck.setDisabled(flags.paused, 'Paused while the workspace syncs. Your draft is safe.'); }],
+];
+let fixOn = null;
+function showState(v) {
+  fixOn = v; rollText($('#spick .v'), (FIX.find(f => f[0] === v) || [0, 'Try a state'])[1]);
+  try { const u = new URL(location.href); u.searchParams.set('state', v); history.replaceState(null, '', u); } catch (e) {}
+  fixture(v);
+}
+
+/* ---------- a dropdown: grouped, a check on the current value, arrow keys, Enter, Escape ---------- */
+let openPop = null;
+function closePop() { if (openPop) { openPop.el.remove(); openPop.btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('keydown', openPop.keys, true); openPop = null; } }
+document.addEventListener('mousedown', e => { if (openPop && !openPop.el.contains(e.target) && !openPop.btn.contains(e.target)) closePop(); });
+function dropdown(btn, groups, value, onPick) {
+  if (openPop && openPop.btn === btn) { closePop(); return; }
+  closePop();
+  const m = document.createElement('div'); m.className = 'ddm'; m.setAttribute('role', 'listbox');
+  const flat = [];
+  groups.forEach(g => {
+    if (g.label) m.insertAdjacentHTML('beforeend', `<div class="gh">${escH(g.label)}</div>`);
+    g.items.forEach(it => { const i = flat.length; flat.push(it);
+      m.insertAdjacentHTML('beforeend', `<div class="o" role="option" data-i="${i}" aria-selected="${it.v === value}"><span>${escH(it.label)}</span>${it.d ? `<span class="d">${escH(it.d)}</span>` : ''}${it.v === value ? CHECK : ''}</div>`); });
+  });
+  let act = Math.max(0, flat.findIndex(x => x.v === value));
+  const paintA = () => m.querySelectorAll('.o').forEach((o, i) => o.classList.toggle('act', i === act));
+  m.addEventListener('mousemove', e => { const o = e.target.closest('.o'); if (o) { act = +o.dataset.i; paintA(); } });
+  m.addEventListener('mousedown', e => { const o = e.target.closest('.o'); if (o) { e.preventDefault(); onPick(flat[+o.dataset.i].v); closePop(); } });
+  document.body.appendChild(m); paintA(); btn.setAttribute('aria-expanded', 'true');
+  if (innerWidth <= 560) { m.classList.add('sheet'); m.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)' }); }
+  else {
+    const r = btn.getBoundingClientRect(), up = r.bottom + 6 + m.offsetHeight > innerHeight - 8 && r.top - m.offsetHeight - 6 > 8;
+    m.style.left = Math.min(r.left, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = (up ? r.top - 6 - m.offsetHeight : r.bottom + 6) + 'px';
+    m.style.transformOrigin = up ? 'bottom left' : 'top left';
+  }
+  const keys = e => {
+    if (e.key === 'ArrowDown') { act = (act + 1) % flat.length; paintA(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { act = (act - 1 + flat.length) % flat.length; paintA(); e.preventDefault(); }
+    else if (e.key === 'Enter') { onPick(flat[act].v); closePop(); e.preventDefault(); }
+    else if (e.key === 'Escape') { closePop(); e.preventDefault(); }
+  };
+  document.addEventListener('keydown', keys, true);
+  openPop = { el: m, btn, keys };
+}
+function rollText(el, text) {
+  if (el.textContent === text) return;
+  if (!el.animate) { el.textContent = text; return; }
+  el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0 }], { duration: 110, easing: 'ease-in' }).onfinish = () => {
+    el.textContent = text; el.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.3,1.35,.5,1)' });
+  };
+}
+const placeThumb = g => { const on = g.querySelector('button[aria-pressed="true"]'), t = g.querySelector('.thumb'); if (on && t && on.offsetWidth) { t.style.left = on.offsetLeft + 'px'; t.style.width = on.offsetWidth + 'px'; } };
+
+/* ---------- the code ---------- */
 function lit(v, ind = '') {
   const pad = ind + '  ';
-  if (v === null) return 'null';
   if (typeof v === 'string') return "'" + v.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-  if (typeof v !== 'object') return String(v);
+  if (typeof v !== 'object' || v === null) return String(v);
   if (Array.isArray(v)) {
     if (!v.length) return '[]';
     const parts = v.map(x => lit(x, pad)), one = '[' + parts.join(', ') + ']';
-    if (one.length + ind.length < 92 && !one.includes('\n')) return one;
+    if (one.length + ind.length < 92) return one;
     return '[\n' + parts.map(p => pad + p).join(',\n') + ',\n' + ind + ']';
   }
   const keys = Object.keys(v).filter(k => v[k] !== undefined);
@@ -564,9 +431,9 @@ function lit(v, ind = '') {
   return '{\n' + parts.map(p => pad + p).join(',\n') + ',\n' + ind + '}';
 }
 const indent = (s, n) => s.split('\n').map((l, i) => i ? ' '.repeat(n) + l : l).join('\n');
-function code(tab, cfg) {
-  const c = lit(cfg);
-  if (tab === 'config') return { name: 'composer.config.js', text: `// Every key is optional. Leave one out and the kit's default stays.\nexport const config = ${c};` };
+function code() {
+  const c = lit({ look: { ...look }, mentions: LISTS.mentions, skills: LISTS.skills.map(({ shortcut, ...s }) => s), model: { options: LISTS.model.options.slice(0, 4) } });
+  if (tab === 'payload') return { name: 'what submit hands you', text: JSON.stringify(lastPayload || ck.payload(), null, 2) };
   if (tab === 'react') return { name: 'Composer.tsx', text:
 `// npm i github:jawadjalal/composer
 import { useEffect, useRef } from 'react';
@@ -588,7 +455,7 @@ export function Composer({ onSubmit, reply }: {
 
   useEffect(() => {
     const kit = window.ComposerKit;
-    const thread = kit.thread(threadEl.current!, { theme: config.look?.theme${cfg.captain ? `, density: '${st.cap.density}'` : ''} });
+    const thread = kit.thread(threadEl.current!, { theme: config.look?.theme });
     const composer = kit.create(composerEl.current!, { ...config, runFor: 0 });
     thread.bind(composer, p => handlers.current.reply?.(p, thread, composer));
     composer.on('submit', p => handlers.current.onSubmit(p));
@@ -602,7 +469,6 @@ export function Composer({ onSubmit, reply }: {
     </div>
   );
 }` };
-  if (tab === 'payload') return { name: 'what submit hands you', text: JSON.stringify(lastPayload || ck.payload(), null, 2) };
   return { name: 'index.html', text:
 `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
 <link rel="stylesheet" href="composer-kit.css">
@@ -613,7 +479,7 @@ export function Composer({ onSubmit, reply }: {
 <script>
   const composer = ComposerKit.create('#composer', ${indent(c, 2)});
 
-  // text, tokens, attachments, who it is for and how they get it
+  // text, tokens, attachments, the model and whether the Captain leads
   composer.on('submit', payload => {
     fetch('/api/agent', { method: 'POST', body: JSON.stringify(payload) });
   });
@@ -627,553 +493,39 @@ function paint(text) {
     return esc(l).replace(/('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g, '<span class="s">$1</span>');
   }).join('\n');
 }
+function show() { const c = code(); $('#fname').textContent = c.name; $('#src').innerHTML = paint(c.text); $('#src').dataset.raw = c.text; }
 
-/* ---------- small parts: segmented, switch, dropdown, list, glyph picker ---------- */
-let st = null, preset = 'captain';
-const get = path => path.split('.').reduce((o, k) => o[k], st);
-function set(path, v, soft) { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], st)[last] = v; preset = null; markPreset(); changed(soft); }
-const seg = (path, opts) => `<div class="seg" data-seg="${path}"><span class="thumb"></span>${opts.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
-function placeThumb(g) {
-  const on = g.querySelector('button[aria-pressed="true"]'), th = g.querySelector('.thumb');
-  if (!on || !th || !on.offsetWidth) return; th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px';
+/* ---------- the look ---------- */
+function pageTheme() { document.documentElement.dataset.theme = look.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : look.theme; }
+function syncLook() {
+  $('#theme').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === look.theme))); placeThumb($('#theme'));
+  $('#accents').querySelectorAll('[data-accent]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.accent === look.accent)));
+  const r = $('#radius'); r.value = look.radius; r.style.setProperty('--p', (look.radius / 22 * 100) + '%'); $('#radiusv').textContent = look.radius + 'px';
 }
-const sw = (path, label, aside = '') => `<div class="tog" data-tog="${path}"><span class="t">${label}</span>${aside}<button class="sw" type="button" role="switch" aria-checked="false" aria-label="${escH(label)}"></button></div>`;
-const dd = (path, label) => `<div class="row"><span class="lab">${label}</span><button class="dd" type="button" data-dd="${path}" aria-haspopup="listbox" aria-expanded="false"><span class="v"></span>${ICO.chev}</button></div>`;
+function setLook(k, v) { look[k] = v; pageTheme(); ck.look({ [k]: v }); if (k === 'theme') th.setTheme(v); syncLook(); show(); }
+$('#accents').innerHTML = ACCENTS.map(a => `<button type="button" class="swt" data-accent="${a}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('');
+$('#theme').querySelectorAll('button').forEach(b => b.onclick = () => setLook('theme', b.dataset.v));
+$('#accents').querySelectorAll('[data-accent]').forEach(b => b.onclick = () => setLook('accent', b.dataset.accent));
+$('#radius').oninput = e => setLook('radius', +e.target.value);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (look.theme === 'auto') pageTheme(); });
 
-let openPop = null;
-function closePop() { if (openPop) { openPop.el.remove(); if (openPop.btn) openPop.btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('keydown', openPop.keys, true); openPop = null; } }
-document.addEventListener('mousedown', e => { if (openPop && !openPop.el.contains(e.target) && e.target.closest('[data-dd],.mk') !== openPop.btn) closePop(); });
-// a dropdown: grouped and indented, a check on the current value, arrow keys, Enter, Escape
-function dropdown(btn, groups, value, onPick) {
-  if (openPop && openPop.btn === btn) { closePop(); return; }
-  closePop();
-  const m = document.createElement('div'); m.className = 'ddm'; m.setAttribute('role', 'listbox');
-  const flat = [];
-  groups.forEach(g => {
-    if (g.label) m.insertAdjacentHTML('beforeend', `<div class="gh">${escH(g.label)}</div>`);
-    g.items.forEach(it => { const i = flat.length; flat.push(it);
-      m.insertAdjacentHTML('beforeend', `<div class="o" role="option" data-i="${i}" aria-selected="${it.v === value}">${it.k ? `<span class="k">${escH(it.k)}</span>` : ''}<span>${escH(it.label)}</span>${it.d ? `<span class="d">${escH(it.d)}</span>` : ''}${it.v === value ? ICO.check : ''}</div>`); });
-  });
-  let act = Math.max(0, flat.findIndex(x => x.v === value));
-  const paintA = () => m.querySelectorAll('.o').forEach((o, i) => o.classList.toggle('act', i === act));
-  m.addEventListener('mousemove', e => { const o = e.target.closest('.o'); if (o) { act = +o.dataset.i; paintA(); } });
-  m.addEventListener('mousedown', e => { const o = e.target.closest('.o'); if (o) { e.preventDefault(); onPick(flat[+o.dataset.i].v); closePop(); } });
-  document.body.appendChild(m); paintA();
-  // phones: the list rises from the bottom edge instead of hanging off the button
-  if (innerWidth <= 560) { m.classList.add('sheet'); btn.setAttribute('aria-expanded', 'true'); m.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1)' }); }
-  const r = btn.getBoundingClientRect();
-  if (m.classList.contains('sheet')) {} else {
-  const up = r.bottom + 6 + m.offsetHeight > innerHeight - 8 && r.top - m.offsetHeight - 6 > 8;
-  m.style.left = Math.min(r.left, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = (up ? r.top - 6 - m.offsetHeight : r.bottom + 6) + 'px';
-  m.style.transformOrigin = up ? 'bottom left' : 'top left';
-  btn.setAttribute('aria-expanded', 'true'); }
-  const keys = e => {
-    if (e.key === 'ArrowDown') { act = (act + 1) % flat.length; paintA(); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { act = (act - 1 + flat.length) % flat.length; paintA(); e.preventDefault(); }
-    else if (e.key === 'Enter') { onPick(flat[act].v); closePop(); e.preventDefault(); }
-    else if (e.key === 'Escape') { closePop(); e.preventDefault(); }
-  };
-  document.addEventListener('keydown', keys, true);
-  openPop = { el: m, btn, keys };
-}
-function rollText(el, text) {
-  if (el.textContent === text) return;
-  if (!el.dataset.ready || !el.animate) { el.textContent = text; el.dataset.ready = 1; return; }
-  el.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0 }], { duration: 110, easing: 'ease-in' }).onfinish = () => {
-    el.textContent = text; el.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.3,1.35,.5,1)' });
-  };
-}
+/* ---------- boot ---------- */
+th = ComposerKit.thread('#thread', { theme: look.theme, agent: { label: 'Agent' }, empty: 'Nothing here yet. Describe a task below; the Captain plans it and hands it to a swarm.' });
+const base = config();
+ck = ComposerKit.create('#composer', { ...base, mentions: { ...base.mentions, agents: swarmMentions() }, runFor: 0 });
+ck.on('submit', p => { lastPayload = p; if (tab === 'payload') show(); });
+ck.on('change', () => { if (tab === 'payload' && !lastPayload) show(); });
+ck.on('stop', () => { capLive = null; });
+th.bind(ck, reply);
 
-// list editors
-const LISTS = {
-  agents: { fields: [['label', 'Name'], ['desc', 'What it does']], mark: true, work: true, blank: () => ({ label: '', desc: '', glyph: MARKS[st.agents.length % MARKS.length], running: false }), add: 'Add agent' },
-  people: { fields: [['label', 'Name'], ['desc', 'Role']], blank: () => ({ label: '', desc: '' }), add: 'Add person' },
-  files: { fields: [['label', 'path/to/file']], blank: () => ({ label: '' }), add: 'Add file' },
-  skills: { fields: [['label', 'name'], ['desc', 'What it does']], blank: () => ({ label: '', desc: '' }), add: 'Add skill' },
-  models: { fields: [['label', 'Model'], ['provider', 'Provider']], blank: () => ({ label: '', provider: '', desc: '' }), add: 'Add model' },
-  repos: { fields: [['label', 'repo']], blank: () => ({ label: '' }), add: 'Add repo' },
-  branches: { fields: [['label', 'branch']], blank: () => ({ label: '' }), add: 'Add branch' },
-  conn: { fields: [['label', 'Name']], on: true, status: true, blank: () => ({ label: '', desc: '', on: true, status: 'connected' }), add: 'Add connector' },
-};
-const STATUS = { connected: 'connected', auth: 'needs sign-in', error: 'error' };
-const agentMark = (a, i) => ComposerKit.mark({ id: slug(a.label) || 'a' + i, label: a.label, glyph: a.glyph, status: a.running ? 'running' : 'idle', kind: 'agent' }, 16);
-function listHTML(key) {
-  return `<div class="list" data-list="${key}">${st[key].map((it, i) => itemHTML(key, it, i)).join('')}<button class="add" type="button" data-add="${key}">${ICO.plus}${LISTS[key].add}</button></div>`;
-}
-function itemHTML(key, it, i) {
-  const L = LISTS[key];
-  const fields = L.fields.map(([f, ph], j) => `<input class="field${j ? ' d' : ''}" data-f="${f}" value="${escH(it[f] || '')}" placeholder="${ph}" spellcheck="false" aria-label="${ph}">`).join('');
-  const tail = (L.work ? `<button class="wk" type="button" data-work aria-pressed="${!!it.running}">${it.running ? 'working' : 'idle'}</button>` : '') +
-    (L.status ? `<button class="cyc" type="button" data-cyc data-s="${it.status || 'connected'}" aria-label="Status">${STATUS[it.status || 'connected']}</button>` : '') +
-    (L.on ? `<button class="sw" type="button" role="switch" data-on aria-checked="${!!it.on}" aria-label="On"></button>` : '') +
-    (key === 'models' && it.label && it.label === st.modelDefault ? '<span class="dflt">default</span>' : `<button class="icon-btn" type="button" data-rm aria-label="Remove">${ICO.x}</button>`);
-  const bm = key === 'models' || key === 'conn';
-  return `<div class="item" data-i="${i}"${L.mark ? '' : ` style="grid-template-columns:${bm ? '14px ' : ''}1fr auto"`}>${L.mark ? `<button class="mk" type="button" data-mk="${i}" aria-label="Choose a mark">${agentMark(it, i)}</button>` : ''}${bm ? `<span class="bmk">${ComposerKit.brand(((it.provider || '') + ' ' + (it.label || '')).trim())}</span>` : ''}<div class="two">${fields}</div><div class="ix">${tail}</div></div>`;
-}
-function wireList(root) {
-  const key = root.dataset.list, L = LISTS[key];
-  root.addEventListener('input', e => { const f = e.target.dataset.f; if (!f) return; const i = +e.target.closest('.item').dataset.i; st[key][i][f] = e.target.value; preset = null; markPreset();
-    if (L.mark) root.querySelector(`[data-mk="${i}"]`).innerHTML = agentMark(st[key][i], i);
-    if (key === 'models' || key === 'conn') { const it = st[key][i], m = e.target.closest('.item').querySelector('.bmk'); if (m) m.innerHTML = ComposerKit.brand(((it.provider || '') + ' ' + (it.label || '')).trim()); }
-    if (key === 'models') sync(); changed(); });
-  root.addEventListener('click', e => {
-    const item = e.target.closest('.item'), i = item ? +item.dataset.i : -1;
-    if (e.target.closest('[data-add]')) { st[key].push(L.blank()); redrawList(key, true); preset = null; markPreset(); changed(); return; }
-    if (e.target.closest('[data-rm]')) { item.classList.add('out'); setTimeout(() => { st[key].splice(i, 1); redrawList(key); preset = null; markPreset(); changed(); }, 170); return; }
-    if (e.target.closest('[data-work]')) { const a = st[key][i]; a.running = !a.running; const b = e.target.closest('[data-work]'); b.setAttribute('aria-pressed', a.running); b.textContent = a.running ? 'working' : 'idle'; root.querySelector(`[data-mk="${i}"]`).innerHTML = agentMark(a, i); preset = null; markPreset(); changed(); return; }
-    if (e.target.closest('[data-cyc]')) { const b = e.target.closest('[data-cyc]'), a = st[key][i], ks = Object.keys(STATUS); a.status = ks[(ks.indexOf(a.status || 'connected') + 1) % ks.length]; b.dataset.s = a.status; rollText(b, STATUS[a.status]); preset = null; markPreset(); changed(); return; }
-    if (e.target.closest('[data-on]')) { const s = e.target.closest('[data-on]'); st[key][i].on = !st[key][i].on; s.setAttribute('aria-checked', st[key][i].on); preset = null; markPreset(); changed(); return; }
-    const mk = e.target.closest('[data-mk]'); if (mk) glyphPicker(mk, key, i);
-  });
-}
-function redrawList(key, focusLast) {
-  const old = $(`[data-list="${key}"]`), wrap = document.createElement('div'); wrap.innerHTML = listHTML(key);
-  const nu = wrap.firstElementChild; nu.querySelectorAll('.item').forEach((n, i) => { if (!(focusLast && i === st[key].length - 1)) n.style.animation = 'none'; });
-  old.replaceWith(nu); wireList(nu);
-  if (focusLast) { const items = nu.querySelectorAll('.item'), inp = items[items.length - 1].querySelector('input'); inp && inp.focus(); }
-}
-function glyphPicker(btn, key, i) {
-  if (openPop && openPop.btn === btn) { closePop(); return; }
-  closePop();
-  const a = st[key][i], m = document.createElement('div'); m.className = 'glyphs';
-  m.innerHTML = MARKS.map(g => `<button type="button" data-g="${g}" aria-label="${g}" aria-pressed="${a.glyph === g}">${ComposerKit.mark({ id: slug(a.label) || 'a' + i, glyph: g, kind: 'agent' }, 16)}</button>`).join('');
-  m.addEventListener('mousedown', e => { const b = e.target.closest('[data-g]'); if (!b) return; e.preventDefault(); a.glyph = b.dataset.g; btn.innerHTML = agentMark(a, i);
-    btn.animate && btn.animate([{ transform: 'scale(.7)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' }); preset = null; markPreset(); changed(); closePop(); });
-  document.body.appendChild(m);
-  const r = btn.getBoundingClientRect(); m.style.left = r.left + 'px'; m.style.top = (r.bottom + 6) + 'px';
-  openPop = { el: m, btn, keys: e => { if (e.key === 'Escape') closePop(); } }; document.addEventListener('keydown', openPop.keys, true);
-}
-
-/* ---------- the panel ---------- */
-const C = $('#controls');
-const sec = (title, note, body, first) => `<section class="sec${first ? ' first' : ''}"><h2>${title}${note ? `<span class="note">${note}</span>` : ''}</h2>${body}</section>`;
-const ACCENTS = ['#2E5BFF', '#111214', '#127A55', '#C2410C', '#0E7490'];
-const slider = (path, label, min, max, step, fmt) => `<div class="row"><span class="lab">${label}</span><div class="slider"><input type="range" min="${min}" max="${max}" step="${step}" data-range="${path}" aria-label="${label}"><span class="val" data-val="${path}" data-fmt="${fmt}"></span></div></div>`;
-const trigDD = path => `<button class="dd" type="button" data-dd="${path}" aria-haspopup="listbox" aria-expanded="false"><span class="v k"></span>${ICO.chev}</button>`;
-
-let ptab = 'look', ltab = 'models';
-const LT_NAMES = { skills: 'Skills', files: 'Files', models: 'Models', conn: 'Apps', ctx: 'Context' };
-const grp = (title, body) => `<div class="grp"><div class="gt">${title}</div>${body}</div>`;
-function render() {
-  const PT = [['look', 'Look'], ['captain', 'Captain'], ['parts', 'Parts'], ['lists', 'Lists']];
-  const LT = [['skills', 'Skills'], ['files', 'Files'], ['models', 'Models'], ['conn', 'Apps'], ['ctx', 'Context']];
-  C.innerHTML =
-    `<div class="ptabs" id="ptabs" role="tablist"><span class="thumb"></span>${PT.map(([k, l]) => `<button type="button" role="tab" data-ptab="${k}">${l}</button>`).join('')}</div>` +
-    `<div class="pane" data-pane="look">
-      ${slider('look.radius', 'Corner radius', 0, 22, 1, 'px')}
-      ${slider('look.glass', 'Frosted glass', 0, 1, .05, '%')}
-      ${slider('look.depth', 'Indent depth', 0, 1, .05, '%')}
-      ${slider('look.width', 'Width', 440, 880, 20, 'px')}
-      <div class="row"><span class="lab">Theme</span>${seg('look.theme', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']])}</div>
-      <div class="row"><span class="lab">Accent</span><div class="swatches">${ACCENTS.map(a => `<button type="button" class="swt" data-accent="${a}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('')}</div></div>
-      <div class="row"><span class="lab">Density</span>${seg('look.density', [['regular', 'Regular'], ['compact', 'Compact']])}</div>
-      <div class="row"><span class="lab">Send</span>${seg('look.send', [['inline', 'Inline'], ['notch', 'Notch'], ['round', 'Round']])}</div>
-      <div class="hint" data-hide="show.context">Notch needs the context row; without it send sits inline.</div>
-      <input class="field" style="margin-top:6px" data-text="look.placeholder" aria-label="Placeholder" placeholder="Placeholder">
-    </div>` +
-    `<div class="pane" data-pane="captain">
-      ${sw('show.captain', 'The Captain leads')}
-      <div data-show="show.captain">
-        <div class="row"><span class="lab">Swarm</span>${seg('cap.size', [['6', '6'], ['12', '12'], ['24', '24'], ['200', '200'], ['1000', '1k']])}</div>
-        <div class="row"><span class="lab">Autonomy</span>${seg('cap.autonomy', [['ask', 'Ask me'], ['risk', 'On risk'], ['full', 'Full send']])}</div>
-        <div class="row"><span class="lab">Budget</span>${seg('cap.budget', [['1', '$1'], ['2', '$2'], ['5', '$5']])}</div>
-        <div class="row"><span class="lab">Swarm view</span>${seg('cap.density', [['calm', 'Calm'], ['standard', 'Standard'], ['mission', 'Mission']])}</div>
-        <div class="row"><span class="lab">Captain mark</span>${seg('cap.look', [['compass', 'Compass'], ['model', 'Model logo']])}</div>
-        ${grp('Agents it may use', Object.keys(st.cap.types).map(k => sw('cap.types.' + k, TYPE(k).label)).join(''))}
-      </div>
-      ${grp('Meter', sw('show.meter', 'Tokens and spend'))}
-    </div>` +
-    `<div class="pane" data-pane="parts">
-      ${grp('Input', `${sw('trig.mentionOn', 'Mentions', trigDD('trig.mention'))}${sw('trig.skillOn', 'Skills', trigDD('trig.skill'))}${sw('show.voice', 'Voice')}`)}
-      ${grp('Toolbar', `${sw('show.plus', 'The + menu')}${sw('show.model', 'Model picker')}${sw('show.context', 'Context row')}`)}
-      ${grp('While it works', `${sw('show.queue', 'Queue follow-ups')}${sw('show.questions', 'Questions')}`)}
-      ${grp('Attachments', `${sw('att.image', 'Images')}${sw('att.file', 'Files')}${sw('att.log', 'Pastes as a log', '<span class="aside">from <input class="field num" data-num="att.logLines" aria-label="Lines"> lines</span>')}${sw('att.recording', 'Screen recording')}
-        <div class="row"><span class="lab">Largest file</span><span class="aside"><input class="field num" data-num="att.maxMB" aria-label="Largest file in MB"> MB</span></div>`)}
-    </div>` +
-    `<div class="pane" data-pane="lists">
-      <div class="row lhead"><span class="lab">Edit</span><button class="dd" type="button" id="ldd" aria-haspopup="listbox" aria-expanded="false"><span class="v"></span>${ICO.chev}</button></div>
-      <div data-lpane="skills"><div data-show="trig.skillOn">${listHTML('skills')}</div></div>
-      <div data-lpane="files"><div data-show="trig.mentionOn"><div class="stack">${listHTML('files')}${st.people.length ? listHTML('people') : ''}</div></div></div>
-      <div data-lpane="models"><div data-show="show.model"><div class="stack">${dd('modelDefault', 'Default')}
-        ${sw('modelOpt.effort', 'Reasoning effort')}${sw('modelOpt.custom', 'Custom model entry')}
-        <div class="row"><span class="lab">Search</span>${seg('modelOpt.search', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']])}</div>
-        ${listHTML('models')}</div></div></div>
-      <div data-lpane="conn"><div data-show="show.plus">${listHTML('conn')}</div></div>
-      <div data-lpane="ctx"><div data-show="show.context">${sw('ctx.repo', 'Repo')}<div class="sub" data-show="ctx.repo">${listHTML('repos')}</div>${sw('ctx.branch', 'Branch')}<div class="sub" data-show="ctx.branch">${listHTML('branches')}</div></div></div>
-    </div>`;
-
-  const br = document.querySelector('.cfg .brand'); br.querySelector('.pdd')?.remove();
-  br.insertAdjacentHTML('beforeend', `<button class="dd pdd" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Start from a preset"><span class="v"></span>${ICO.chev}</button>`);
-  br.querySelector('.pdd').onclick = e => { e.stopPropagation(); dropdown(e.currentTarget, [{ label: 'Start from', items: Object.entries(PRESETS).map(([k, p]) => ({ v: k, label: p.name, d: p.desc })) }], preset, v => load(v)); };
-  $('#ldd').onclick = e => { e.stopPropagation(); dropdown(e.currentTarget, [{ label: 'Edit the list of', items: LT.map(([k, l]) => ({ v: k, label: l })) }], ltab, v => { ltab = v; tabs2(); }); };
-  C.querySelectorAll('[data-seg]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { set(g.dataset.seg, b.dataset.v, g.dataset.seg !== 'look.send'); sync(); }));
-  C.querySelectorAll('[data-tog]').forEach(t => t.onclick = e => { if (e.target.closest('.dd,input')) return; set(t.dataset.tog, !get(t.dataset.tog)); sync(); });
-  C.querySelectorAll('[data-accent]').forEach(b => b.onclick = () => { set('look.accent', b.dataset.accent, true); sync(); });
-  C.querySelectorAll('[data-range]').forEach(i => i.oninput = () => { set(i.dataset.range, +i.value, true); syncVals(); });
-  C.querySelectorAll('[data-text]').forEach(i => i.oninput = () => set(i.dataset.text, i.value, true));
-  C.querySelectorAll('[data-num]').forEach(i => i.oninput = () => { const n = parseInt(i.value, 10); if (n > 0) set(i.dataset.num, n); });
-  C.querySelectorAll('[data-dd]').forEach(b => b.onclick = e => { e.stopPropagation(); openDD(b); });
-  C.querySelectorAll('[data-list]').forEach(wireList);
-  C.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { ptab = b.dataset.ptab; tabs2(); });
-  tabs2(); sync(true);
-}
-// the panel's two tab rows: the thumb slides, the pane swaps with a short rise
-function tabs2() {
-  C.querySelectorAll('[data-ptab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ptab === ptab)));
-  const lv = $('#ldd .v'); if (lv) rollText(lv, LT_NAMES[ltab]);
-  C.querySelectorAll('[data-pane]').forEach(p => { const on = p.dataset.pane === ptab; if (on && p.hidden && p.animate) p.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.3,1.35,.5,1)' }); p.hidden = !on; });
-  C.querySelectorAll('[data-lpane]').forEach(p => { p.hidden = p.dataset.lpane !== ltab; });
-  C.querySelectorAll('.ptabs').forEach(placeThumb);
-}
-function ddGroups(path) {
-  if (path === 'trig.mention') return [{ label: 'Mention with', items: [{ v: '@', k: '@', label: 'At sign' }, { v: '#', k: '#', label: 'Hash' }, { v: '+', k: '+', label: 'Plus' }] }];
-  if (path === 'trig.skill') return [{ label: 'Skills with', items: [{ v: '/', k: '/', label: 'Slash' }, { v: '>', k: '>', label: 'Chevron' }, { v: '!', k: '!', label: 'Bang' }] }];
-  if (path === 'modelDefault') return [{ label: 'Default model', items: st.models.filter(m => m.label.trim()).map(m => ({ v: m.label, label: m.label, d: m.desc })) }];
-  if (path === 'ctx.sandboxDefault') return [{ label: 'Default size', items: Object.keys(SIZES).filter(k => st.ctx.sizes[k]).map(k => ({ v: k, label: k, d: SIZES[k] })) }];
-  if (path === 'ctx.targetDefault') return [{ label: 'Runs by default on', items: [{ v: 'Cloud', label: 'Cloud', d: 'A fresh sandbox per task' }, { v: 'Local', label: 'Local', d: 'This machine' }] }];
-}
-function openDD(b) {
-  const path = b.dataset.dd;
-  dropdown(b, ddGroups(path), get(path), v => {
-    if ((path === 'trig.mention' && v === st.trig.skill) || (path === 'trig.skill' && v === st.trig.mention)) return;
-    if (path === 'trig.mention') st.look.placeholder = st.look.placeholder.replace(/(^|\s)[@#+] to mention/, `$1${v} to mention`);
-    if (path === 'trig.skill') st.look.placeholder = st.look.placeholder.replace(/(^|\s)[\/>!] for/, `$1${v} for`);
-    set(path, v); sync(); C.querySelector('[data-text="look.placeholder"]').value = st.look.placeholder;
-    if (path === 'modelDefault') redrawList('models');
-  });
-}
-function sync(all) {
-  C.querySelectorAll('[data-seg]').forEach(g => { g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(get(g.dataset.seg) === b.dataset.v))); placeThumb(g); });
-  C.querySelectorAll('[data-tog]').forEach(t => t.querySelector('.sw').setAttribute('aria-checked', String(!!get(t.dataset.tog))));
-  C.querySelectorAll('[data-accent]').forEach(b => b.setAttribute('aria-pressed', String(st.look.accent.toLowerCase() === b.dataset.accent.toLowerCase())));
-  C.querySelectorAll('[data-show]').forEach(d => { d.hidden = !get(d.dataset.show); });
-  C.querySelectorAll('[data-hide]').forEach(d => { d.hidden = !!get(d.dataset.hide) || st.look.send !== 'notch'; });
-  C.querySelectorAll('[data-dd]').forEach(b => rollText(b.querySelector('.v'), String(get(b.dataset.dd))));
-  if (all) {
-    C.querySelectorAll('[data-text]').forEach(i => { i.value = get(i.dataset.text); });
-    C.querySelectorAll('[data-num]').forEach(i => { i.value = get(i.dataset.num); });
-    C.querySelectorAll('[data-range]').forEach(i => { i.value = get(i.dataset.range); });
-  }
-  syncVals(); markPreset();
-}
-function syncVals() {
-  C.querySelectorAll('[data-val]').forEach(s => { const v = get(s.dataset.val); s.textContent = s.dataset.fmt === '%' ? Math.round(v * 100) + '%' : v + 'px'; });
-  C.querySelectorAll('[data-range]').forEach(i => i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'));
-}
-function markPreset() { const v = document.querySelector('.cfg .pdd .v'); if (v) rollText(v, preset ? PRESETS[preset].name : 'Custom'); }
-
-/* ---------- the live composer: the look eases in, structure rebuilds and settles ---------- */
-let ck = null, cfg = null, lastPayload = null, tab = 'html', timer = 0, lastShape = '';
-const shapeOf = c => JSON.stringify({ ...c, look: { send: c.look.send } });
-function pageTheme() {
-  const t = st.look.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : st.look.theme;
-  document.documentElement.dataset.theme = t;
-}
-// the thread above the composer: a scripted conversation per preset, then real replies to what you send
-const THREADS = {
-  design: ['The empty state on Billing feels heavy. Can you try a lighter one?', 'I made two frames: one with a small illustration, one with just a line and a button.'],
-  support: ['Hi, I was charged twice for November. Can you help?', 'Draft: I can see both charges. I have refunded the second one, and it will be back on your card in 3 to 5 days.'],
-  minimal: ['What is a good way to learn sight reading on piano?', 'Ten minutes a day on music a little below your level works better than long sessions. Start with one hand, then both.'],
-};
-const REC = /[?&]rec=1/.test(location.search);
-const PHONE = /[?&]phone=1/.test(location.search);
-const FILM = /[?&]film=1/.test(location.search);
-// the film starts from the Captain preset with a swarm of 24
-function filmSetup() { st.cap.size = '24'; apply(); }
-if (PHONE) document.documentElement.classList.add('phone');
-const TYPE = t => (window.ComposerKit && ComposerKit.types[t]) || { label: t, glyph: 'cube', color: '#6B6F77' };
-// the swarm's work, sized to the swarm: lanes take agents by weight, each agent gets its own pace
-const LANES = [
-  { title: 'Move every colour to tokens', type: 'build', file: 'src/theme/tokens.ts', w: 2 },
-  { title: 'Dark pass on the nine settings screens', type: 'design', file: 'src/settings/Billing.tsx', w: 4 },
-  { title: 'Screenshot tests per screen', type: 'tests', file: 'src/settings/Billing.tsx', w: 3 },
-  { title: 'Contrast and focus audit', type: 'review', file: 'src/ui/Button.tsx', w: 2 },
-  { title: 'Docs and the changelog', type: 'docs', file: 'docs/theming.md', w: 1 },
-];
-function swarmPlan(n, types) {
-  const ok = t => types.includes(t) ? t : types.includes('build') ? 'build' : types[0];
-  const W = LANES.reduce((a, l) => a + l.w, 0);
-  const counts = LANES.map(l => Math.max(1, Math.floor(n * l.w / W)));
-  let i = 0; while (counts.reduce((a, b) => a + b, 0) < n) counts[(i++ % 3) + 1]++;
-  while (counts.reduce((a, b) => a + b, 0) > n) { const j = counts.indexOf(Math.max(...counts)); counts[j]--; }
-  let id = 0;
-  return LANES.map((l, li) => ({ title: l.title, type: ok(l.type), file: l.file, agents: Array.from({ length: counts[li] }, (_, k) => {
-    id++; const t = ok(l.type);
-    return { id: 'agent-' + id, type: t, lane: l.title.toLowerCase(), ms: 1500 + ((id * 977) % 2300) + li * 260, ...(li === 2 && k === 1 ? { fail: true, retryMs: 1000, ms2: 1100 } : {}) };
-  }) })).filter(l => l.agents.length);
-}
-const capWho = () => st.cap.look === 'model' ? { label: 'Captain', model: modelLabel(), id: 'captain' } : { label: 'Captain', type: 'captain', id: 'captain' };
-let capLive = null;
-async function playCaptain(my, said) {
-  const live = () => my === run, K = cfg.captain, n = K.size;
-  const plan = swarmPlan(n, K.types), all = plan.flatMap(l => l.agents);
-  if (!said) th.user('Ship dark mode for the settings pages, with tests, an accessibility pass and docs.');
-  ck.setBusy(true, 'Captain'); ck.spend({ usd: 0, tokens: 0 });
-  const cap = th.agent(capWho()); capLive = { turn: cap, plan, n };
-  let usd = 0, tok = 0;
-  const meter = setInterval(() => {
-    if (!live()) { clearInterval(meter); return; }
-    const tx = (cap.el.querySelector('.ckt-bh .c') || {}).textContent || '', m = /([\d,]+) working/.exec(tx);
-    const w = (m ? +m[1].replace(/,/g, '') : 0) + (cap.el.querySelector('.ckt-think:not(.is-shut)') ? 1 : 0);
-    const k = Math.min(1, 12 / n); usd += w * .0021 * k; tok += Math.round(w * 470 * k); ck.spend({ usd, tokens: tok });
-  }, 100);
-  await cap.reason('Settings is nine screens on one token file, so most of dark mode is token work. Each screen still needs a pass and a screenshot test. The risk is the shared Button: two screens override its colours, so the audit should look there first. I will split this into lanes and keep writes behind the tests.', { ms: 2400, cps: 170 }); if (!live()) return;
-  await cap.say(`Here is the plan: ${plan.length} tasks across ${n} agents.`, { cps: 120 }); if (!live()) return;
-  await cap.plan(plan, { density: st.cap.density }); if (!live()) return;
-  if (FILM && window.__cue) { await window.__cue; if (!live()) return; }
-  await cap.swarm(n > 64 ? { fieldAt: window.FIELD_AT } : { stagger: n > 16 ? 38 : 60 }); if (!live()) return;
-  const ans = await cap.merge(conflictOf(all, n)); if (!live()) return;
-  clearInterval(meter);
-  await cap.say(`Dark mode is on \`feat/dark-settings\`: 9 screens, 31 screenshot tests passing, docs updated. Spent **$${usd.toFixed(2)}** of $${K.budget}.`, { cps: 120 }); if (!live()) return;
-  capLive = null; cap.done(); ck.finish();
-}
-function conflictOf(all, n) {
-  const d = all.find(a => a.type === 'design') || all[1] || all[0], r = all.find(a => a.type === 'review') || all[all.length - 1];
-  return { text: `Merging ${n.toLocaleString('en')} results. ${(n - 1).toLocaleString('en')} merged cleanly.`, ms: 900, conflict: {
-    text: `**${d.id}** and **${r.id}** changed \`Button.tsx\` two ways.`,
-    a: { id: d.id, type: d.type, note: 'keeps the brand blue, 3.9:1', start: 18, lines: ['background: var(--accent);', 'color: var(--on-accent);'] },
-    b: { id: r.id, type: r.type, note: 'passes contrast, 4.6:1', start: 18, lines: ['background: var(--accent-strong);', 'color: #FFFFFF;'] },
-    question: 'Which Button should win?',
-    options: [{ label: 'Contrast first', desc: `${r.id}, 4.6:1` }, { label: 'Brand blue', desc: `${d.id}, 3.9:1` }, { label: 'Both, behind a flag' }],
-    settled: a => `Kept ${a.option.label.toLowerCase()}. Re-ran the 3 Button tests, all passing.` } };
-}
-
-/* ---------- every state as a fixture: the picker and ?state= show any one of them, scripted ---------- */
-const FIX = [['empty', 'Empty'], ['thinking', 'Thinking'], ['planning', 'Planning'], ['delegating', 'Delegating'], ['waiting', 'Waiting on agents'], ['reviewing', 'Reviewing'],
-  ['done', 'Done'], ['error', 'Error and retry'], ['queued', 'Queued'], ['question', 'Question'], ['conflict', 'Conflict'], ['offline', 'Offline']];
-const TASK = 'Ship dark mode for the settings pages, with tests, an accessibility pass and docs.';
-const THINK = 'Settings is nine screens on one token file, so most of dark mode is token work. Each screen still needs a pass and a screenshot test. The risk is the shared Button: two screens override its colours, so the audit should look there first. I will split this into lanes and keep writes behind the tests.';
-let fixOn = null;
-const enter = () => ck.el.querySelector('.ck-field').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-async function fixture(k) {
-  const my = ++run, live = () => my === run; fixOn = k;
-  th.clear(); ck.finish(); ck.clearQueue(); capLive = null; ck.setOffline(false); flags.offline = false; resetStates(); ck.clear(); ck.spend({ usd: 0, tokens: 0 });
-  if (cfg.captain) ck.setCaptain({ on: true });
-  const K = cfg.captain || { size: 12, budget: 2, types: ['build', 'design', 'tests', 'review', 'docs'] }, n = Math.min(K.size, 24);
-  const lanes = (ms, fail) => swarmPlan(n, K.types).map(l => ({ ...l, agents: l.agents.map(a => ({ ...a, ms: ms === Infinity ? 1e9 : ms + (a.ms % 600), fail: !!(fail && a.fail) })) }));
-  const lead = async () => { th.user(TASK); ck.setBusy(true, 'Captain'); const c = th.agent(capWho()); await c.reason(THINK, { ms: 200, cps: 4000 }); await c.say(`Here is the plan: ${LANES.length} tasks across ${n} agents.`, { cps: 2000 }); return c; };
-  if (k === 'empty') return;
-  ck.spend({ usd: .42, tokens: 96000 });
-  if (k === 'thinking') { th.user(TASK); ck.setBusy(true, 'Captain'); th.agent(capWho()).reason(THINK, { ms: 1e9, cps: 26 }); return; }
-  if (k === 'error') {
-    th.user('Run the field tests before we merge.'); ck.setBusy(true); const a = th.agent(who());
-    await a.tool({ kind: 'run', target: 'pnpm test field', ms: 300, body: { status: 'exited', lines: ['$ vitest run field', 'Worker 2 exited unexpectedly (SIGKILL)'] } }); if (!live()) return;
-    a.fail('The test runner was killed before it finished. Nothing was changed.', { after: 'The test runner was killed once. Retried.' }); return;
-  }
-  if (k === 'queued') {
-    if (cfg.captain) ck.setCaptain({ on: false });
-    th.user('The first key after a paste goes missing in Field.tsx. Can you find out why?'); ck.setBusy(true); th.agent(who()).think(1e9);
-    for (const t of ['Also add a test for IME input', 'Then open a PR against main']) { ck.insertText(t); enter(); await new Promise(r => setTimeout(r, 450)); if (!live()) return; }
-    return;
-  }
-  if (k === 'question') {
-    th.user('Fix the paste bug and land it.'); const a = th.agent(who()); await a.say('Found it, and the fix is ready with a test.', { cps: 2000 }); if (!live()) return;
-    a.ask({ text: 'Which branch should the fix land on?', options: [{ label: 'fix/paste-keys', desc: 'where the bug was found' }, { label: 'main', desc: 'ship it today' }, { label: 'A new branch', desc: 'keep it apart' }] }); return;
-  }
-  if (k === 'offline') { th.user(TASK); ck.setOffline(true); flags.offline = true; ck.insertText('Pause the docs lane until I am back'); return; }
-  const c = await lead(); if (!live()) return;
-  if (k === 'planning' || k === 'delegating' || k === 'waiting') {
-    await c.plan(lanes(Infinity), { density: st.cap.density }); if (!live()) return;
-    if (k === 'delegating') c.state('delegating');
-    if (k === 'waiting') c.swarm();
-    return;
-  }
-  const plan = lanes(250, k === 'conflict');
-  await c.plan(plan, { density: st.cap.density }); if (!live()) return;
-  await c.swarm({ stagger: 20 }); if (!live()) return;
-  if (k === 'reviewing') return;
-  if (k === 'conflict') { c.merge(conflictOf(plan.flatMap(l => l.agents), n)); return; }
-  await c.merge({ text: `Merging ${n} results. All merged cleanly.`, ms: 300 }); if (!live()) return;
-  await c.say(`Dark mode is on \`feat/dark-settings\`: 9 screens, 31 screenshot tests passing. Spent **$1.42** of $${K.budget}.`, { cps: 2000 }); if (!live()) return;
-  c.done(); ck.finish();
-}
-let th = null, run = 0;
-const modelLabel = p => { const o = cfg.model && cfg.model.options || []; const m = p && p.model && o.find(x => x.id === p.model.id); return m ? m.label : cfg.model ? (o.find(x => x.id === cfg.model.default) || o[0] || {}).label || 'Agent' : 'Assistant'; };
-const who = p => ({ label: modelLabel(p), model: modelLabel(p) });
-const FIELD = ['function onPaste(e: ClipboardEvent) {', "  const text = e.clipboardData?.getData('text/plain') ?? '';", '  const sel = saveSelection(field);', '  removeToken(sel.anchorNode);', '  insertText(text);', '  restoreSelection(sel);', '}'];
-async function playCode(my) {
-  const live = () => my === run;
-  th.user('The first key after a paste goes missing in @Field.tsx. Can you find out why?');
-  ck.setBusy(true);
-  const a = th.agent(who());
-  await a.think(1300); if (!live()) return;
-  await a.tool({ kind: 'read', target: 'src/Field.tsx', ms: 700, body: { start: 112, lines: FIELD, count: '7 lines' } }); if (!live()) return;
-  await a.tool({ kind: 'search', target: 'restoreSelection', ms: 650, body: { found: '3 results', lines: ['src/Field.tsx:117   restoreSelection(sel);', 'src/caret.ts:24    export function restoreSelection(s: Saved) {', 'src/caret.ts:31      range.setStart(s.anchorNode, s.offset);'] } }); if (!live()) return;
-  await a.say('Found it. `removeToken` detaches the node the caret was in, then `restoreSelection` puts the caret back on that detached node, so the next key has nowhere to land.'); if (!live()) return;
-  await a.diff({ file: 'src/Field.tsx', start: 114, lines: [[' ', '  const sel = saveSelection(field);'], ['-', '  removeToken(sel.anchorNode);'], ['+', '  const after = removeToken(sel.anchorNode);'], [' ', '  insertText(text);'], ['-', '  restoreSelection(sel);'], ['+', '  placeCaret(after ?? field, sel.offset);']] }); if (!live()) return;
-  await a.tool({ kind: 'run', target: 'pnpm test field', ms: 1100, body: { status: 'exited', lines: ['$ vitest run field', 'Worker 2 exited unexpectedly (SIGKILL)'] } }); if (!live()) return;
-  const retry = a.fail('The test runner was killed before it finished. Nothing was changed.', { after: 'The test runner was killed once. Retried.' });
-  if (!REC) setTimeout(() => { if (my === run && a.retry) a.retry(); }, 2600);
-  await retry; if (!live()) return;
-  await a.tool({ kind: 'run', target: 'pnpm test field', ms: 1300, body: { status: 'passed', lines: ['$ vitest run field', '✓ paste keeps the next key  12ms', '✓ removing a token moves the caret  4ms', '✓ 14 passed'] } }); if (!live()) return;
-  const ans = await a.ask({ text: 'Which branch should the fix land on?', options: [{ label: 'fix/paste-keys', desc: 'where the bug was found' }, { label: 'main', desc: 'ship it today' }, { label: 'A new branch', desc: 'keep it apart' }] }); if (!live()) return;
-  await a.say(`Committed to **${ans.option.label}** with a test for the paste case.`, { cps: 110 }); if (!live()) return;
-  a.done();
-  // the code agent hands the diff to a reviewer, and the two finish side by side
-  await th.handoff(who(), { label: 'Review agent', id: 'review', type: 'review' }, 'reads the diff before it merges'); if (!live()) return;
-  const [rv, dc] = th.pair({ label: 'Review agent', id: 'review', type: 'review' }, { label: 'Docs agent', id: 'docs', type: 'docs' });
-  await Promise.all([
-    rv.tool({ kind: 'read', target: 'src/Field.tsx', ms: 900, body: { start: 114, lines: FIELD.slice(2, 6) } }).then(() => live() && rv.say('One note: `placeCaret` should clamp the offset. Added it. Approved.', { cps: 120 })),
-    dc.tool({ kind: 'edit', target: 'CHANGELOG.md', ms: 1100, body: { lines: [['+', '- Fix: the first key after a paste no longer goes missing.']] } }).then(() => live() && dc.say('Changelog updated.', { cps: 120 })),
-  ]); if (!live()) return;
-  rv.done(); dc.done(); ck.finish();
-}
-async function playSimple(my, t) {
-  th.user(t[0]); ck.setBusy(true);
-  const a = th.agent(who());
-  await a.think(900); if (my !== run) return;
-  await a.say(t[1]); if (my !== run) return;
-  a.done(); ck.finish();
-}
-function play() {
-  const my = ++run; th.clear(); ck.finish(); capLive = null;
-  if (FILM) return;
-  if (cfg.captain) playCaptain(my); else if (THREADS[preset]) playSimple(my, THREADS[preset]); else playCode(my);
-}
-// what you send gets an answer: it reads what you mentioned, then says what it would do
-async function reply(p) {
-  if (p.mode === 'steer') {
-    // mid-run, the Captain routes it: an @agent goes to that agent, otherwise by what it is about
-    if (!capLive) return;
-    const all = capLive.plan.flatMap(l => l.agents), at = (p.tokens || []).find(t => t.kind === 'agent');
-    const kw = [[/test|spec|snapshot/i, 'tests'], [/doc|readme|changelog/i, 'docs'], [/contrast|a11y|access|review|focus/i, 'review'], [/colou?r|token|theme/i, 'build'], [/screen|layout|spacing|design/i, 'design']];
-    const ty = (kw.find(([re]) => re.test(p.text)) || [])[1];
-    const to = at && at.id === 'swarm' ? null : at ? all.find(a => a.id === at.id) : all.find(a => a.type === ty) || all[0];
-    await th.handoff({ label: 'Captain', id: 'captain', type: 'captain' }, to ? { id: to.id, label: to.id, type: to.type } : { id: 'swarm', label: 'every agent', type: 'captain' }, to ? `has it, ${to.lane}` : 'each lane checks it before merging');
-    return;
-  }
-  // with the Captain leading, a new task runs the swarm (the same scripted lanes, whatever you asked)
-  if (p.captain && !capLive) { playCaptain(++run, true); return; }
-  const my = run, a = th.agent(who(p)), tok = (p.tokens || []).find(x => x.kind === 'file');
-  await a.think(800); if (my !== run) return;
-  if (tok) { await a.tool({ kind: 'read', target: tok.id, ms: 600, body: { start: 1, lines: ['// ' + tok.id, 'export function ' + (tok.id.split('/').pop().split('.')[0] || 'main') + '() {', '  …', '}'] } }); if (my !== run) return; }
-  const n = (p.attachments || []).length;
-  await a.say(p.queued ? 'Picked this up from the queue. ' + (tok ? `I read \`${tok.id}\` and can make the change now.` : 'On it now.')
-    : n ? `I have the ${n === 1 ? 'file' : n + ' files'}. ` + (tok ? `With \`${tok.id}\` open, I can make the change.` : 'Tell me what to change and I will.')
-    : tok ? `I read \`${tok.id}\`. Want me to make the change?` : 'This is the playground, so the replies are canned, but every part of the composer is real. Try a question, a queued message or the model picker.'); if (my !== run) return;
-  a.done(); if (!ck.queue.length) ck.finish(); else ck.finish();
-}
-let playedFor = null;
-function apply() {
-  let rebuilt = false;
-  cfg = toConfig(st);
-  const live = { ...cfg, runFor: 0, voice: cfg.voice ? { simulate: !st.voice.live, demoText: st.voice.demoText } : false }, shape = shapeOf(cfg) + JSON.stringify(st.voice);
-  pageTheme();
-  if (!ck) {
-    th = ComposerKit.thread('#thread', { theme: st.look.theme, agent: { label: 'Agent' }, density: st.cap.density, empty: 'Nothing here yet. Describe a task below; the Captain plans it and hands it to a swarm.' });
-    ck = ComposerKit.create('#composer', live);
-    ck.on('submit', p => { lastPayload = p; if (tab === 'payload') show(); });
-    th.bind(ck, reply);
-    // a stopped run is over: the next preset or task starts fresh
-    ck.on('stop', () => { capLive = null; });
-    rebuilt = true;
-    ck.on('captain', c => { if (!st.show.captain) return; st.cap.size = String(c.size); st.cap.autonomy = c.autonomy; st.cap.budget = String(c.budget); Object.keys(st.cap.types).forEach(k => { st.cap.types[k] = c.types.includes(k); }); if (!c.on) st.show.captain = false; preset = null; markPreset(); sync(); cfg = toConfig(st); lastShape = shapeOf(cfg) + JSON.stringify(st.voice); show(); save(); });
-    ck.on('change', () => { if (tab === 'payload' && !lastPayload) show(); });
-  } else if (shape === lastShape) ck.look(cfg.look);
-  else { ck.update(live); resetStates(); rebuilt = true; }
-  th.setTheme(st.look.theme);
-  // the same swarm restyled keeps running; a different swarm size starts a new run
-  if (capLive && cfg.captain && cfg.captain.size === capLive.n) {
-    if (rebuilt) ck.setBusy(true, 'Captain');
-    document.querySelectorAll('#thread .ckt-board').forEach(b => { b.className = b.className.replace(/\bd-[\w-]+/, 'd-' + st.cap.density); });
-    playedFor = preset; rebuilt = false;
-  }
-  if (rebuilt || preset !== playedFor) { playedFor = preset; play(); }
-  lastShape = shape;
-  $('#stage').style.setProperty('--cw', (cfg.look.width || 720) + 'px');
-  tryLine(); show(); save();
-}
-function changed(soft) { clearTimeout(timer); if (soft) { apply(); return; } timer = setTimeout(apply, 160); }
-function tryLine() {
-  const bits = [];
-  if (cfg.triggers.mention) bits.push(`<kbd>${escH(cfg.triggers.mention)}</kbd> to mention`);
-  if (cfg.triggers.skill && cfg.skills.length) bits.push(`<kbd>${escH(cfg.triggers.skill)}</kbd> for a skill`);
-  if (cfg.attachments.image || cfg.attachments.log) bits.push('paste ' + [cfg.attachments.image && 'a screenshot', cfg.attachments.log && 'a long log'].filter(Boolean).join(' or '));
-  if (cfg.ping && cfg.mentions.agents.length) bits.push('put an agent first to route it');
-  if (cfg.voice) bits.push('hold the mic');
-  if ($('#tryline')) $('#tryline').innerHTML = 'Try ' + (bits.length ? bits.join(', ') : 'typing and press <kbd>Enter</kbd>') + '.';
-}
-function show() {
-  const c = code(tab, cfg);
-  $('#fname').textContent = c.name;
-  $('#src').innerHTML = paint(c.text);
-  $('#src').dataset.raw = c.text;
-}
-
-/* ---------- share: the whole state in the link ---------- */
-const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '');
-const dec = s => JSON.parse(decodeURIComponent(escape(atob(s))));
-function save() {
-  if (PHONE) return;
-  try { history.replaceState(null, '', location.pathname + location.search + '#c=' + enc({ v: 3, p: preset, s: st })); } catch (e) {}
-  phoneSync();
-}
-let phoneT = 0;
-function phoneSync() {
-  const f = $('#phone'); if (!f || REC || getComputedStyle($('#phonef')).display === 'none') return;
-  if (!f.src) { f.src = 'index.html?phone=1#c=' + enc({ v: 3, p: preset, s: st }); return; }
-  clearTimeout(phoneT); phoneT = setTimeout(() => { try { f.contentWindow.postMessage({ ck: 1, p: preset, s: st }, location.origin === 'null' ? '*' : location.origin); } catch (e) {} }, 220);
-}
-if (PHONE) addEventListener('message', e => { if (!e.data || e.data.ck !== 1 || (location.origin !== 'null' && e.origin !== location.origin)) return; st = fill(clone(e.data.s)); preset = e.data.p; render(); apply(); });
-addEventListener('resize', () => { if (!PHONE) phoneSync(); });
-function load(k) { preset = k; st = clone(PRESETS[k].st); lastPayload = null; closePop(); render(); apply(); }
-// old links and presets miss the newer keys; fill them from BASE
-function fill(s) { const b = clone(BASE); if (s.show && s.show.captain === undefined) { s.show.captain = false; s.show.meter = false; } for (const k in b) { if (s[k] === undefined) s[k] = b[k]; else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) s[k] = { ...b[k], ...s[k] }; } return s; }
-
-/* ---------- try a state: each button drives the live composer through its API ---------- */
-const agentId = () => (cfg.mentions.agents[0] || {}).id;
-function askSample(btn) {
-  if (!cfg.questions) return;
-  if (btn) btn.setAttribute('aria-pressed', 'true');
-  ck.ask([
-    { text: 'Which branch should the fix land on?', options: [{ label: 'fix/paste-keys', desc: 'where the bug was found' }, { label: 'main', desc: 'ship it today' }, { label: 'A new branch', desc: 'keep it apart' }] },
-    { text: 'Run the full test suite, or only the field tests?', options: ['Only the field tests', 'The full suite'] },
-    { text: 'Anything I should read first?', options: [] },
-  ], { from: agentId() }).then(a => { if (btn) btn.setAttribute('aria-pressed', 'false'); lastPayload = { answers: a }; if (tab === 'payload') show(); });
-  ck.focus();
-}
-const flags = { offline: false, paused: false };
-function resetStates() { flags.offline = false; flags.paused = false; document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
-const LONG = 'The paste handler drops the first key when the field is empty and a token was just removed. It looks like the selection is restored to the old token node after it is detached, so the next keydown lands on nothing.\n\nSteps: type @Fie, pick Field.tsx, press Backspace twice, then paste a short string and type one letter. Expected: the letter appears after the paste. Actual: it is swallowed, and the caret jumps to the start.\n\nI checked Safari and Chrome; both do it. Firefox does not. The fix is probably to place the caret against a fresh text node after removeTok, and to cover it with a test that pastes, removes and types in that order.';
-const STATES = {
-  busy: b => { b.setAttribute('aria-pressed', 'true'); const off = () => b.setAttribute('aria-pressed', 'false'); ck.on('done', off).on('stop', off); ck.setBusy(true, agentId(), 12000); ck.focus(); },
-  ask: askSample,
-  replay: () => play(),
-  offline: b => { flags.offline = !flags.offline; ck.setOffline(flags.offline); b.setAttribute('aria-pressed', String(flags.offline)); },
-  limit: () => ck.limit(15),
-  fail: () => ck.attach({ kind: 'file', name: 'design-review.pdf', size: '2.4 MB', fail: 1 }),
-  big: () => ck.attach({ kind: 'file', name: 'screen-recording.mov', bytes: 48.2e6 }),
-  many: () => ['Field.tsx', 'menu.ts', 'trace.log', 'before.png', 'after.png', 'notes.md', 'spec.pdf'].forEach((n, i) => setTimeout(() => ck.attach({ kind: n.endsWith('.log') ? 'log' : 'file', name: n, size: (12 + i * 37) + ' KB', first: 'TypeError: cannot read selection' }), i * 70)),
-  long: () => ck.insertText(LONG),
-  paused: b => { flags.paused = !flags.paused; ck.setDisabled(flags.paused, 'Paused while the workspace syncs. Your draft is safe.'); b.setAttribute('aria-pressed', String(flags.paused)); },
-};
-document.querySelectorAll('[data-state]').forEach(b => b.onclick = () => STATES[b.dataset.state](b));
-$('#spick').insertAdjacentHTML('beforeend', ICO.chev);
-// composer states sit in the same picker as the run fixtures; toggles say whether they are on
-const CST = [['busy', 'Working'], ['ask', 'Questions'], ['offline', 'Offline', 'offline'], ['limit', 'Rate limited'], ['fail', 'Failed upload'], ['big', 'File too large'], ['many', 'Many files'], ['long', 'Long text'], ['paused', 'Paused', 'paused']];
-const nob = { setAttribute() {} };
+$('#spick').insertAdjacentHTML('beforeend', CHEV);
 $('#spick').onclick = e => { e.stopPropagation(); dropdown(e.currentTarget, [
   { label: 'The run', items: FIX.map(([v, label]) => ({ v, label })) },
-  { label: 'The composer', items: CST.map(([v, label, f]) => ({ v: 'c:' + v, label, d: f && flags[f] ? 'on' : '' })) },
-], fixOn, v => { if (v.startsWith('c:')) { const k = v.slice(2); STATES[k](nob); rollText($('#spick .v'), CST.find(c => c[0] === k)[1]); } else showState(v); }); };
-function showState(v) { rollText($('#spick .v'), (FIX.find(f => f[0] === v) || [0, 'Every state'])[1]); try { const u = new URL(location.href); u.searchParams.set('state', v); history.replaceState(null, '', u); } catch (e) {} fixture(v); }
-
-
-/* narrow screens: the panel is a sheet that never grows past the viewport */
-{
-  const cfgEl = $('#cfg'), scr = $('#cfgscrim'), btn = $('#custom');
-  const sheet = on => { cfgEl.classList.toggle('open', on); scr.classList.toggle('on', on); btn.setAttribute('aria-expanded', String(on)); if (!on) closePop(); };
-  btn.onclick = () => sheet(!cfgEl.classList.contains('open'));
-  $('#cfgdone').onclick = () => sheet(false);
-  scr.onclick = () => sheet(false);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cfgEl.classList.contains('open') && !openPop) sheet(false); });
-}
-$('#clear').onclick = () => { if (flags.offline) ck.setOffline(false); if (flags.paused) ck.setDisabled(false); resetStates(); rollText($('#spick .v'), 'Every state'); ck.clear(); lastPayload = null; if (tab === 'payload') show(); ck.focus(); };
+  { label: 'The composer', items: CST.map(([v, label]) => ({ v: 'c:' + v, label, d: flags[v] ? 'on' : '' })) },
+], fixOn, v => { if (v.startsWith('c:')) { const s = CST.find(c => c[0] === v.slice(2)); s[2](); rollText($('#spick .v'), s[1]); } else showState(v); }); };
+$('#clear').onclick = () => { fixOn = null; rollText($('#spick .v'), 'Try a state'); try { const u = new URL(location.href); u.searchParams.delete('state'); history.replaceState(null, '', u); } catch (e) {} calm(); lastPayload = null; if (tab === 'payload') show(); playCaptain(++run); };
 const tabs = $('#tabs');
-tabs.querySelectorAll('button').forEach(b => b.onclick = () => {
-  tab = b.dataset.tab; tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); placeThumb(tabs);
-  $('#dl').style.visibility = tab === 'payload' ? 'hidden' : 'visible'; show();
-});
+tabs.querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.tab; tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); placeThumb(tabs); show(); });
 async function copyText(t, btn, done) {
   try { await navigator.clipboard.writeText(t); }
   catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
@@ -1181,55 +533,11 @@ async function copyText(t, btn, done) {
 }
 $('#copy').onclick = () => copyText($('#src').dataset.raw, $('#copy'), 'copied');
 $('#copyi').onclick = () => copyText('npm i github:jawadjalal/composer', $('#copyi'), 'Copied');
-$('#share').onclick = () => { save(); copyText(location.href, $('#share'), 'Link copied'); };
-if ($('#toCode')) $('#toCode').onclick = e => { e.preventDefault(); $('#code').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-$('#dl').onclick = async () => {
-  const [js, css] = await Promise.all(['kit/composer-kit.js', 'kit/composer-kit.css'].map(u => fetch(u, { cache: 'no-cache' }).then(r => r.text())));
-  const dark = document.documentElement.dataset.theme === 'dark';
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Composer</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
-<style>
-${css}
-body{margin:0;min-height:100vh;background:${dark ? '#0E0F11' : '#F6F7F9'};display:flex;justify-content:center;padding:14vh 16px}
-#composer{width:100%;display:flex;justify-content:center}
-</style>
-</head>
-<body>
-<div id="composer"></div>
-<script>
-${js}
-<\/script>
-<script>
-const composer = ComposerKit.create('#composer', ${lit(cfg)});
-composer.on('submit', payload => console.log(payload));
-<\/script>
-</body>
-</html>
-`;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-  a.download = 'composer.html'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => st && pageTheme());
-addEventListener('resize', () => document.querySelectorAll('.seg,.ptabs').forEach(placeThumb));
-(function links() {
-  const L = document.querySelector('.links'), head = document.querySelector('.head'), cfg = document.querySelector('.cfg'), mq = matchMedia('(min-width:961px)');
-  const place = () => (mq.matches ? cfg : head).appendChild(L); place(); mq.addEventListener('change', place);
-})();
-// old links may point at a preset that no longer has agents; the panel is the same either way
+addEventListener('resize', () => document.querySelectorAll('.seg').forEach(placeThumb));
 if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('.seg').forEach(placeThumb));
 
-(function boot() {
-  const m = location.hash.match(/^#c=([\w+/]+)$/);
-  if (m) { try { const o = dec(m[1]); if (o.v === 2 || o.v === 3) { st = fill(o.s); if (o.v === 2 && st.look.send === 'notch') st.look.send = 'inline'; preset = o.p || null; render(); apply(); placeThumb(tabs); return; } } catch (e) {} }
-  load('captain'); placeThumb(tabs);
-})();
-{ const sv = new URLSearchParams(location.search).get('state'); if (sv && FIX.some(f => f[0] === sv)) showState(sv); }
+pageTheme(); syncLook(); show();
+{ const sv = new URLSearchParams(location.search).get('state'); if (sv && FIX.some(f => f[0] === sv)) showState(sv); else playCaptain(++run); }
 </script>
 </body>
 </html>
