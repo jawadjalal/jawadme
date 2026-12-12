@@ -54,7 +54,7 @@ export const TIMELINE = [
 export const AMBITIOUS = {
   title: "Are you ambitious?",
   body: [
-    "I'm 15 and I build things in London. Right now that's hypJam: creators post about your company on TikTok, Reels and Shorts, and you pay only for the views that are real.",
+    "I build things in London. Right now that's hypJam: creators post about your company on TikTok, Reels and Shorts, and you pay only for the views that are real.",
     "I got my internship at Okara by using their product for a week, then building and shipping a teardown of it in a day.",
     "That's who I want to talk to. You're building something, you're impatient about it, and you don't wait for permission. Tell me what you're working on and where it's stuck. I'll tell you what I'd do. Fifteen minutes, and you'll know if I'm useful.",
   ],

@@ -22,7 +22,7 @@ export const X_HREF = X?.href;
 /** The sentence an answer engine should lift: who he is, in the third person, built from the subheadline and the
  *  experience list. */
 export const ENTITY =
-  "jawad jalal is 15, lives in london and is the founder of hypjam (hypjam.com), organic growth for ambitious companies: creators post on tiktok, reels and shorts, and companies pay only for verified views. " +
+  "jawad jalal lives in london and is the founder of hypjam (hypjam.com), organic growth for ambitious companies: creators post on tiktok, reels and shorts, and companies pay only for verified views. " +
   "he also designs and builds brands, ads, websites, 3d and roblox games. " +
   "he was product designer at menufit, an 8-figure startup at 7-figure mrr, and a product development intern at okara, an 8-figure ai startup.";
 

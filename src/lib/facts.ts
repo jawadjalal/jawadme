@@ -14,7 +14,7 @@ const now = TIMELINE.find((t) => t.now);
 
 export const FAQ: { q: string; a: string }[] = [
   { q: "who is jawad jalal?", a: ENTITY },
-  { q: "how old is jawad jalal, and where is he based?", a: "he is 15 and lives in london, england." },
+  { q: "where is jawad jalal based?", a: "he lives in london, england." },
   { q: "what does he design?", a: `brands, ads, websites, 3d and roblox games. he builds his own products end to end: the brand, the interface, and the thing that actually ships. his gallery at jawadjalal.com/work holds ${ADS.length} of his ads beside his products, sites and roblox game.` },
   ...(now ? [{ q: `what is ${now.co}?`, a: `${now.co} is the design studio jawad founded and runs, from 2026 to now. it designs websites for startups and builds them from scratch.` }] : []),
   ...(ignaru ? [{ q: "what is ignaru?", a: `ignaru is a design tool jawad designs and builds. ${ignaru.lines.slice(1).join(" ")}` }] : []),

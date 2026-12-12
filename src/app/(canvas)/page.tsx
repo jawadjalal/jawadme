@@ -8,7 +8,7 @@ import { IDENTITY } from "@/lib/profile";
 import { X_HANDLE } from "@/lib/seo";
 
 const TITLE = "Jawad Jalal, founder of hypJam";
-const DESCRIPTION = "Jawad Jalal is 15 and in London. He designs ads and builds hypJam, creator campaigns run by agents.";
+const DESCRIPTION = "Jawad Jalal is in London. He designs ads and builds hypJam, creator campaigns run by agents.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -23,9 +23,10 @@ export default function Home() {
     <Shell>
       <section className="hero">
         <h1>
-          <span>I&apos;m Jawad. I&apos;m building hypJam.</span>
-          <span className="dim">15, in London.</span>
+          <span>I&apos;m Jawad.</span>
+          <span>I&apos;m building hypJam.</span>
         </h1>
+        <p className="lede">I design ads, websites and 3D. Based in London.</p>
         <div className="row">
           <Link href="/ambitious" className="btn sec">Are you ambitious?</Link>
           <Book src="hero" className="btn pri" />

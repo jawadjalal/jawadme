@@ -59,11 +59,11 @@ html:has(.jj) body { margin: 0; }
 .jj .row { display: flex; justify-content: space-between; gap: 12px; }
 
 /* hero */
-.jj .hero { position: relative; z-index: 2; padding: 104px clamp(14px, 4vw, 24px) 0; text-align: center; max-width: 1240px; margin: 0 auto; }
-.jj .hero h1 { font-size: clamp(26px, 6.5vw, 56px); line-height: 1.06; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; color: var(--ink); }
+.jj .hero { position: relative; z-index: 2; padding: 96px 20px 0; text-align: center; max-width: 600px; margin: 0 auto; }
+.jj .hero h1, .jj .hero .lede { max-width: 560px; margin: 0 auto; font-size: 32px; line-height: 1.15; font-weight: 400; letter-spacing: -0.03em; color: var(--ink); }
 .jj .hero h1 span { display: block; }
-.jj .hero h1 .dim { color: rgba(10, 10, 11, 0.45); }
-.jj .hero .row { justify-content: center; gap: 12px; margin-top: 28px; }
+.jj .hero .lede { margin-top: 36px; color: rgba(10, 10, 11, 0.5); text-wrap: balance; }
+.jj .hero .row { justify-content: center; gap: 12px; margin-top: 37px; }
 
 /* wall */
 .jj .wall { position: relative; height: calc(100svh + 60vh); margin-top: -20px; }
@@ -117,8 +117,10 @@ html:has(.jj) body { margin: 0; }
   .jj .wm-top { left: 18px; top: 22px; }
   .jj .tags { display: none; }
   .jj .menu-btn { display: block; }
-  .jj .hero { padding-top: 88px; }
-  .jj .hero h1 span:first-child { white-space: nowrap; }
+  .jj .hero { padding-top: 117px; }
+  .jj .hero h1, .jj .hero .lede { max-width: 350px; font-size: 26px; }
+  .jj .hero .lede { margin-top: 30px; }
+  .jj .hero .row { margin-top: 30px; }
   .jj .foot h2, .jj .foot .sub { font-size: 26px; }
   .jj .wall { margin-top: -24px; height: calc(100svh + 50vh); }
   .jj .pin { gap: 6px; padding-top: 60px; --rh: calc((100svh - 96px) / 5); }
@@ -128,7 +130,6 @@ html:has(.jj) body { margin: 0; }
   .jj .exp .ro { margin-left: 6px; }
   .jj .exp a { grid-template-columns: 40px 1fr; }
   .jj .exp .wh { display: none; }
-  .jj .hero h1 { font-size: 6.1vw; }
   .jj .amb { padding-top: 120px; }
   .jj .amb h1 { font-size: 36px; }
   .jj .amb p { font-size: 18px; }

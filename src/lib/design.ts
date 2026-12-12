@@ -1,6 +1,6 @@
 // The design work hung on /work beside the ads, by room. Lines and names come from his own site (the work list he
 // published, its descriptions kept) and from the owners' sites: Bevel is the 3D art team he founded, so its pieces are
-// credited to the team; Cosmos Models is his 3D portfolio from when he was 13. Pictures live in public/work/d.
+// credited to the team; Cosmos Models is his early 3D portfolio. Pictures live in public/work/d.
 
 export type DesignPiece = { id: string; src: string; sm: string; w: number; h: number; group: string; line: string; alt: string; spec: boolean };
 
