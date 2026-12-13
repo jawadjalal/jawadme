@@ -3,7 +3,7 @@
 export const SITE = {
   headline: "design mastermind",
   available: "available now",
-  line: "brands, ads, 3d and roblox games. designed by jawad jalal in london.",
+  line: "apps, landing pages, launch films and ads. designed and built by jawad jalal in london.",
   lanes: ["brands", "ads", "3d", "roblox"] as const,
   cta: "book a call",
   detail: "15 min, video",

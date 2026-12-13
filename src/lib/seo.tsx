@@ -23,7 +23,7 @@ export const X_HREF = X?.href;
  *  experience list. */
 export const ENTITY =
   "jawad jalal lives in london and is the founder of hypjam (hypjam.com), organic growth for ambitious companies: creators post on tiktok, reels and shorts, and companies pay only for verified views. " +
-  "he also designs and builds brands, ads, websites, 3d and roblox games. " +
+  "he designs and builds products like hypjam end to end: the app, the landing page and the launch film, and he made ignaru, an agentic design app. " +
   "he was product designer at menufit, an 8-figure startup at 7-figure mrr, and a product development intern at okara, an 8-figure ai startup.";
 
 export function meta({ title, description, path, type = "website" }: { title: string; description: string; path: string; type?: "website" | "article" | "profile" }): Metadata {
@@ -44,11 +44,11 @@ export const person = () => ({
   url: URL_,
   image: abs(SITE.portrait.src),
   email: "mailto:" + IDENTITY.email,
-  jobTitle: "founder of hypJam",
+  jobTitle: "founder of hypjam",
   description: ENTITY,
   homeLocation: { "@type": "Place", name: "london, england" },
   address: { "@type": "PostalAddress", addressLocality: IDENTITY.locality, addressRegion: IDENTITY.region, addressCountry: IDENTITY.country },
-  knowsAbout: ["brand design", "advertising design", "art direction", "web design", "product design", "3d art", "roblox game design", "front-end engineering"],
+  knowsAbout: ["product design", "web design", "front-end engineering", "advertising design", "art direction", "launch films"],
   worksFor: [{ "@id": HYPJAM_ID }, ...TIMELINE.filter((t) => t.now).map((t) => ({ "@type": "Organization", name: t.co, url: t.href }))],
   sameAs: SOCIALS.filter((s) => s.href.startsWith("https:")).map((s) => s.href),
 });
@@ -56,7 +56,7 @@ export const person = () => ({
 export const hypjam = () => ({
   "@type": "Organization",
   "@id": HYPJAM_ID,
-  name: "hypJam",
+  name: "hypjam",
   url: "https://hypjam.com",
   founder: { "@id": PERSON_ID },
   description: "Organic growth for ambitious companies. Creators post on TikTok, Reels and Shorts, and you pay only for verified views.",

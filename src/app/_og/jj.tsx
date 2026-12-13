@@ -1,4 +1,4 @@
-// The share card of the jawad jalal pages (1200x630): paper ground, his name, one line, the hypJam wordmark.
+// The share card of the jawad jalal pages (1200x630): paper ground, his name, one line, the hypjam wordmark.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";

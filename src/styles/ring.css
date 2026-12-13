@@ -1,0 +1,56 @@
+/* The ring. World units (--w, --h) times the viewport scale --S, both set by Ring.tsx; each strip gets its own 3D matrix there. */
+
+.jj .ring { position: relative; margin-top: 24px; }
+.jj .rstage { position: relative; height: 480px; overflow: hidden; outline: none; touch-action: pan-y; --S: 0.79; --W: calc(var(--w) * var(--S) * 1px); --H: calc(var(--h) * var(--S) * 1px); }
+.jj .rview { position: absolute; inset: 0; perspective: var(--pp, 1200px); perspective-origin: var(--ox, 50%) var(--oy, 50%); }
+.jj .rstage:not(.on) .rview { visibility: hidden; }
+.jj .rspin, .jj .rdrift, .jj .rp { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+.jj .rspin { will-change: transform; }
+.jj .rp > i { position: absolute; left: 0; top: 0; display: block; width: calc(var(--W) / var(--n) + 1.5px); height: calc(var(--H) + var(--cap)); transform-origin: 0 0; backface-visibility: hidden; overflow: hidden; cursor: grab; }
+.jj .rstage.grab .rp > i { cursor: grabbing; }
+.jj .rf { position: absolute; top: 0; left: calc(var(--W) / var(--n) * var(--j) * -1); width: var(--W); user-select: none; -webkit-user-select: none; }
+
+/* a card: a plate in one colour with a row of studs along its top edge, the work set into it */
+.jj .rc { position: relative; display: block; width: var(--W); height: var(--H); padding: calc(var(--S) * 22px) calc(var(--S) * 11px) calc(var(--S) * 11px); background: var(--pc); border-radius: 4px; box-shadow: inset 0 calc(var(--S) * -5px) 0 color-mix(in srgb, var(--pc) 80%, #0a0a0b); }
+.jj .rc::before,
+.jj .rc::after { content: ""; position: absolute; left: calc(var(--S) * 12px); right: calc(var(--S) * 12px); top: calc(var(--S) * 5px); height: calc(var(--S) * 13px); pointer-events: none; }
+.jj .rc::before {
+  background: color-mix(in srgb, var(--pc) 84%, #0a0a0b);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='13'%3E%3Cpath d='M7 4h22v6a11 3.2 0 0 1-22 0z'/%3E%3Cellipse cx='18' cy='4' rx='11' ry='3.2'/%3E%3C/svg%3E") 0 0 / calc(var(--S) * 36px) 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='13'%3E%3Cpath d='M7 4h22v6a11 3.2 0 0 1-22 0z'/%3E%3Cellipse cx='18' cy='4' rx='11' ry='3.2'/%3E%3C/svg%3E") 0 0 / calc(var(--S) * 36px) 100% repeat-x;
+}
+.jj .rc::after {
+  background: color-mix(in srgb, var(--pc) 62%, #fff);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='13'%3E%3Cellipse cx='18' cy='4' rx='11' ry='3.2'/%3E%3C/svg%3E") 0 0 / calc(var(--S) * 36px) 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='13'%3E%3Cellipse cx='18' cy='4' rx='11' ry='3.2'/%3E%3C/svg%3E") 0 0 / calc(var(--S) * 36px) 100% repeat-x;
+}
+.jj .well { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 2px; background: #fff; }
+.jj .well > img, .jj .well > video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; pointer-events: none; }
+.jj .rc-film .well > video { object-position: center; background: #4f8df5; }
+.jj .rc-ads .well { display: flex; justify-content: center; align-items: center; gap: calc(var(--S) * 14px); background: transparent; }
+.jj .rc-ads .well > img { width: auto; height: 100%; aspect-ratio: 4 / 5; border-radius: 2px; }
+.jj .mirror { position: relative; display: block; width: 100%; height: 100%; background: #4f8df5 center / cover no-repeat; }
+.jj .mirror > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
+.jj .mirror[data-live] > canvas { opacity: 1; }
+
+/* the caption rides inside the strips, so it bends with the card: the name over its line at the left, the tag at the right */
+.jj .rf .cap { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 14px; padding: 0 2px; color: var(--ink); }
+.jj .rf .cap > span { display: flex; flex-direction: column; min-width: 0; }
+.jj .rf .cap b { font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.018em; }
+.jj .rf .cap em { font-style: normal; font-size: 15px; line-height: 21px; margin-top: 2px; color: rgba(10, 10, 11, 0.56); }
+.jj .rf .cap .tag { font-size: 15px; line-height: 24px; font-weight: 500; white-space: nowrap; color: rgba(10, 10, 11, 0.56); }
+
+/* the same work as a list: read aloud beside the ring, and shown as a row when there is no script to turn it */
+.jj .rlist.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.jj .rlist { display: flex; gap: 16px; overflow-x: auto; padding: 0 20px 8px; list-style: none; }
+.jj .rlist li { flex: none; width: 300px; }
+.jj .rlist a { display: grid; gap: 10px; color: var(--ink); font-size: 15px; line-height: 1.4; }
+.jj .rlist img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border-radius: 4px; background: var(--plate); }
+
+@media (max-width: 767px) {
+  .jj .ring { margin-top: 16px; }
+  .jj .rstage { height: 310px; }
+  .jj .rf .cap b { font-size: 17px; line-height: 22px; }
+  .jj .rf .cap em { font-size: 14px; line-height: 19px; }
+  .jj .rf .cap .tag { font-size: 14px; line-height: 22px; }
+}

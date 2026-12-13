@@ -22,7 +22,7 @@ const facts = () => ["## facts", "", ...FAQ.flatMap((f) => ["### " + f.q, "", f.
 const pages = () => [
   "## pages",
   "",
-  `- [home](${abs("/")}): who he is, what he is building (hypJam) and his experience`,
+  `- [home](${abs("/")}): who he is, what he is building (hypjam) and his experience`,
   `- [hypjam](https://hypjam.com): his company, organic growth for ambitious companies`,
   `- [are you ambitious?](${abs("/ambitious")}): why he wants to talk to ambitious people, and a 15 minute call`,
   `- [work](${abs("/work")}): the gallery: ${ADS.length} ads grouped by brand first, then websites, his design tool ignaru, 3d and his roblox game`,

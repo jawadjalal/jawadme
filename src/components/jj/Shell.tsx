@@ -19,7 +19,7 @@ export function Footer() {
     <footer className="foot">
       <div className="cta">
         <h2>Building something ambitious?</h2>
-        <p className="sub">15 minutes, on video.</p>
+        <p className="sub">Tell me on a short video call.</p>
         <div className="row">
           <a href="mailto:hijawadjalal@gmail.com" className="btn sec">Email me</a>
           <Book src="footer" className="btn pri" />
