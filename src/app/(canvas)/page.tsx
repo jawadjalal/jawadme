@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Book } from "@/components/jj/Book";
 import { Rise } from "@/components/jj/Rise";
 import { Shell } from "@/components/jj/Shell";
-import { Wall } from "@/components/jj/Wall";
-import { AGENT, BUILT, HYPJAM, MENUFIT, MODES, OKARA, WALL } from "@/content/jj";
+import { Ring } from "@/components/jj/Ring";
+import { BUILD, HYPJAM, MENUFIT, OKARA, RING } from "@/content/jj";
 import { IDENTITY } from "@/lib/profile";
 import { X_HANDLE } from "@/lib/seo";
 import "@/styles/lego.css";
+import "@/styles/ring.css";
 
-const TITLE = "Jawad Jalal, founder of hypjam";
-const DESCRIPTION = "Jawad Jalal builds hypjam in London: creators post about your company and get paid per verified view, and an agent runs it.";
+const TITLE = "Jawad Jalal, designer and builder of hypjam";
+const DESCRIPTION = "Jawad Jalal designs and builds products like hypjam: the app, the landing page and the launch film. Clipping apps, creator platforms and landing pages, from London.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -52,78 +52,34 @@ export default function Home() {
         <img className="face" src="/design/jawad-memoji.webp" alt="Jawad's Memoji" width={112} height={112} />
         <h1>
           <span>I&apos;m Jawad.</span>
-          <span>I&apos;m building hypjam.</span>
+          <span>I design and build products like hypjam.</span>
         </h1>
-        <p className="lede">Creators paid per verified view, run by an agent.</p>
+        <p className="lede">Apps, landing pages and launch films, designed and shipped end to end.</p>
         <div className="row">
-          <a href={HYPJAM.href} {...ext} className="btn pri">Open hypjam</a>
-          <Book src="hero" className="btn sec" />
+          <Book src="hero" className="btn pri" />
+          <a href={HYPJAM.href} {...ext} className="btn sec">See hypjam</a>
         </div>
       </section>
 
-      <div className="lg-wrap film-wrap">
-        <Brick c="#4f8df5" className="film">
-          <video autoPlay muted loop playsInline preload="metadata" poster="/hypjam/film/flight-poster.jpg" aria-label="The hypjam launch film: a brick rocket lifts off, your next ad starts as a post">
-            <source src="/hypjam/film/flight-phone.mp4" type="video/mp4" media="(max-width: 640px)" />
-            <source src="/hypjam/film/flight.mp4" type="video/mp4" />
-          </video>
-        </Brick>
-      </div>
+      <Ring cards={RING} label="My work: hypjam, Ignaru and brand ads" />
 
-      <section className="lg-wrap modes" aria-labelledby="modes-h">
-        <div className="head" data-r>
-          <h2 id="modes-h">UGC, clipping and ads.</h2>
-          <p>Three ways creators grow your company on TikTok, Reels and Shorts.</p>
-        </div>
-        <div className="mgrid">
-          {MODES.map((m, i) => (
-            <figure key={m.key} className={"mode m-" + m.key} data-r style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
-              <div className="pic">
-                <img src={m.src} alt={m.alt} width={1280} height={1024} loading="lazy" decoding="async" />
-              </div>
-              <figcaption>
-                <h3>{m.name}</h3>
-                <p>{m.line}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <section className="paid" aria-labelledby="paid-h">
-        <div className="lg-wrap">
-          <div className="head" data-r>
-            <h2 id="paid-h">Paid per verified view.</h2>
-            <p>Creators earn for the views that are real. You never pay for a bot.</p>
-          </div>
-          <div className="line">
-            <figure className="step s-sieve" data-r>
-              <img src="/hypjam/builds/bot-sieve.webp" alt="a brick sieve: blue bricks rest on a yellow grid while red bricks fall through" width={1280} height={1024} loading="lazy" decoding="async" />
-              <figcaption>Every view is checked. Bots fall through.</figcaption>
-            </figure>
-            <figure className="step s-press" data-r style={{ "--d": "90ms" } as React.CSSProperties}>
-              <img src="/hypjam/builds/coin-press.webp" alt="a brick coin press turning blue studs into stacks of green coins" width={1280} height={1024} loading="lazy" decoding="async" />
-              <figcaption>The real ones are pressed into payouts.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <section className="lg-wrap agent" aria-labelledby="agent-h">
+      <section className="lg-wrap build" aria-labelledby="build-h">
         <div className="say" data-r>
-          <h2 id="agent-h">An agent runs it.</h2>
-          <p>You set the brief and approve what goes up. The agent does the rest, all day.</p>
-          <a href={HYPJAM.href} {...ext} className="btn pri">See hypjam</a>
+          <h2 id="build-h">What I build.</h2>
+          <p>I designed and built hypjam&apos;s app, its landing page and its launch film. I can build yours.</p>
+          <Book src="build" className="btn pri" />
         </div>
         <ul className="jobs">
-          {AGENT.map((a, i) => (
-            <li key={a.icon} data-r style={{ "--d": `${i * 70}ms` } as React.CSSProperties}>
-              <img src={`/hypjam/icons/${a.icon}.webp`} alt="" width={80} height={80} loading="lazy" />
-              <span>{a.line}</span>
+          {BUILD.map((b, i) => (
+            <li key={b.name} data-r style={{ "--d": `${i * 70}ms` } as React.CSSProperties}>
+              <img src={b.src} alt={b.alt} width={1280} height={1024} loading="lazy" decoding="async" />
+              <span>
+                <b>{b.name}</b>
+                <em>{b.line}</em>
+              </span>
             </li>
           ))}
         </ul>
-        <img className="tower" src="/hypjam/builds/milestone-tower.webp" alt="a brick bar chart climbing to a tower with a yellow beacon on top" width={1280} height={1024} loading="lazy" decoding="async" data-r />
       </section>
 
       <section className="lg-wrap before" aria-labelledby="before-h">
@@ -173,27 +129,6 @@ export default function Home() {
           </div>
         </article>
 
-        <div className="built">
-          {BUILT.map((b, i) => (
-            <a key={b.key} href={b.href} {...ext} className={"site b-" + b.key} data-r style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
-              <div className="shot">
-                <img src={b.src} alt={b.alt} width={1600} height={1000} loading="lazy" decoding="async" />
-              </div>
-              <div className="cap">
-                <h3>{b.name}</h3>
-                <span>{b.line}</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section className="lg-wall" aria-labelledby="wall-h">
-        <h2 id="wall-h" className="lg-wrap" data-r>Ads and design work.</h2>
-        <Wall rows={WALL} />
-        <div className="all">
-          <Link href="/work" className="btn sec">See all work</Link>
-        </div>
       </section>
     </Shell>
   );

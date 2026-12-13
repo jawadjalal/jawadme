@@ -1,49 +1,11 @@
 // The words and pictures on the home page and /ambitious. Facts only from
 // ~/Documents/career/PROOF.md and the captain's site decisions: no client, number or quote that is not there.
 
-import { ADS } from "./ads";
-import { BEVEL, CONCEPTS, COSMOS, GAMES, IGNARU, SITES } from "@/lib/design";
+import { adById } from "./ads";
 
 export const HYPJAM = { name: "hypjam", href: "https://hypjam.com", line: "Organic growth for ambitious companies." };
 
 export type Tile = { key: string; href: string; src: string; w: number; h: number; alt: string };
-
-/** His other work for the wall, strongest first: sites, product design, 3D and Roblox art, his own brands. */
-const WORK = [
-  "site-menufit", "ignaru-canvas", "blade-ball", "site-mercy", "dd-poster", "bevel-cathedral", "site-tavola", "ignaru-agent", "fish-it", "site-bevel",
-  "ignaru-wall", "cosmos-lantern", "site-lune", "dd-king", "bevel-tree-golem", "site-parade", "ignaru-shader", "cosmos-scythe", "site-hyperspell", "bevel-throne-hall",
-  "site-ruled", "ignaru-ship", "cosmos-tree-giant", "site-treg", "bevel-library", "site-fxpheno", "ignaru-library", "cosmos-fan", "site-splittingpoint",
-];
-/** Case covers with no piece of their own: they open their case page. */
-const CASES: Tile[] = [
-  { key: "ignura", href: "/work/ignura", src: "/jj/wall/ignura.webp", w: 1920, h: 1440, alt: "the ignura studio home page beside a wall of its ads" },
-  { key: "ignura-seo", href: "/work/ignura-seo", src: "/jj/wall/ignura-seo.webp", w: 1920, h: 1200, alt: "climb google and ai chats: the ignura seo landing with its pipe and ball machine" },
-  { key: "coresrent", href: "/work/coresrent", src: "/jj/wall/coresrent.webp", w: 1440, h: 900, alt: "coresrent, the first screen with its webgl scene" },
-  { key: "fracture", href: "/work/fracture", src: "/jj/wall/fracture.webp", w: 1920, h: 1080, alt: "fracture key art: a miner swings at the armoured mole king in a torchlit hall" },
-  { key: "fracture-strike", href: "/work/fracture", src: "/jj/wall/fracture-strike.webp", w: 1920, h: 1080, alt: "fracture key art: a miner splits a gold vein, sparks and ore flying" },
-];
-
-export const WALL_ROWS = 5;
-
-/** The home wall: every ad in his curation, in its order, dealt across the rows so each row opens with his best,
- *  with his sites, product design, 3D and game art set between them. Other work uses a wall-sized copy in /jj/wall. */
-export const WALL: Tile[][] = (() => {
-  const pool = [...SITES, ...CONCEPTS, ...IGNARU, ...COSMOS, ...BEVEL, ...GAMES];
-  const work: Tile[] = WORK.map((id) => pool.find((d) => d.id === id)!).map((d) => ({ key: d.id, href: "/w/" + d.id, src: `/jj/wall/${d.id}.webp`, w: d.w, h: d.h, alt: d.alt }));
-  work.splice(3, 0, CASES[0]);
-  work.splice(9, 0, CASES[3]);
-  work.splice(14, 0, CASES[1]);
-  work.splice(20, 0, CASES[2]);
-  work.splice(26, 0, CASES[4]);
-  const ads: Tile[] = ADS.map((a) => ({ key: a.id, href: "/w/" + a.id, src: a.sm, w: a.w, h: a.h, alt: a.alt }));
-  const rows: Tile[][] = Array.from({ length: WALL_ROWS }, () => []);
-  ads.forEach((a, i) => rows[i % WALL_ROWS].push(a));
-  work.forEach((t, i) => {
-    const row = rows[i % WALL_ROWS], at = 2 + Math.floor(i / WALL_ROWS) * 3;
-    row.splice(Math.min(at, row.length), 0, t);
-  });
-  return rows;
-})();
 
 export const TIMELINE = [
   { co: "hypjam", role: "Founder", when: "Now", href: HYPJAM.href, logo: "/jj/logos/hypjam.png", line: "Creator campaigns, run by agents." },
@@ -59,20 +21,6 @@ export const AMBITIOUS = {
     "That's who I want to talk to. You're building something, you're impatient about it, and you don't wait for permission. Tell me what you're working on and where it's stuck. I'll tell you what I'd do. Fifteen minutes, and you'll know if I'm useful.",
   ],
 };
-
-/** The hypjam half of the home page. Every picture is a real Brick Studio render or the launch film from the hypjam repo. */
-export const MODES = [
-  { key: "ugc", name: "UGC", src: "/hypjam/builds/approve-conveyor.webp", alt: "a brick conveyor carrying three video tiles past an approve post brick", line: "Creators film your product in their own words. Nothing goes up until you approve it." },
-  { key: "clip", name: "Clipping", src: "/hypjam/builds/clip-cutter.webp", alt: "a brick cutter slicing one long blue strip into short clips", line: "Clippers cut your long videos into shorts and post them on their pages." },
-  { key: "ads", name: "Ads", src: "/hypjam/builds/ad-billboard.webp", alt: "a brick billboard of round blue tiles on two white columns", line: "The posts that work become ads, with the rights already granted." },
-];
-
-export const AGENT = [
-  { icon: "creators", line: "Finds creators who fit your company" },
-  { icon: "review", line: "Reviews every post before you see it" },
-  { icon: "held", line: "Holds views that look fake" },
-  { icon: "payouts", line: "Pays creators for the views that are real" },
-];
 
 /** Before hypjam. Numbers only from the public pages: the App Store listing for MenuFit, okara.ai/about for Okara. */
 export const MENUFIT = {
@@ -97,8 +45,51 @@ export const OKARA = {
   shot: { src: "/okara/morning.webp", w: 1200, h: 749, alt: "Okara's morning brief: eight people saw your newest page and none of them clicked" },
 };
 
-export const BUILT = [
-  { key: "ignura", name: "Ignura", href: "https://ignura.com", src: "/work/ignura.webp", line: "My design studio. Every site designed and built from scratch.", alt: "the ignura home page: does your site look like you?" },
-  { key: "ignaru", name: "Ignaru", href: "https://ignaru.com", src: "/work/ignaru.webp", line: "An agent-native design tool. Design and code on one canvas.", alt: "the ignaru home page" },
-  { key: "wayari", name: "Wayari", href: "https://wayari.com", src: "/work/wayari.webp", line: "A site for coding agents.", alt: "the wayari home page: your ai writes it, but does it know it?" },
+/** The ring on the home page: his best work, one real picture and one line each. hypjam screens are stills of hypjam.com and its demo
+ *  (13 Dec, 1440x900 at 2x), the launch stills come from the X post kit, Ignaru from his own site, the ads from his curation (spec work). */
+export type RingCard = {
+  id: string; name: string; line: string; tag: string; href: string; alt: string; plate: string;
+  kind: "shot" | "film" | "ads";
+  src?: string; poster?: string; pos?: string; ads?: string[];
+};
+
+const ICE = "#e3e6eb";
+const pair = (id: string, a: string, b: string, name: string, line: string, plate: string): RingCard => {
+  const x = adById(a)!, y = adById(b)!;
+  return { id, kind: "ads", name, line, tag: "Ads", href: "/w/" + a, plate, ads: [x.src, y.src], alt: `${x.alt} ${y.alt}` };
+};
+
+export const RING: RingCard[] = [
+  { id: "film", kind: "film", name: "Launch film", line: "Built from the app's own bricks, posted on X.", tag: "hypjam", href: HYPJAM.href, plate: "#4f8df5",
+    src: "/hypjam/film/flight.mp4", poster: "/hypjam/film/flight-poster.jpg", alt: "the hypjam launch film: a brick rocket lifts off, your next ad starts as a post" },
+  { id: "home", kind: "shot", name: "Brand Home", line: "Verified views, budgets and the posts waiting for you.", tag: "hypjam", href: "https://hypjam.com/demo/app", plate: ICE,
+    src: "/ring/hj-app-home.webp", alt: "hypjam's brand home: 1,214,880 verified views this week, a chart, and three posts waiting in the review room" },
+  pair("ads-a", "cisco", "spacex", "Cisco and SpaceX", "Spec campaigns, one picture and one line each.", "#ffc93c"),
+  { id: "review", kind: "shot", name: "Review room", line: "Every check runs before a brand approves a post.", tag: "hypjam", href: "https://hypjam.com/demo/app", plate: ICE,
+    src: "/ring/hj-review-room.webp", alt: "hypjam's review room: a creator's post with its checks, 5 of 8 passed, and an approve post brick" },
+  { id: "ignaru", kind: "shot", name: "Ignaru", line: "My agentic design app: design and code on one canvas.", tag: "Ignaru", href: "https://ignaru.com", plate: "#ff6b6b",
+    src: "/ignaru/studio-canvas.webp", pos: "left top", alt: "the ignaru canvas: a page frame reading every draft, kept, with a mood board beside it" },
+  { id: "launch", kind: "shot", name: "Launch post", line: "A still from the film, cut for X.", tag: "hypjam", href: HYPJAM.href, plate: ICE,
+    src: "/ring/launch-06.webp", alt: "a hypjam launch still on blue: creators get paid per verified view, a creator's post earning $86" },
+  { id: "creator", kind: "shot", name: "Creator Home", line: "What a creator earned, and the one post on hold.", tag: "hypjam", href: "https://hypjam.com/demo/creator", plate: ICE,
+    src: "/ring/hj-creator-home.webp", alt: "hypjam's creator home: hi gav, 384,044 verified views, $576 earned and one post held for a bot check" },
+  pair("ads-b", "vercel-c", "lovable-a", "Vercel and Lovable", "Each mark found in a real place.", "#ff6b6b"),
+  { id: "new", kind: "shot", name: "New campaign", line: "One line in, a whole brief out.", tag: "hypjam", href: "https://hypjam.com/demo/app", plate: ICE,
+    src: "/ring/hj-campaign-modal.webp", alt: "hypjam's new campaign page: what are you launching, and the brief one line makes" },
+  { id: "landing", kind: "shot", name: "hypjam landing", line: "The ring this page borrows.", tag: "hypjam", href: HYPJAM.href, plate: "#ffc93c",
+    src: "/ring/hj-landing.webp", alt: "the hypjam landing: the all-in-one organic platform, over a curved ring of product panels" },
+  pair("ads-c", "perplexity-a", "cursor-a", "Perplexity and Cursor", "A skylight and a night tower draw the marks.", "#4f8df5"),
+  { id: "earnings", kind: "shot", name: "Earnings", line: "Every payout matched to its posts, to the cent.", tag: "hypjam", href: "https://hypjam.com/demo/creator", plate: ICE,
+    src: "/ring/hj-creator-earnings.webp", alt: "hypjam's creator earnings: $576.08 pending, a curve to 18 Oct and what each post brought" },
+  { id: "ignaru-site", kind: "shot", name: "ignaru.com", line: "The landing page for Ignaru.", tag: "Ignaru", href: "https://ignaru.com", plate: "#2a2c31",
+    src: "/work/ignaru.webp", alt: "the ignaru home page: burn ai slop, give your agent taste" },
+  pair("ads-d", "tesla", "midjourney-a", "Tesla and Midjourney", "A pier from above, a sail at sunset.", ICE),
+];
+
+/** What he builds, each with the Brick Studio render that shows it. */
+export const BUILD = [
+  { name: "Clipping apps", line: "Briefs, clipper payouts and view checks in one app.", src: "/hypjam/builds/clip-cutter.webp", alt: "a brick cutter slicing one long blue strip into short clips" },
+  { name: "Creator platforms", line: "Creators post, brands approve, real views get paid.", src: "/hypjam/builds/coin-press.webp", alt: "a brick coin press turning blue studs into stacks of green coins" },
+  { name: "Landing pages", line: "The product explained in one screen, like this one.", src: "/hypjam/builds/ad-billboard.webp", alt: "a brick billboard of round blue tiles on two white columns" },
+  { name: "Launch films", line: "Short films cut from the product itself.", src: "/hypjam/builds/approve-conveyor.webp", alt: "a brick conveyor carrying three video tiles past an approve post brick" },
 ];
