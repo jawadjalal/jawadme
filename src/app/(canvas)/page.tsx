@@ -54,7 +54,7 @@ export default function Home() {
           <span>I&apos;m Jawad.</span>
           <span>I&apos;m building hypJam.</span>
         </h1>
-        <p className="lede">Creator marketing, paid per verified view and run by an agent.</p>
+        <p className="lede">Creators paid per verified view, run by an agent.</p>
         <div className="row">
           <a href={HYPJAM.href} {...ext} className="btn pri">Open hypJam</a>
           <Book src="hero" className="btn sec" />

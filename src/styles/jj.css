@@ -39,23 +39,21 @@ html:has(.jj) body { margin: 0; }
 .jj .tags a, .jj .tags button, .jj .sheet a, .jj .sheet button { background: none; border: 0; padding: 3px 0; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); cursor: pointer; text-align: left; }
 .jj .tags a:hover, .jj .tags button:hover { color: var(--blue); }
 .jj .tags .gap { height: 14px; }
-.jj .menu-btn { display: none; position: fixed; top: 14px; right: 16px; z-index: 40; height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(10, 10, 11, 0.08); font-size: 14px; font-weight: 500; cursor: pointer; }
+.jj .menu-btn { display: none; position: fixed; top: 14px; right: 16px; z-index: 40; height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--tone); font-size: 14px; font-weight: 500; cursor: pointer; }
 .jj .sheet { position: fixed; inset: 0; z-index: 50; background: rgba(10, 10, 11, 0.32); display: flex; align-items: flex-end; animation: jj-fade 0.2s; }
 .jj .sheet nav { width: 100%; background: #fff; border-radius: 14px 14px 0 0; padding: 18px 24px 28px; display: flex; flex-direction: column; animation: jj-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .jj .sheet a, .jj .sheet button { font-size: 20px; padding: 8px 0; letter-spacing: -0.02em; }
 .jj .sheet .gap { height: 12px; }
 
 /* buttons */
-.jj .btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 10px; border: 0; font: 500 14px/1 var(--f-jj), Arial, sans-serif; letter-spacing: -0.005em; cursor: pointer; white-space: nowrap; transition: transform 0.08s, box-shadow 0.08s, filter 0.15s; }
-.jj .btn.pri { background: var(--blue); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 0 0 #0f2fb3, 0 4px 8px -2px rgba(10, 10, 11, 0.28), 0 12px 24px -10px rgba(30, 80, 255, 0.45); }
-.jj .btn.sec { background: #fff; color: var(--ink); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(10, 10, 11, 0.08), 0 3px 0 0 #d3d5da, 0 4px 8px -2px rgba(10, 10, 11, 0.12); }
+.jj .btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 10px; border: 0; font: 500 14px/1 var(--f-jj), Arial, sans-serif; letter-spacing: -0.005em; cursor: pointer; white-space: nowrap; transition: transform 0.08s, border-bottom-width 0.08s, filter 0.15s; }
+/* buttons are bricks: a flat face with a solid darker side underneath that presses in */
+.jj .btn.pri { background: var(--blue); color: #fff; border-bottom: 3px solid #0f2fb3; }
+.jj .btn.sec { background: var(--tone); color: var(--ink); border-bottom: 3px solid #d3d5da; }
 .jj .btn:hover { filter: brightness(1.06); }
-.jj .btn.sec:hover { filter: brightness(0.98); }
-.jj .btn:active { transform: translateY(2px); }
-.jj .btn.pri:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 0 0 #0f2fb3, 0 2px 4px -2px rgba(10, 10, 11, 0.28); }
-.jj .btn.sec:active { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(10, 10, 11, 0.08), 0 1px 0 0 #d3d5da; }
-.jj .btn.dk.sec { background: rgba(255, 255, 255, 0.1); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 0 0 rgba(255, 255, 255, 0.08); }
-.jj .btn.dk.sec:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 0 rgba(255, 255, 255, 0.08); }
+.jj .btn.sec:hover { filter: brightness(0.97); }
+.jj .btn:active { transform: translateY(2px); border-bottom-width: 1px; }
+.jj .btn.dk.sec { background: rgba(255, 255, 255, 0.1); color: #fff; border-bottom-color: rgba(255, 255, 255, 0.08); }
 .jj .row { display: flex; justify-content: space-between; gap: 12px; }
 
 /* hero */

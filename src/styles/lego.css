@@ -42,19 +42,19 @@
 .jj .mode .pic { background: var(--plate); border-radius: 6px; overflow: hidden; display: grid; place-items: center; }
 .jj .mode .pic img { width: 100%; height: 100%; object-fit: contain; scale: 1.14; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .jj .mode:hover .pic img { transform: translateY(-8px); }
-.jj .mode p { font-size: 17px; line-height: 1.45; margin-top: 6px; max-width: 36ch; }
+.jj .mode p { font-size: 16px; line-height: 1.45; margin-top: 6px; max-width: 36ch; }
 .jj .m-ugc { grid-row: 1 / 3; display: flex; flex-direction: column; }
 .jj .m-ugc .pic { flex: 1; min-height: 360px; }
 .jj .m-ugc h3 { font-size: 32px; }
 .jj .m-clip .pic, .jj .m-ads .pic { aspect-ratio: 16 / 10; }
 
 /* paid per verified view: the one blue field */
-.jj .paid { margin-top: 176px; background: var(--sky); color: #fff; padding: 128px 0 112px; overflow: hidden; }
+.jj .paid { margin-top: 176px; background: #2f6fe4; color: #fff; padding: 128px 0 112px; overflow: hidden; }
 .jj .paid .head p { color: #fff; }
 .jj .paid .line { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: end; margin-top: 24px; }
 .jj .step { margin: 0; }
 .jj .step img { width: 100%; height: auto; }
-.jj .step figcaption { font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.02em; margin-top: -8px; max-width: 22ch; }
+.jj .step figcaption { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -0.02em; margin-top: -8px; max-width: 22ch; }
 .jj .s-press { margin-bottom: 48px; }
 
 /* an agent runs it */
@@ -78,8 +78,8 @@
 .jj .who:hover h3 { color: var(--blue); }
 .jj .job .txt > p { margin-top: 24px; }
 .jj .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px 36px; margin: 36px 0 0; }
-.jj .stats dt { font-size: 40px; line-height: 1; font-weight: 500; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-.jj .stats dd { margin: 8px 0 0; font-size: 15px; line-height: 1.35; color: var(--steel); max-width: 17ch; }
+.jj .stats dt { font-size: 44px; line-height: 1; font-weight: 500; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.jj .stats dd { margin: 8px 0 0; font-size: 14px; line-height: 1.35; color: var(--steel); max-width: 17ch; }
 .jj .menufit .stage { background: var(--plate); border-radius: 6px; padding: 56px 40px 0; overflow: hidden; }
 .jj .phones { display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
 .jj .phones img { width: 30%; height: auto; border-radius: 22px; background: #fff; }
@@ -145,7 +145,7 @@
   .jj .agent { grid-template-columns: 1fr; }
   .jj .say, .jj .jobs, .jj .tower { grid-column: 1; grid-row: auto; }
   .jj .jobs { margin-top: 32px; gap: 0; }
-  .jj .jobs li { grid-template-columns: 64px 1fr; gap: 16px; font-size: 19px; padding: 8px 0; }
+  .jj .jobs li { grid-template-columns: 64px 1fr; gap: 16px; font-size: 20px; padding: 8px 0; }
   .jj .jobs img { width: 64px; height: 64px; }
   .jj .tower { width: 80%; margin: 8px auto -32px; }
   .jj .bhead img { width: 150px; margin-bottom: -12px; }
