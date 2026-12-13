@@ -6,27 +6,27 @@
 }
 .jj .lg-wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 
-/* a brick: flat colour, a darker side underneath, a row of studs with a lit top on the upper edge */
-.jj .brick { position: relative; background: var(--c); border-radius: 4px; border-bottom: 8px solid color-mix(in srgb, var(--c) 74%, #0a0a0b); margin-top: 9px; }
+/* a brick: a lit top face, the front in its colour, a darker side underneath, and round studs standing on the top face */
+.jj .brick { position: relative; background: var(--c); border-radius: 4px; border-top: 7px solid color-mix(in srgb, var(--c) 72%, #fff); border-bottom: 9px solid color-mix(in srgb, var(--c) 76%, #0a0a0b); margin-top: 8px; }
 .jj .brick::before,
-.jj .brick::after { content: ""; position: absolute; left: 4px; right: 4px; top: -9px; height: 9px; pointer-events: none; }
+.jj .brick::after { content: ""; position: absolute; left: 2px; right: 2px; top: -15px; height: 13px; pointer-events: none; }
 .jj .brick::before {
-  background: var(--c);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='9'%3E%3Crect x='7' y='0' width='18' height='12' rx='3'/%3E%3C/svg%3E") 0 0 / 32px 9px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='9'%3E%3Crect x='7' y='0' width='18' height='12' rx='3'/%3E%3C/svg%3E") 0 0 / 32px 9px repeat-x;
+  background: color-mix(in srgb, var(--c) 90%, #0a0a0b);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='13'%3E%3Cpath d='M7 4h22v6a11 3.2 0 0 1-22 0z'/%3E%3Cellipse cx='18' cy='4' rx='11' ry='3.2'/%3E%3C/svg%3E") 0 0 / 36px 13px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='13'%3E%3Cpath d='M7 4h22v6a11 3.2 0 0 1-22 0z'/%3E%3Cellipse cx='18' cy='4' rx='11' ry='3.2'/%3E%3C/svg%3E") 0 0 / 36px 13px repeat-x;
 }
 .jj .brick::after {
-  background: color-mix(in srgb, var(--c) 70%, #fff);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='9'%3E%3Crect x='8' y='0' width='16' height='3' rx='1.5'/%3E%3C/svg%3E") 0 0 / 32px 9px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='9'%3E%3Crect x='8' y='0' width='16' height='3' rx='1.5'/%3E%3C/svg%3E") 0 0 / 32px 9px repeat-x;
+  background: color-mix(in srgb, var(--c) 55%, #fff);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='13'%3E%3Cellipse cx='18' cy='4' rx='11' ry='3.2'/%3E%3C/svg%3E") 0 0 / 36px 13px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='13'%3E%3Cellipse cx='18' cy='4' rx='11' ry='3.2'/%3E%3C/svg%3E") 0 0 / 36px 13px repeat-x;
 }
 
 /* hero */
 .jj .lg-hero { padding-top: 88px; }
 .jj .lg-hero .face { width: 112px; height: 112px; margin: 0 auto 18px; object-fit: contain; }
 .jj .lg-hero .lede { margin-top: 28px; }
-.jj .film-wrap { margin-top: 64px; }
-.jj .film { padding: 10px; }
+.jj .film-wrap { margin-top: 56px; }
+.jj .film-wrap .film { padding: 14px; margin-top: 16px; }
 .jj .film video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; background: var(--sky); }
 
 /* shared section type */
@@ -37,17 +37,16 @@
 .jj h3 { font-size: 24px; line-height: 1.15; font-weight: 500; letter-spacing: -0.025em; }
 
 /* UGC, clipping and ads */
-.jj .mgrid { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; margin-top: 48px; }
+.jj .mgrid { display: grid; grid-template-columns: 7fr 5fr; gap: 36px 20px; margin-top: 48px; }
 .jj .mode { margin: 0; display: grid; gap: 18px; align-content: start; }
 .jj .mode .pic { background: var(--plate); border-radius: 6px; overflow: hidden; display: grid; place-items: center; }
-.jj .mode .pic img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.jj .mode .pic img { width: 100%; height: 100%; object-fit: contain; scale: 1.14; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .jj .mode:hover .pic img { transform: translateY(-8px); }
 .jj .mode p { font-size: 17px; line-height: 1.45; margin-top: 6px; max-width: 36ch; }
-.jj .m-ugc { grid-row: 1 / 3; }
-.jj .m-ugc .pic { aspect-ratio: 5 / 4; }
+.jj .m-ugc { grid-row: 1 / 3; display: flex; flex-direction: column; }
+.jj .m-ugc .pic { flex: 1; min-height: 360px; }
 .jj .m-ugc h3 { font-size: 32px; }
-.jj .m-clip, .jj .m-ads { grid-template-columns: 1fr 1fr; align-items: center; }
-.jj .m-clip .pic, .jj .m-ads .pic { aspect-ratio: 5 / 4; }
+.jj .m-clip .pic, .jj .m-ads .pic { aspect-ratio: 16 / 10; }
 
 /* paid per verified view: the one blue field */
 .jj .paid { margin-top: 176px; background: var(--sky); color: #fff; padding: 128px 0 112px; overflow: hidden; }
@@ -80,7 +79,7 @@
 .jj .job .txt > p { margin-top: 24px; }
 .jj .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px 36px; margin: 36px 0 0; }
 .jj .stats dt { font-size: 40px; line-height: 1; font-weight: 500; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-.jj .stats dd { margin: 8px 0 0; font-size: 15px; line-height: 1.35; color: var(--steel); max-width: 15ch; }
+.jj .stats dd { margin: 8px 0 0; font-size: 15px; line-height: 1.35; color: var(--steel); max-width: 17ch; }
 .jj .menufit .stage { background: var(--plate); border-radius: 6px; padding: 56px 40px 0; overflow: hidden; }
 .jj .phones { display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
 .jj .phones img { width: 30%; height: auto; border-radius: 22px; background: #fff; }
@@ -89,17 +88,15 @@
 .jj .okara .frame { padding: 10px; }
 .jj .okara .frame img { width: 100%; height: auto; border-radius: 2px; }
 
-.jj .built { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: auto auto; gap: 32px 20px; margin-top: 120px; }
+.jj .built { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 20px; align-items: end; margin-top: 120px; }
 .jj .site { display: flex; flex-direction: column; gap: 14px; }
 .jj .site .shot { border-radius: 6px; overflow: hidden; background: var(--plate); aspect-ratio: 16 / 10; }
 .jj .site .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .jj .site:hover .shot img { transform: scale(1.025); }
+.jj .site .cap { min-height: 72px; }
 .jj .site .cap span { display: block; color: var(--steel); font-size: 16px; margin-top: 4px; }
 .jj .site:hover h3 { color: var(--blue); }
-.jj .b-ignura { grid-column: 2; grid-row: 1 / 3; }
-.jj .b-ignura .shot { aspect-ratio: auto; flex: 1; min-height: 0; }
-.jj .b-ignaru { grid-column: 1; grid-row: 1; }
-.jj .b-wayari { grid-column: 1; grid-row: 2; }
+.jj .b-ignura h3 { font-size: 32px; letter-spacing: -0.035em; }
 
 /* the ads wall */
 .jj .lg-wall { margin-top: 176px; }
@@ -116,7 +113,18 @@
   .jj .menu-btn { display: block; }
 }
 
+@media (max-width: 1180px) {
+  .jj .job, .jj .job.okara { grid-template-columns: 1fr; gap: 40px; }
+  .jj .job.okara .stage { order: 2; }
+  .jj .job .txt { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; align-items: end; }
+  .jj .job .txt > p { grid-column: 1; }
+  .jj .job .txt .stats { grid-column: 2; grid-row: 1 / 3; align-self: end; }
+  .jj .built { grid-template-columns: 1fr 1fr; }
+  .jj .b-ignura { grid-column: 1 / 3; }
+}
+
 @media (max-width: 860px) {
+  .jj .job .txt { display: block; }
   .jj .lg-wrap { padding: 0 18px; }
   .jj .lg-hero { padding-top: 96px; }
   .jj .lg-hero .face { width: 88px; height: 88px; margin-bottom: 14px; }
@@ -128,8 +136,8 @@
   .jj .head p, .jj .say p, .jj .job .txt > p { font-size: 18px; }
   .jj .mgrid { grid-template-columns: 1fr; gap: 36px; margin-top: 32px; }
   .jj .m-ugc { grid-row: auto; }
+  .jj .m-ugc .pic { flex: none; min-height: 0; aspect-ratio: 5 / 4; }
   .jj .m-ugc h3, .jj h3 { font-size: 24px; }
-  .jj .m-clip, .jj .m-ads { grid-template-columns: 1fr; }
   .jj .paid { margin-top: 112px; padding: 88px 0 72px; }
   .jj .paid .line { grid-template-columns: 1fr; gap: 32px; }
   .jj .s-press { margin-bottom: 0; }
@@ -154,8 +162,8 @@
   .jj .menufit .base { margin: 0 -16px; height: 22px; }
   .jj .okara .frame { padding: 6px; }
   .jj .built { grid-template-columns: 1fr; margin-top: 72px; gap: 32px; }
-  .jj .b-ignura, .jj .b-ignaru, .jj .b-wayari { grid-column: 1; grid-row: auto; }
-  .jj .b-ignura .shot { aspect-ratio: 16 / 10; flex: none; }
+  .jj .site .cap { min-height: 0; }
+  .jj .b-ignura h3 { font-size: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
