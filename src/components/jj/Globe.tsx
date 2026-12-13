@@ -1,7 +1,7 @@
 "use client";
 
 // The footer's world: a dotted globe rising from the bottom edge, turning slowly, with London marked. Drag turns it.
-// Ported from the hypJam r5 landing's globe.
+// Ported from the hypjam r5 landing's globe.
 
 import { useEffect, useRef } from "react";
 import { LAND } from "./land";

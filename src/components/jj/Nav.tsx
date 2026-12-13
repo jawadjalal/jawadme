@@ -10,7 +10,7 @@ import { IDENTITY } from "@/lib/profile";
 function Links({ onGo }: { onGo?: () => void }) {
   return (
     <>
-      <a href="https://hypjam.com" target="_blank" rel="noopener noreferrer" onClick={onGo}>hypJam ↗</a>
+      <a href="https://hypjam.com" target="_blank" rel="noopener noreferrer" onClick={onGo}>hypjam ↗</a>
       <Link href="/work" onClick={onGo}>Work</Link>
       <Link href="/ambitious" onClick={onGo}>Ambitious?</Link>
       <Book src="nav" onGo={onGo} />

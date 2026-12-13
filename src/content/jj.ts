@@ -4,7 +4,7 @@
 import { ADS } from "./ads";
 import { BEVEL, CONCEPTS, COSMOS, GAMES, IGNARU, SITES } from "@/lib/design";
 
-export const HYPJAM = { name: "hypJam", href: "https://hypjam.com", line: "Organic growth for ambitious companies." };
+export const HYPJAM = { name: "hypjam", href: "https://hypjam.com", line: "Organic growth for ambitious companies." };
 
 export type Tile = { key: string; href: string; src: string; w: number; h: number; alt: string };
 
@@ -46,7 +46,7 @@ export const WALL: Tile[][] = (() => {
 })();
 
 export const TIMELINE = [
-  { co: "hypJam", role: "Founder", when: "Now", href: HYPJAM.href, logo: "/jj/logos/hypjam.png", line: "Creator campaigns, run by agents." },
+  { co: "hypjam", role: "Founder", when: "Now", href: HYPJAM.href, logo: "/jj/logos/hypjam.png", line: "Creator campaigns, run by agents." },
   { co: "MenuFit", role: "Product designer", when: "2026", href: "https://menufit.com", logo: "/jj/logos/menufit.webp", line: "Eat out healthy. 1.5M users, 7-figure MRR." },
   { co: "Okara", role: "Product development intern", when: "2026", href: "https://okara.ai", logo: "/jj/logos/okara.svg", line: "The AI CMO. 14M views at its launch." },
 ];
@@ -54,13 +54,13 @@ export const TIMELINE = [
 export const AMBITIOUS = {
   title: "Are you ambitious?",
   body: [
-    "I build things in London. Right now that's hypJam: creators post about your company on TikTok, Reels and Shorts, and you pay only for the views that are real.",
+    "I build things in London. Right now that's hypjam: creators post about your company on TikTok, Reels and Shorts, and you pay only for the views that are real.",
     "I got my internship at Okara by using their product for a week, then building and shipping a teardown of it in a day.",
     "That's who I want to talk to. You're building something, you're impatient about it, and you don't wait for permission. Tell me what you're working on and where it's stuck. I'll tell you what I'd do. Fifteen minutes, and you'll know if I'm useful.",
   ],
 };
 
-/** The hypJam half of the home page. Every picture is a real Brick Studio render or the launch film from the hypJam repo. */
+/** The hypjam half of the home page. Every picture is a real Brick Studio render or the launch film from the hypjam repo. */
 export const MODES = [
   { key: "ugc", name: "UGC", src: "/hypjam/builds/approve-conveyor.webp", alt: "a brick conveyor carrying three video tiles past an approve post brick", line: "Creators film your product in their own words. Nothing goes up until you approve it." },
   { key: "clip", name: "Clipping", src: "/hypjam/builds/clip-cutter.webp", alt: "a brick cutter slicing one long blue strip into short clips", line: "Clippers cut your long videos into shorts and post them on their pages." },
@@ -74,7 +74,7 @@ export const AGENT = [
   { icon: "payouts", line: "Pays creators for the views that are real" },
 ];
 
-/** Before hypJam. Numbers only from the public pages: the App Store listing for MenuFit, okara.ai/about for Okara. */
+/** Before hypjam. Numbers only from the public pages: the App Store listing for MenuFit, okara.ai/about for Okara. */
 export const MENUFIT = {
   href: "https://menufit.com",
   logo: "/jj/logos/menufit.webp",

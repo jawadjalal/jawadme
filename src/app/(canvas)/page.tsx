@@ -9,8 +9,8 @@ import { IDENTITY } from "@/lib/profile";
 import { X_HANDLE } from "@/lib/seo";
 import "@/styles/lego.css";
 
-const TITLE = "Jawad Jalal, founder of hypJam";
-const DESCRIPTION = "Jawad Jalal builds hypJam in London: creators post about your company and get paid per verified view, and an agent runs it.";
+const TITLE = "Jawad Jalal, founder of hypjam";
+const DESCRIPTION = "Jawad Jalal builds hypjam in London: creators post about your company and get paid per verified view, and an agent runs it.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -52,18 +52,18 @@ export default function Home() {
         <img className="face" src="/design/jawad-memoji.webp" alt="Jawad's Memoji" width={112} height={112} />
         <h1>
           <span>I&apos;m Jawad.</span>
-          <span>I&apos;m building hypJam.</span>
+          <span>I&apos;m building hypjam.</span>
         </h1>
         <p className="lede">Creators paid per verified view, run by an agent.</p>
         <div className="row">
-          <a href={HYPJAM.href} {...ext} className="btn pri">Open hypJam</a>
+          <a href={HYPJAM.href} {...ext} className="btn pri">Open hypjam</a>
           <Book src="hero" className="btn sec" />
         </div>
       </section>
 
       <div className="lg-wrap film-wrap">
         <Brick c="#4f8df5" className="film">
-          <video autoPlay muted loop playsInline preload="metadata" poster="/hypjam/film/flight-poster.jpg" aria-label="The hypJam launch film: a brick rocket lifts off, your next ad starts as a post">
+          <video autoPlay muted loop playsInline preload="metadata" poster="/hypjam/film/flight-poster.jpg" aria-label="The hypjam launch film: a brick rocket lifts off, your next ad starts as a post">
             <source src="/hypjam/film/flight-phone.mp4" type="video/mp4" media="(max-width: 640px)" />
             <source src="/hypjam/film/flight.mp4" type="video/mp4" />
           </video>
@@ -113,7 +113,7 @@ export default function Home() {
         <div className="say" data-r>
           <h2 id="agent-h">An agent runs it.</h2>
           <p>You set the brief and approve what goes up. The agent does the rest, all day.</p>
-          <a href={HYPJAM.href} {...ext} className="btn pri">See hypJam</a>
+          <a href={HYPJAM.href} {...ext} className="btn pri">See hypjam</a>
         </div>
         <ul className="jobs">
           {AGENT.map((a, i) => (
@@ -128,7 +128,7 @@ export default function Home() {
 
       <section className="lg-wrap before" aria-labelledby="before-h">
         <div className="bhead" data-r>
-          <h2 id="before-h">Before hypJam.</h2>
+          <h2 id="before-h">Before hypjam.</h2>
           <img src="/hypjam/builds/parts-640.webp" alt="loose bricks laid out on a plate, ready to build" width={640} height={512} loading="lazy" />
         </div>
 

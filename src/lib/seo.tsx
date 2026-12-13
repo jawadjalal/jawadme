@@ -44,7 +44,7 @@ export const person = () => ({
   url: URL_,
   image: abs(SITE.portrait.src),
   email: "mailto:" + IDENTITY.email,
-  jobTitle: "founder of hypJam",
+  jobTitle: "founder of hypjam",
   description: ENTITY,
   homeLocation: { "@type": "Place", name: "london, england" },
   address: { "@type": "PostalAddress", addressLocality: IDENTITY.locality, addressRegion: IDENTITY.region, addressCountry: IDENTITY.country },
@@ -56,7 +56,7 @@ export const person = () => ({
 export const hypjam = () => ({
   "@type": "Organization",
   "@id": HYPJAM_ID,
-  name: "hypJam",
+  name: "hypjam",
   url: "https://hypjam.com",
   founder: { "@id": PERSON_ID },
   description: "Organic growth for ambitious companies. Creators post on TikTok, Reels and Shorts, and you pay only for verified views.",
