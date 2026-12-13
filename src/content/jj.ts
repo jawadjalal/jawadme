@@ -59,3 +59,46 @@ export const AMBITIOUS = {
     "That's who I want to talk to. You're building something, you're impatient about it, and you don't wait for permission. Tell me what you're working on and where it's stuck. I'll tell you what I'd do. Fifteen minutes, and you'll know if I'm useful.",
   ],
 };
+
+/** The hypJam half of the home page. Every picture is a real Brick Studio render or the launch film from the hypJam repo. */
+export const MODES = [
+  { key: "ugc", name: "UGC", src: "/hypjam/builds/approve-conveyor.webp", alt: "a brick conveyor carrying three video tiles past an approve post brick", line: "Creators film your product in their own words. Nothing goes up until you approve it." },
+  { key: "clip", name: "Clipping", src: "/hypjam/builds/clip-cutter.webp", alt: "a brick cutter slicing one long blue strip into short clips", line: "Clippers cut your long videos into shorts and post them on their pages." },
+  { key: "ads", name: "Ads", src: "/hypjam/builds/ad-billboard.webp", alt: "a brick billboard of round blue tiles on two white columns", line: "The posts that work become ads, with the rights already granted." },
+];
+
+export const AGENT = [
+  { icon: "creators", line: "Finds creators who fit your company" },
+  { icon: "review", line: "Reviews every post before you see it" },
+  { icon: "held", line: "Holds views that look fake" },
+  { icon: "payouts", line: "Pays creators for the views that are real" },
+];
+
+/** Before hypJam. Numbers only from the public pages: the App Store listing for MenuFit, okara.ai/about for Okara. */
+export const MENUFIT = {
+  href: "https://menufit.com",
+  logo: "/jj/logos/menufit.webp",
+  role: "Product designer",
+  line: "New screens for the app people use to eat out healthy.",
+  stats: [["1.5m+", "users"], ["22.3m+", "locations"], ["4.8", "from 54,556 App Store ratings"]],
+  screens: [
+    { src: "/menufit/the-hack-light.webp", alt: "a new MenuFit screen: the hack for a dish, with its protein and calories" },
+    { src: "/menufit/today-light.webp", alt: "a new MenuFit screen: today, with protein left and hacks for lunch" },
+    { src: "/menufit/nearby-light.webp", alt: "a new MenuFit screen: nearby restaurants with healthy picks" },
+  ],
+};
+
+export const OKARA = {
+  href: "https://okara.ai",
+  logo: "/jj/logos/okara.svg",
+  role: "Product development intern",
+  line: "I used Okara for a week, then built and shipped a teardown of it in a day. That got me the internship.",
+  stats: [["150k", "websites"], ["14m", "launch views"], ["10+", "agents"]],
+  shot: { src: "/okara/morning.webp", w: 1200, h: 749, alt: "Okara's morning brief: eight people saw your newest page and none of them clicked" },
+};
+
+export const BUILT = [
+  { key: "ignura", name: "Ignura", href: "https://ignura.com", src: "/work/ignura.webp", line: "My design studio. Every site designed and built from scratch.", alt: "the ignura home page: does your site look like you?" },
+  { key: "ignaru", name: "Ignaru", href: "https://ignaru.com", src: "/work/ignaru.webp", line: "An agent-native design tool. Design and code on one canvas.", alt: "the ignaru home page" },
+  { key: "wayari", name: "Wayari", href: "https://wayari.com", src: "/work/wayari.webp", line: "A site for coding agents.", alt: "the wayari home page: your ai writes it, but does it know it?" },
+];
