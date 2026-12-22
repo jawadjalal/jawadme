@@ -14,7 +14,7 @@ const head = () => [
   "",
   "> " + ENTITY,
   "",
-  "jawad jalal's own site, jawadjalal.com. he is the founder of hypjam (https://hypjam.com): organic growth for ambitious companies, where you pay only for verified views.",
+  "jawad jalal's own site, jawadjalal.com. he is the founder of hypjam (https://hypjam.com): brands pay creators to make videos about them.",
 ];
 
 const facts = () => ["## facts", "", ...FAQ.flatMap((f) => ["### " + f.q, "", f.a, ""])];
@@ -23,13 +23,12 @@ const pages = () => [
   "## pages",
   "",
   `- [home](${abs("/")}): who he is, what he is building (hypJam) and his experience`,
-  `- [hypjam](https://hypjam.com): his company, organic growth for ambitious companies`,
+  `- [hypjam](https://hypjam.com): his company, where brands pay creators to make videos about them`,
   `- [are you ambitious?](${abs("/ambitious")}): why he wants to talk to ambitious people, and a 15 minute call`,
-  `- [work](${abs("/work")}): the gallery: ${ADS.length} ads grouped by brand first, then websites, his design tool ignaru, 3d and his roblox game`,
+  `- [work](${abs("/work")}): the gallery: ${ADS.length} ads grouped by brand first, then websites, his design tool ignaru, and 3d`,
   `- [about](${abs("/about")}): who he is, where he has worked, and the short answers`,
   `- [book a call](${abs("/cal")}): a free 15 minute video call`,
   `- [contact](${abs("/contact")}): book a call or email him, side by side`,
-  `- [fracture, the game page](${abs("/fracture")}): the roblox game he designs and builds`,
   "",
   "## case studies",
   "",

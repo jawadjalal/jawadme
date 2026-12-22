@@ -1,4 +1,5 @@
-// Hanken Grotesk, the one family of the jawad jalal pages (SIL OFL, src/fonts/OFL-HankenGrotesk.txt).
+// Hanken Grotesk sets the pages; Shantell Sans (a marker hand by the artist Shantell Martin) is Jawad talking in the
+// margin. Both SIL OFL, licences in src/fonts.
 import localFont from "next/font/local";
 
 export const inter = localFont({
@@ -7,4 +8,12 @@ export const inter = localFont({
   display: "swap",
   adjustFontFallback: "Arial",
   fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+});
+
+export const hand = localFont({
+  src: [{ path: "../../fonts/ShantellSans-wght.woff2", weight: "300 800", style: "normal" }],
+  variable: "--f-hand",
+  display: "swap",
+  preload: false,
+  fallback: ["Comic Sans MS", "cursive"],
 });

@@ -1,10 +1,12 @@
-// The page frame of the jawad jalal pages: wordmark, tag nav and the dark footer.
+// The page frame of the jawad jalal pages: the floating bar, and the black footer with a pigeon on its edge.
 
 import Link from "next/link";
 import "@/styles/jj.css";
 import { Book } from "./Book";
+import { Clock } from "./Clock";
 import { Nav } from "./Nav";
-import { inter } from "./font";
+import { Pigeon } from "./Pigeon";
+import { hand, inter } from "./font";
 
 const LINKS = [
   ["X", "https://x.com/jawadjalal"],
@@ -13,39 +15,40 @@ const LINKS = [
   ["Email", "mailto:hijawadjalal@gmail.com"],
 ] as const;
 
+export const jjClass = `jj ${inter.variable} ${hand.variable}`;
+
 export function Footer({ cta = true }: { cta?: boolean }) {
   return (
     <footer className="foot">
+      <Pigeon />
       {cta ? (
         <div className="cta">
-          <h2>Building something ambitious?</h2>
-          <p className="sub">15 minutes, on video.</p>
+          <h2>Are you ambitious?</h2>
+          <p className="sub">Tell me what you&apos;re building and where it&apos;s stuck. 15 minutes, on video.</p>
           <div className="row">
-            <a href="mailto:hijawadjalal@gmail.com" className="btn sec">Email me</a>
             <Book src="footer" className="btn pri" />
+            <Link href="/ambitious" className="btn sec">Why I ask</Link>
           </div>
         </div>
       ) : null}
-      <div className="night">
-        <div className="bar">
-          <span>© 2026 Jawad Jalal · London</span>
-          <nav aria-label="Elsewhere">
-            {LINKS.map(([l, h]) => (
-              <a key={l} href={h} {...(h.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l}</a>
-            ))}
-          </nav>
-        </div>
+      <div className="bar">
+        <span><Clock /></span>
+        <nav aria-label="Elsewhere">
+          {LINKS.map(([l, h]) => (
+            <a key={l} href={h} {...(h.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l}</a>
+          ))}
+        </nav>
       </div>
     </footer>
   );
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, cta }: { children: React.ReactNode; cta?: boolean }) {
   return (
-    <div className={"jj " + inter.variable}>
+    <div className={jjClass}>
       <Nav />
       <main>{children}</main>
-      <Footer />
+      <Footer cta={cta} />
     </div>
   );
 }

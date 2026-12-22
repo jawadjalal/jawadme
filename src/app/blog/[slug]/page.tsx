@@ -77,32 +77,19 @@ export default async function PostPage({ params }: Props) {
   ];
 
   return (
-    <article>
+    <main className="amb post">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <header className="screen-line-bottom px-4 py-6 sm:px-6">
-        <p className="text-[13px] text-muted-foreground sm:text-xs">
-          <Link href="/blog" className="rp-link">blog</Link>
-          {" · "}
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-          {" · "}
-          {IDENTITY.properName}
-        </p>
-        <h1 className="mt-2 text-balance font-display text-2xl font-semibold tracking-tight md:text-3xl">
-          {post.title}
-        </h1>
-      </header>
-
-      <div className="post px-4 py-6 sm:px-6">
-        {post.body}
-
-        <h2>faq</h2>
-        {post.faq.map((f) => (
-          <div key={f.q}>
-            <h3>{f.q}</h3>
-            <p>{f.a}</p>
-          </div>
-        ))}
-      </div>
-    </article>
+      <h1>{post.title}</h1>
+      <p className="dim"><time dateTime={post.date}>{formatDate(post.date)}</time></p>
+      {post.body}
+      <h2>questions</h2>
+      {post.faq.map((f) => (
+        <div key={f.q}>
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))}
+      <div className="row"><Link href="/blog" className="btn sec">All posts</Link></div>
+    </main>
   );
 }

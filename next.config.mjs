@@ -17,7 +17,7 @@ const nextConfig = {
   },
   // the Jobbie hero pitch is a static folder in public/jobbie; its pages resolve assets through <base href="/jobbie/">
   // /magnitude is the Magnitude game (repo jawadjalal/game), served under the same base path on its own deployment
-  // the game page is /fracture; every older address for it (the earlier names, its book) lands there
+  // the game he took off the site (22 Dec): its page and every older address for it go home
   async redirects() {
     return [
       { source: "/cal", destination: "https://cal.com/jawad-jalal-hesqbk/15min", permanent: false },
@@ -25,13 +25,16 @@ const nextConfig = {
       { source: "/ads", destination: "/work", permanent: true },
       { source: "/work/okara", destination: "/", permanent: false },
       { source: "/work/menufit", destination: "/", permanent: false },
-      { source: "/derelictdepths", destination: "/fracture", permanent: true },
-      { source: "/derelictdepths/:path*", destination: "/fracture", permanent: true },
-      { source: "/minelight", destination: "/fracture", permanent: true },
-      { source: "/minelight/:path*", destination: "/fracture", permanent: true },
-      { source: "/mine-for-light", destination: "/fracture", permanent: true },
-      { source: "/reading/:path*", destination: "/fracture", permanent: true },
-      { source: "/work/derelict-depths", destination: "/work/fracture", permanent: true },
+      { source: "/derelictdepths", destination: "/", permanent: false },
+      { source: "/derelictdepths/:path*", destination: "/", permanent: false },
+      { source: "/minelight", destination: "/", permanent: false },
+      { source: "/minelight/:path*", destination: "/", permanent: false },
+      { source: "/mine-for-light", destination: "/", permanent: false },
+      { source: "/reading/:path*", destination: "/", permanent: false },
+      { source: "/fracture", destination: "/", permanent: false },
+      { source: "/fracture/:path*", destination: "/", permanent: false },
+      { source: "/work/fracture", destination: "/work", permanent: false },
+      { source: "/work/derelict-depths", destination: "/", permanent: false },
     ];
   },
   async rewrites() {
@@ -41,9 +44,6 @@ const nextConfig = {
       { source: "/composer/", destination: "/composer/index.html" },
       { source: "/composer/demo", destination: "/composer/demo.html" },
       { source: "/composer/docs", destination: "/composer/docs.html" },
-      // FRACTURE, the open-source browser game (github.com/jawadjalal/fracture), served from its own deployment
-      { source: "/fracture", destination: "https://fracture-psi.vercel.app/" },
-      { source: "/fracture/:path*", destination: "https://fracture-psi.vercel.app/:path*" },
       { source: "/magnitude", destination: "https://magnitude-game.vercel.app/magnitude" },
       { source: "/magnitude/:path*", destination: "https://magnitude-game.vercel.app/magnitude/:path*" },
       // the Launchpoint post factory: its own deployment, served under the same base path; the model key and access

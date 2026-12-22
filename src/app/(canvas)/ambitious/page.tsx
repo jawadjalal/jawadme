@@ -19,19 +19,18 @@ export const metadata: Metadata = {
 
 export default function Ambitious() {
   return (
-    <Shell>
+    <Shell cta={false}>
       <article className="amb">
         <h1>{AMBITIOUS.title}</h1>
         {AMBITIOUS.body.map((p) => (
           <p key={p}>{p}</p>
         ))}
-        <p className="sig-line">Jawad</p>
+        <p className="sig-line hand">Jawad</p>
         <div className="row">
-          <Link href="/" className="btn sec">Back home</Link>
           <Book src="ambitious" className="btn pri" />
+          <Link href="/work" className="btn sec">See my work</Link>
         </div>
       </article>
-      <div className="gap160" />
     </Shell>
   );
 }

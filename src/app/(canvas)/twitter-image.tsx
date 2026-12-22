@@ -1,8 +1,1 @@
-import { jjCard } from "../_og/jj";
-
-export { contentType, size } from "../_og/jj";
-export const alt = "Jawad Jalal, founder of hypJam";
-
-export default function Image() {
-  return jjCard("Jawad Jalal", "Founder of hypJam · London");
-}
+export { default, alt, size, contentType } from "./opengraph-image";

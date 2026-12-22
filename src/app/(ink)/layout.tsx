@@ -1,14 +1,13 @@
 import { Nav } from "@/components/jj/Nav";
-import { inter } from "@/components/jj/font";
+import { jjClass } from "@/components/jj/Shell";
 import "@/styles/jj.css";
 import "@/styles/ink-pages.css";
 
-// The pages that share the home page's ink look but not its frame: /work, /about, /contact. The bar floats on top; each page
-// brings the rest. (The case pages under /work/[slug] and /w keep the older chrome.)
+// Every page but the home page: the bar floats on top, each page brings the rest.
 
 export default function InkLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={"jj " + inter.variable}>
+    <div className={jjClass}>
       <Nav />
       {children}
     </div>

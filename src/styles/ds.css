@@ -498,7 +498,7 @@ html[data-room="ink"] .cursor[data-mode="view"] .cursor-dot span { color: var(--
 }
 @media (hover: none) { .idx-row:hover .idx-name { color: inherit; } }
 
-/* ── Home: Fracture's key art, one big scrubbed frame in the ink room ── */
+/* ── Home: key art, one big scrubbed frame in the ink room ── */
 .room-one { padding-top: calc(10 * var(--u)); }
 
 /* ── The hall: where the ads are kept. One flat field of warm ink. The painting

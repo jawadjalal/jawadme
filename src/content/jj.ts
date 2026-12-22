@@ -1,67 +1,58 @@
-// The words and pictures on the home page and /ambitious. Facts only from
-// ~/Documents/career/PROOF.md and the captain's site decisions: no client, number or quote that is not there.
+// The words and pictures on the home page, /about and /ambitious. Facts only, from his CV, the live site and the repo:
+// no client, number or quote that is not there.
 
 import { ADS } from "./ads";
-import { BEVEL, CONCEPTS, COSMOS, GAMES, IGNARU, SITES } from "@/lib/design";
+import { BEVEL, CONCEPTS, COSMOS, IGNARU, SITES } from "@/lib/design";
 
-export const HYPJAM = { name: "hypJam", href: "https://hypjam.com", line: "Organic growth for ambitious companies." };
+export const HYPJAM = { name: "hypJam", href: "https://hypjam.com", line: "Brands pay creators to make videos about them." };
 
-export type Tile = { key: string; href: string; src: string; w: number; h: number; alt: string };
+/** What he says when you touch the hair, one line per pull; the last one stays. */
+export const OI = ["oi.", "I did ask.", "that one was load-bearing.", "ok, my go. book a call.", "fine. it is quite fun."];
 
-/** His other work for the wall, strongest first: sites, product design, 3D and Roblox art, his own brands. */
-const WORK = [
-  "site-menufit", "ignaru-canvas", "blade-ball", "site-mercy", "dd-poster", "bevel-cathedral", "site-tavola", "ignaru-agent", "fish-it", "site-bevel",
-  "ignaru-wall", "cosmos-lantern", "site-lune", "dd-king", "bevel-tree-golem", "site-parade", "ignaru-shader", "cosmos-scythe", "site-hyperspell", "bevel-throne-hall",
-  "site-ruled", "ignaru-ship", "cosmos-tree-giant", "site-treg", "bevel-library", "site-fxpheno", "ignaru-library", "cosmos-fan", "site-splittingpoint",
+export type Piece = { key: string; href: string; src: string; w: number; h: number; alt: string; name: string; kind: string };
+
+/** The ring, in order round it: his ads with the sites and the 3D set between them. */
+const ORDER = [
+  "tesla", "site-menufit", "shown-seen", "blade-ball", "outpace-corners", "hyperspell-why", "site-lune", "cisco", "bevel-tree-golem", "simular-walk",
+  "cosmos-fan", "asana", "site-mercy", "whop-fly", "fish-it", "lovable-a", "bevel-cathedral", "click-routed", "site-tavola", "subaru", "cosmos-lantern", "launchpoint-fake",
 ];
-/** Case covers with no piece of their own: they open their case page. */
-const CASES: Tile[] = [
-  { key: "ignura", href: "/work/ignura", src: "/jj/wall/ignura.webp", w: 1920, h: 1440, alt: "the ignura studio home page beside a wall of its ads" },
-  { key: "ignura-seo", href: "/work/ignura-seo", src: "/jj/wall/ignura-seo.webp", w: 1920, h: 1200, alt: "climb google and ai chats: the ignura seo landing with its pipe and ball machine" },
-  { key: "coresrent", href: "/work/coresrent", src: "/jj/wall/coresrent.webp", w: 1440, h: 900, alt: "coresrent, the first screen with its webgl scene" },
-  { key: "fracture", href: "/work/fracture", src: "/jj/wall/fracture.webp", w: 1920, h: 1080, alt: "fracture key art: a miner swings at the armoured mole king in a torchlit hall" },
-  { key: "fracture-strike", href: "/work/fracture", src: "/jj/wall/fracture-strike.webp", w: 1920, h: 1080, alt: "fracture key art: a miner splits a gold vein, sparks and ore flying" },
+const KIND: Record<string, string> = { "site-menufit": "app screens", "site-lune": "site template", "site-mercy": "site", "site-tavola": "site template" };
+const cap = (s: string) => s.replace(/(^|\s)\w/g, (c) => c.toUpperCase());
+
+export const RING: Piece[] = ORDER.map((id) => {
+  const ad = ADS.find((a) => a.id === id);
+  if (ad) return { key: id, href: "/w/" + id, src: ad.sm, w: ad.w, h: ad.h, alt: ad.alt, name: cap(ad.campaign), kind: "spec ad" };
+  const d = [...SITES, ...CONCEPTS, ...IGNARU, ...COSMOS, ...BEVEL].find((x) => x.id === id)!;
+  return { key: id, href: "/w/" + id, src: `/jj/wall/${id}.webp`, w: d.w, h: d.h, alt: d.alt, name: d.group === "menufit" ? "MenuFit" : cap(d.group), kind: KIND[id] ?? "3D" };
+});
+
+type Bit = { t: string; end?: string; ink: string; href: string; see: string; pic?: string; ratio?: string };
+export const STORY: (string | Bit)[] = [
+  { t: "I live in London", end: ".", ink: "m-bus", href: "/contact", see: "Get in touch" },
+  { t: "I ran a 3D team that made swords and monsters", ink: "bevel", href: "/w/cosmos-crossed-blades", see: "See a pair of swords", pic: "/work/d/cosmos-crossed-blades-sm.webp", ratio: "16 / 9" },
+  "for Roblox games. ",
+  { t: "I redesigned Okara", ink: "okara", href: "https://okara.ai", see: "Okara", pic: "/design/okara-card.webp", ratio: "16 / 10" },
+  "without being asked, and got the internship. ",
+  { t: "I designed MenuFit", end: ",", ink: "menufit", href: "https://menufit.com", see: "MenuFit", pic: "/work/d/site-menufit-sm.webp", ratio: "16 / 10" },
+  "which 1.5 million people use to eat out healthy. ",
+  { t: "I still make ads", ink: "pen", href: "/work", see: "See the ads", pic: "/ads/type/lovable-a-480.webp", ratio: "4 / 5" },
+  "for companies who never asked for one. ",
+  { t: "Now I'm building hypJam", end: ",", ink: "video", href: HYPJAM.href, see: "hypJam" },
+  "where brands pay creators to make videos about them.",
 ];
 
-export const WALL_ROWS = 5;
-
-/** The home wall: every ad in his curation, in its order, dealt across the rows so each row opens with his best,
- *  with his sites, product design, 3D and game art set between them. Other work uses a wall-sized copy in /jj/wall. */
-export const WALL: Tile[][] = (() => {
-  const pool = [...SITES, ...CONCEPTS, ...IGNARU, ...COSMOS, ...BEVEL, ...GAMES];
-  const work: Tile[] = WORK.map((id) => pool.find((d) => d.id === id)!).map((d) => ({ key: d.id, href: "/w/" + d.id, src: `/jj/wall/${d.id}.webp`, w: d.w, h: d.h, alt: d.alt }));
-  work.splice(3, 0, CASES[0]);
-  work.splice(9, 0, CASES[3]);
-  work.splice(14, 0, CASES[1]);
-  work.splice(20, 0, CASES[2]);
-  work.splice(26, 0, CASES[4]);
-  const ads: Tile[] = ADS.map((a) => ({ key: a.id, href: "/w/" + a.id, src: a.sm, w: a.w, h: a.h, alt: a.alt }));
-  const rows: Tile[][] = Array.from({ length: WALL_ROWS }, () => []);
-  ads.forEach((a, i) => rows[i % WALL_ROWS].push(a));
-  work.forEach((t, i) => {
-    const row = rows[i % WALL_ROWS], at = 2 + Math.floor(i / WALL_ROWS) * 3;
-    row.splice(Math.min(at, row.length), 0, t);
-  });
-  return rows;
-})();
-
-/** The curved carousel: his strongest pieces, one picture each, in the order they should be met. */
-export const ARC: Tile[] = (() => {
-  const all = WALL.flat();
-  const keys = ["ignura", "site-menufit", "ignaru-canvas", "fracture", "site-mercy", "blade-ball", "coresrent", "dd-poster", "bevel-cathedral", "ignaru-agent", "site-tavola", "cosmos-lantern", "fish-it"];
-  return keys.map((k) => all.find((t) => t.key === k)).filter((t): t is Tile => !!t);
-})();
-
+/** Newest first. `long` is the /about telling. */
 export const TIMELINE = [
-  { co: "hypJam", role: "Founder", when: "Now", href: HYPJAM.href, logo: "/jj/logos/hypjam.png", line: "Creator campaigns, run by agents." },
-  { co: "MenuFit", role: "Product designer", when: "2026", href: "https://menufit.com", logo: "/jj/logos/menufit.webp", line: "Eat out healthy. 1.5M users, 7-figure MRR." },
-  { co: "Okara", role: "Product development intern", when: "2026", href: "https://okara.ai", logo: "/jj/logos/okara.svg", line: "The AI CMO. 14M views at its launch." },
+  { co: "hypJam", role: "Founder", when: "Now", href: HYPJAM.href, ink: "video", line: HYPJAM.line, long: "Brands pay creators to make videos about them. I design it and I build it." },
+  { co: "MenuFit", role: "Product designer", when: "2026", href: "https://menufit.com", ink: "menufit", line: "Eat out healthy. 1.5M users, 7-figure MRR.", long: "The app for eating out healthy: 1.5 million users, 7-figure MRR. I designed the screens, light and dark, on iOS and Android." },
+  { co: "Okara", role: "Product development intern", when: "2026", href: "https://okara.ai", ink: "okara", line: "The AI CMO. 14M views at its launch.", long: "I used the free plan for a week, then built and shipped a teardown of it in a day. That was the application." },
+  { co: "Bevel and Cosmos Models", role: "Founder", when: "2024 to 2026", href: "https://bevel.team", ink: "bevel", line: "3D art for Blade Ball and Fish It.", long: "A 3D art team for games. We made pieces for Blade Ball and Fish It, which have over 11 billion Roblox visits between them." },
 ];
 
 export const AMBITIOUS = {
   title: "Are you ambitious?",
   body: [
-    "I build things in London. Right now that's hypJam: creators post about your company on TikTok, Reels and Shorts, and you pay only for the views that are real.",
+    "I build things in London. Right now that's hypJam, where brands pay creators to make videos about them.",
     "I got my internship at Okara by using their product for a week, then building and shipping a teardown of it in a day.",
     "That's who I want to talk to. You're building something, you're impatient about it, and you don't wait for permission. Tell me what you're working on and where it's stuck. I'll tell you what I'd do. Fifteen minutes, and you'll know if I'm useful.",
   ],

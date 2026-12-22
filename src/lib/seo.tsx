@@ -22,8 +22,8 @@ export const X_HREF = X?.href;
 /** The sentence an answer engine should lift: who he is, in the third person, built from the subheadline and the
  *  experience list. */
 export const ENTITY =
-  "jawad jalal lives in london and is the founder of hypjam (hypjam.com), organic growth for ambitious companies: creators post on tiktok, reels and shorts, and companies pay only for verified views. " +
-  "he also designs and builds brands, ads, websites, 3d and roblox games. " +
+  "jawad jalal lives in london and is the founder of hypjam (hypjam.com), where brands pay creators to make videos about them. " +
+  "he also designs and builds brands, ads, websites and 3d, and ran a 3d team that made art for roblox games. " +
   "he was product designer at menufit, an 8-figure startup at 7-figure mrr, and a product development intern at okara, an 8-figure ai startup.";
 
 export function meta({ title, description, path, type = "website" }: { title: string; description: string; path: string; type?: "website" | "article" | "profile" }): Metadata {
@@ -48,7 +48,7 @@ export const person = () => ({
   description: ENTITY,
   homeLocation: { "@type": "Place", name: "london, england" },
   address: { "@type": "PostalAddress", addressLocality: IDENTITY.locality, addressRegion: IDENTITY.region, addressCountry: IDENTITY.country },
-  knowsAbout: ["brand design", "advertising design", "art direction", "web design", "product design", "3d art", "roblox game design", "front-end engineering"],
+  knowsAbout: ["brand design", "advertising design", "art direction", "web design", "product design", "3d art", "front-end engineering"],
   worksFor: [{ "@id": HYPJAM_ID }, ...TIMELINE.filter((t) => t.now).map((t) => ({ "@type": "Organization", name: t.co, url: t.href }))],
   sameAs: SOCIALS.filter((s) => s.href.startsWith("https:")).map((s) => s.href),
 });
@@ -59,7 +59,7 @@ export const hypjam = () => ({
   name: "hypJam",
   url: "https://hypjam.com",
   founder: { "@id": PERSON_ID },
-  description: "Organic growth for ambitious companies. Creators post on TikTok, Reels and Shorts, and you pay only for verified views.",
+  description: "Brands pay creators to make videos about them.",
 });
 
 export const website = () => ({
