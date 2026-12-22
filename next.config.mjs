@@ -1,3 +1,8 @@
+import { readFileSync } from "node:fs";
+
+// his booking page: the one place it is written is src/content/booking.json
+const { link: BOOK } = JSON.parse(readFileSync(new URL("./src/content/booking.json", import.meta.url), "utf8"));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
@@ -20,8 +25,8 @@ const nextConfig = {
   // the game he took off the site (22 Dec): its page and every older address for it go home
   async redirects() {
     return [
-      { source: "/cal", destination: "https://cal.com/jawad-jalal-hesqbk/15min", permanent: false },
-      { source: "/call", destination: "https://cal.com/jawad-jalal-hesqbk/15min", permanent: false },
+      { source: "/cal", destination: BOOK, permanent: false },
+      { source: "/call", destination: BOOK, permanent: false },
       { source: "/ads", destination: "/work", permanent: true },
       { source: "/work/okara", destination: "/", permanent: false },
       { source: "/work/menufit", destination: "/", permanent: false },

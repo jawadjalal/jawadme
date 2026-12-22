@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import year from "@/content/github-contributions.json";
-import { Face } from "@/components/jj/Face";
+import { getBooking } from "@/components/felt/booking";
+import { Ask } from "@/components/jj/Ask";
 import { Ring } from "@/components/jj/Ring";
 import { Shell } from "@/components/jj/Shell";
 import { Story } from "@/components/jj/Story";
-import { Year } from "@/components/jj/Year";
-import { OI, RING } from "@/content/jj";
+import { Tea } from "@/components/jj/Tea";
+import { RING } from "@/content/jj";
 import { IDENTITY } from "@/lib/profile";
 import { X_HANDLE } from "@/lib/seo";
 
 const TITLE = "Jawad Jalal, founder of hypJam";
-const DESCRIPTION = "Jawad Jalal designs ads, websites and 3D in London, and he's building hypJam, where brands pay creators to make videos. Please don't touch the hair.";
+const DESCRIPTION = "Are you ambitious? Tell Jawad Jalal what you're building and where it's stuck, and book 15 minutes. He designs and builds things in London, hypJam among them.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -21,19 +20,21 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, creator: X_HANDLE },
 };
 
-export default function Home() {
+// the next free slot comes from his calendar, read again every half hour
+export const revalidate = 1800;
+
+export default async function Home() {
+  const [slot] = (await getBooking()).slots;
   return (
-    <Shell>
+    <Shell cta="again">
       <section className="hero">
-        <h1>
-          <span>I&apos;m Jawad.</span> <span>Please don&apos;t touch the hair.</span>
-        </h1>
-        <Face says={OI} />
+        <h1>Are you ambitious?</h1>
+        <p className="lede">I&apos;m Jawad. I design and build things in London, and I want to talk to people who are going for it.</p>
+        <Ask src="hero" free={slot ? `${slot.day}, ${slot.time}` : undefined} />
         <Ring pieces={RING} />
       </section>
       <Story />
-      <Year data={year} />
-      <p className="more"><Link href="/about" className="btn sec">More about me</Link></p>
+      <Tea />
     </Shell>
   );
 }

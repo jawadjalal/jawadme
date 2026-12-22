@@ -13,18 +13,18 @@ npm run dev
 
 | You want to change | Edit |
 |---|---|
-| The words on the home page and /about, what he says when you pull his hair, which work is on the ring | `src/content/jj.ts` |
+| The words on the home page and /about, the examples in the ask, how the call goes, which work is on the ring | `src/content/jj.ts` |
+| The booking link, everywhere | `src/content/booking.json` |
 | The look: ink, type, spacing | `src/styles/jj.css` (home, bar, footer), `src/styles/ink-pages.css` (every other page) |
 | The CV, the blog and the JSON-LD facts | `src/lib/profile.ts`, `src/lib/posts.tsx`, `src/lib/seo.tsx` |
 | The ads and the projects | `src/content/ads.ts`, `src/content/work.ts`, `src/lib/design.ts` |
 
 ## The pieces with behaviour (`src/components/jj`)
 
-- **`Face.tsx`** and **`face.glsl.ts`**: his ink portrait, bent live in a shader. He looks at the pointer, blinks, and
-  dozes between midnight and 7 in London. The layers in `public/me` are cut from `public/design/jawad-ink.webp` by
-  `python3 scripts/face.py`; run it again if the portrait changes. Without WebGL the still stays.
+- **`Ask.tsx`**: the sentence you finish. What you type goes to cal.com as the note on the booking (`?notes=`), and the
+  next free slot under the button is read from his calendar every half hour (`src/components/felt/booking.ts`).
+- **`Tea.tsx`**: how the call goes, as a mug that empties.
 - **`Ring.tsx`**: the work on a closed ring you stand inside. Placed on the server, so it stands without scripts.
-- **`Year.tsx`**: one curl per day in `src/content/github-contributions.json`, which each build refreshes.
 - **`Pigeon.tsx`**: walks away from you.
 
 ## House style

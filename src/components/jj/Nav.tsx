@@ -1,6 +1,6 @@
 "use client";
 
-// A floating bar, after witharc.co: his face and name on the left, three links, one solid button. On a phone the links
+// A floating bar, after witharc.co: a pigeon and his name on the left, three links, one solid button. On a phone the links
 // fold into a sheet.
 
 import Link from "next/link";
@@ -35,7 +35,7 @@ export function Nav() {
     <>
       <header className="bar-nav">
         <Link href="/" className="name" aria-label="Jawad Jalal, home">
-          <img src="/design/jawad-ink-simple.webp" alt="" width={32} height={32} />
+          <img src="/ink/m-pigeon.webp" alt="" width={32} height={32} />
           Jawad Jalal
         </Link>
         <nav className="links" aria-label="Site">

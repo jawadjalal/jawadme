@@ -6,8 +6,22 @@ import { BEVEL, CONCEPTS, COSMOS, IGNARU, SITES } from "@/lib/design";
 
 export const HYPJAM = { name: "hypJam", href: "https://hypjam.com", line: "Brands pay creators to make videos about them." };
 
-/** What he says when you touch the hair, one line per pull; the last one stays. */
-export const OI = ["oi.", "I did ask.", "that one was load-bearing.", "ok, my go. book a call.", "fine. it is quite fun."];
+/** The blanks in the ask, filled in until you write your own: what it is, and where it's stuck. Made up. */
+export const EXAMPLES = [
+  ["a better umbrella", "the wind"],
+  ["a robot chef", "its attitude"],
+  ["a bank for teenagers", "their parents"],
+  ["a tiny space company", "the space part"],
+  ["an app for pigeons", "the thumbs"],
+] as const;
+
+/** How the call goes, by the minute. */
+export const TEA = [
+  { min: 0, line: "You tell me what you're building." },
+  { min: 3, line: "I ask annoying questions." },
+  { min: 8, line: "I tell you what I'd do first." },
+  { min: 15, line: "Tea's gone. You know if I'm useful." },
+];
 
 export type Piece = { key: string; href: string; src: string; w: number; h: number; alt: string; name: string; kind: string };
 

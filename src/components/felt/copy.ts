@@ -5,7 +5,9 @@
 //
 // Facts only. Each number here was read from a live page or a repo; the source sits beside it.
 
-export const BOOK = "https://cal.com/jawad-jalal-hesqbk/15min";
+import booking from "@/content/booking.json";
+
+export const BOOK = booking.link;
 export const EMAIL = "hijawadjalal@gmail.com";
 export const CV = "/jawad-jalal-cv.pdf";
 

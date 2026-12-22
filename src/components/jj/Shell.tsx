@@ -17,13 +17,14 @@ const LINKS = [
 
 export const jjClass = `jj ${inter.variable} ${hand.variable}`;
 
-export function Footer({ cta = true }: { cta?: boolean }) {
+/** `cta`: false for a page that is itself the ask, "again" for the home page, which has asked once already. */
+export function Footer({ cta = true }: { cta?: boolean | "again" }) {
   return (
     <footer className="foot">
       <Pigeon />
       {cta ? (
         <div className="cta">
-          <h2>Are you ambitious?</h2>
+          <h2>{cta === "again" ? "Go on, then." : "Are you ambitious?"}</h2>
           <p className="sub">Tell me what you&apos;re building and where it&apos;s stuck. 15 minutes, on video.</p>
           <div className="row">
             <Book src="footer" className="btn pri" />
@@ -43,7 +44,7 @@ export function Footer({ cta = true }: { cta?: boolean }) {
   );
 }
 
-export function Shell({ children, cta }: { children: React.ReactNode; cta?: boolean }) {
+export function Shell({ children, cta }: { children: React.ReactNode; cta?: boolean | "again" }) {
   return (
     <div className={jjClass}>
       <Nav />

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Face } from "@/components/jj/Face";
+import { Book } from "@/components/jj/Book";
 import { Footer } from "@/components/jj/Shell";
-import { OI, TIMELINE } from "@/content/jj";
+import { TIMELINE } from "@/content/jj";
 import { SITE } from "@/content/site";
 import { meta } from "@/lib/seo";
 
@@ -16,9 +16,10 @@ export default function About() {
     <>
       <main className="about">
         <header>
-          <Face says={OI} />
+          <img src="/ink/m-laptop.webp" alt="" width={320} height={320} />
           <h1>I design it, then I build it.</h1>
           <p>Ads, websites, apps and 3D, from London. Lately all of it goes into hypJam.</p>
+          <Book src="about" className="btn pri" />
         </header>
         <section aria-label="Where I've worked">
           {TIMELINE.map((t) => (

@@ -9,10 +9,10 @@ export default function NotFound() {
   return (
     <Shell cta={false}>
       <section className="lost">
-        <img src="/me/bald.webp" alt="Jawad, bald" width={1200} height={1200} />
-        <h1>This page is gone. So is my hair.</h1>
+        <img src="/ink/m-pigeon.webp" alt="" width={320} height={320} />
+        <h1>This page is gone. I blame the pigeon.</h1>
         <div className="row">
-          <Link href="/" className="btn pri">Get it back</Link>
+          <Link href="/" className="btn pri">Go home</Link>
           <Link href="/work" className="btn sec">See my work</Link>
         </div>
       </section>
