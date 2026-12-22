@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Book } from "@/components/jj/Book";
 import { Shell } from "@/components/jj/Shell";
-import { Wall } from "@/components/jj/Wall";
-import { TIMELINE, WALL } from "@/content/jj";
+import { Arc } from "@/components/jj/Arc";
+import { Light } from "@/components/jj/Light";
+import { ARC, TIMELINE } from "@/content/jj";
 import { IDENTITY } from "@/lib/profile";
 import { X_HANDLE } from "@/lib/seo";
 
@@ -22,17 +23,21 @@ export default function Home() {
   return (
     <Shell>
       <section className="hero">
-        <h1>
-          <span>I&apos;m Jawad.</span>
-          <span>I&apos;m building hypJam.</span>
-        </h1>
-        <p className="lede">I design ads, websites and 3D. Based in London.</p>
-        <div className="row">
-          <Link href="/ambitious" className="btn sec">Are you ambitious?</Link>
-          <Book src="hero" className="btn pri" />
+        <Light />
+        <div className="copy">
+          <h1>
+            <span>I&apos;m Jawad.</span>
+            <span>I&apos;m building hypJam.</span>
+          </h1>
+          <p className="lede">I design ads, websites and 3D. Based in London.</p>
+          <div className="row">
+            <Book src="hero" className="btn pri" />
+            <Link href="/ambitious" className="btn sec">Are you ambitious?</Link>
+          </div>
         </div>
+        <img className="face" src="/design/jawad-ink.webp" alt="Jawad Jalal, drawn in ink" width={900} height={900} />
       </section>
-      <Wall rows={WALL} />
+      <Arc tiles={ARC} />
       <div className="all">
         <Link href="/work" className="btn sec">See all work</Link>
       </div>

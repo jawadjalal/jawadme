@@ -45,6 +45,13 @@ export const WALL: Tile[][] = (() => {
   return rows;
 })();
 
+/** The curved carousel: his strongest pieces, one picture each, in the order they should be met. */
+export const ARC: Tile[] = (() => {
+  const all = WALL.flat();
+  const keys = ["ignura", "site-menufit", "ignaru-canvas", "fracture", "site-mercy", "blade-ball", "coresrent", "dd-poster", "bevel-cathedral", "ignaru-agent", "site-tavola", "cosmos-lantern", "fish-it"];
+  return keys.map((k) => all.find((t) => t.key === k)).filter((t): t is Tile => !!t);
+})();
+
 export const TIMELINE = [
   { co: "hypJam", role: "Founder", when: "Now", href: HYPJAM.href, logo: "/jj/logos/hypjam.png", line: "Creator campaigns, run by agents." },
   { co: "MenuFit", role: "Product designer", when: "2026", href: "https://menufit.com", logo: "/jj/logos/menufit.webp", line: "Eat out healthy. 1.5M users, 7-figure MRR." },

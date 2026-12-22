@@ -1,8 +1,8 @@
-// Inter, the one family of the jawad jalal pages.
+// Hanken Grotesk, the one family of the jawad jalal pages (SIL OFL, src/fonts/OFL-HankenGrotesk.txt).
 import localFont from "next/font/local";
 
 export const inter = localFont({
-  src: [{ path: "../../fonts/Inter-300_700.woff2", weight: "300 700", style: "normal" }],
+  src: [{ path: "../../fonts/HankenGrotesk-Variable.woff2", weight: "100 900", style: "normal" }],
   variable: "--f-jj",
   display: "swap",
   adjustFontFallback: "Arial",

@@ -1,0 +1,48 @@
+/* /about and /work in ink. Same values as jj.css: paper #fff, ink #121212, second text #6b6b6b, rules #e4e4e4. */
+
+.jj .about { max-width: 880px; margin: 0 auto; padding: 160px 64px 120px; }
+.jj .about .me { width: 160px; height: 160px; margin-bottom: 40px; }
+.jj .about h1 { font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.03em; max-width: 18ch; }
+.jj .about .say > p { margin-top: 16px; font-size: 20px; line-height: 28px; color: var(--steel); }
+.jj .about .say .row { margin-top: 32px; }
+.jj .about .path { margin-top: 96px; }
+.jj .about .path a, .jj .about .path .row-i { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 24px; padding: 24px 0; border-top: 1px solid var(--rule); transition: padding 240ms var(--ease); }
+.jj .about .path > :last-child { border-bottom: 1px solid var(--rule); }
+.jj .about .path a:hover { padding-left: 8px; }
+.jj .about .tx { display: grid; gap: 4px; }
+.jj .about .co { font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.jj .about .ro { color: var(--steel); margin-left: 12px; font-size: 16px; font-weight: 400; }
+.jj .about .ln { color: var(--steel); }
+.jj .about .wh { color: var(--steel); font-size: 13px; }
+.jj .about .elsewhere { display: flex; gap: 24px; margin-top: 40px; font-size: 14px; font-weight: 500; }
+.jj .about .elsewhere a { color: var(--steel); transition: color 240ms var(--ease); }
+.jj .about .elsewhere a:hover { color: var(--ink); }
+
+/* /work: the sphere of every piece, on the ink sheet. The old orange, mono and capitals are gone. */
+.jj .sph-page { --fg: var(--paper); --orange: var(--paper); --g: 32px; --dock: 0px; --f-mono: var(--f-jj), Arial, sans-serif; --f-disp: var(--f-jj), Arial, sans-serif; position: relative; height: 100dvh; overflow: hidden; background: var(--ink); }
+.jj .sph { background: var(--ink); padding-top: 88px; }
+.jj .sph-hud { height: 0; padding: 0; border: 0; overflow: hidden; visibility: hidden; }
+.jj .sph-status { font: 400 13px/18px var(--f-jj), Arial, sans-serif; letter-spacing: 0; text-transform: none; color: #a8a8a8; justify-content: center; gap: 24px; padding: 20px var(--g); }
+.jj .sph-status-k { color: var(--paper); }
+.jj .sph-box { background: rgba(18, 18, 18, 0.94); }
+.jj .sph-cap, .jj .sph-cap-k, .jj .sph-cap-go, .jj .sph-close { font-family: var(--f-jj), Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+.jj .sph-cap-go, .jj .sph-close { border-radius: 12px; border-color: var(--paper); color: var(--paper); }
+
+@media (max-width: 860px) {
+  .jj .about { padding: 120px 24px 80px; }
+  .jj .about h1 { font-size: 36px; line-height: 40px; }
+  .jj .about .path a, .jj .about .path .row-i { grid-template-columns: 1fr; gap: 4px; }
+  .jj .sph { padding-top: 76px; }
+}
+
+/* the "copied" note after the address is copied: said in words, beside the button */
+.jj .mail-tag { display: none; }
+.jj [data-copied] .mail-tag { display: inline; margin-left: 8px; color: var(--steel); font-weight: 400; }
+
+/* a short page keeps its footer at the bottom of the screen */
+.jj .fill { min-height: 100dvh; display: flex; flex-direction: column; }
+.jj .fill > .amb { flex: 1; }
+
+/* the list of every piece for people who do not spin the sphere: read by screen readers, not seen */
+.jj .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; list-style: none; }
+.jj .sph-status { background: var(--ink); border: 0; border-top: 1px solid #2a2a2a; }
