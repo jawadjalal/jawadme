@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { FILES, fileById, sentence } from "../content";
 import { Logo } from "../Logo";
-import { get, set } from "../store";
+import { turn } from "../store";
 import type { AppProps } from "../Desktop";
 import { Bar, Tool } from "./ui";
 
@@ -11,7 +11,7 @@ export function Preview({ win }: AppProps) {
   const [big, setBig] = useState(false);
   const f = fileById(win.arg), old = f ? undefined : win.pic;
   const pile = FILES.filter((x) => x.folder === f?.folder), i = f ? pile.indexOf(f) : -1;
-  const step = (d: number) => { const n = pile[(i + d + pile.length) % pile.length]; setBig(false); set({ wins: get().wins.map((w) => (w.id === win.id ? { ...w, arg: n.id, title: n.name } : w)) }); };
+  const step = (d: number) => { const n = pile[(i + d + pile.length) % pile.length]; setBig(false); turn(win.id, n.id, n.name); };
   // at its real size it starts in the middle, and moves with the pointer
   const mat = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { const m = mat.current; if (big && m) m.scrollTo((m.scrollWidth - m.clientWidth) / 2, (m.scrollHeight - m.clientHeight) / 2); }, [big]);

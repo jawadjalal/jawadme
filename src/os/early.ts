@@ -27,7 +27,7 @@ export function light() {
   let early: HTMLElement | null = null, leave = 0;
   const drop = () => { early?.removeAttribute("data-asked"); clearTimeout(leave); };
   addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest?.<HTMLElement>("button, a.btn");
+    const b = (e.target as HTMLElement).closest?.<HTMLElement>("button, a.btn, a.as");
     if (d.dataset.live || !b || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); drop();
     early = b; b.dataset.asked = "1";

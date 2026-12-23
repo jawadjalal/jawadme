@@ -17,6 +17,7 @@ const ITEMS: Item[] = [
   { id: "sites", name: "Websites", app: "finder", arg: "sites", row: 5 },
   { id: "3d", name: "3D", app: "finder", arg: "3d", row: 6 },
   { id: "me", name: "About me", app: "notes", arg: "hello" },
+  { id: "film", name: "The film", app: "film" },
 ];
 
 /** A folder with three of the things in it sticking out of the top (public/os/peek.webp, a row for each folder). */
@@ -64,7 +65,7 @@ export function Icons() {
             onClick={() => { if (!moved.current) go(i); }}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(i); } }}
           >
-            {i.row !== undefined ? <Fold row={i.row} /> : <span className="fold"><img src="/os/icons/paper.webp" alt="" width={128} height={128} fetchPriority="low" draggable={false} /></span>}
+            {i.row !== undefined ? <Fold row={i.row} /> : <span className="fold"><img src={i.id === "film" ? "/os/icons/film.webp" : "/os/icons/paper.webp"} alt="" width={128} height={128} fetchPriority="low" draggable={false} /></span>}
             <span className="nm">{i.name}</span>
           </button>
         </li>

@@ -2,12 +2,16 @@
 
 import { useRef, useState } from "react";
 import { CLIENTS, EMAIL, JOBS, LINKS, SOCIAL, TEA, fileById } from "../content";
+import { FAQ } from "@/lib/facts";
+import { Go } from "../Go";
 import { Logo } from "../Logo";
-import { open } from "../store";
+import { pathFor } from "../pages";
+import { open, turn } from "../store";
 import type { AppProps } from "../Desktop";
 import { Bar, Side, Strip } from "./ui";
 
 const Ink = ({ n, s = 96 }: { n: string; s?: number }) => <img className="inked" src={`/ink/${n}.webp`} alt="" width={s} height={s} loading="lazy" />;
+const Read = ({ slug, children }: { slug: string; children: React.ReactNode }) => <Go className="u" to={`/blog/${slug}`} go={() => open("blog", slug)}>{children}</Go>;
 const Out = ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to} target="_blank" rel="noopener noreferrer">{children}</a>;
 
 /** A company in the middle of a sentence, with its logo, opening the thing itself. */
@@ -25,6 +29,7 @@ const NOTES: Note[] = [
         <p>I also built <Co id="ignaru" />, a design tool for coding agents, and ran <Co id="bevel" />, a 3D team that made swords and monsters for Roblox games.</p>
         <p>I still make ads for companies who never asked for one. They’re <button className="u" onClick={() => open("photos")}>all on the wall</button>.</p>
         <Strip ids={["brick-camera", "jam-books", "cosmos-lantern", "posthog-n13-ad1", "site-mercy"]} />
+        <p>I wrote down <Read slug="how-i-got-into-okara">how I got into Okara</Read>, and <Read slug="i-redrew-macos-in-ink">how this website was made</Read>.</p>
         <p className="links">{SOCIAL.map(([id, name]) => <a key={id} href={LINKS[id]} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Logo id={id} s={32} /></a>)}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
       </>
     ),
@@ -44,15 +49,6 @@ const NOTES: Note[] = [
         </ul>
         <h2>Also worked with</h2>
         <ul className="clients">{CLIENTS.map((c) => <li key={c.co}><a href={c.href} target="_blank" rel="noopener noreferrer"><Logo id={c.logo} s={36} /><span><b>{c.co}</b><small>{c.what}</small></span></a></li>)}</ul>
-      </>
-    ),
-  },
-  {
-    id: "okara", name: "How I got into Okara", peek: "One week, then one day",
-    body: () => (
-      <>
-        <ol className="steps"><li>Used their free plan for a week.</li><li>Pulled it apart, rebuilt it my way, and shipped the teardown in a day.</li><li>That was the application.</li></ol>
-        <a className="big-shot" href="https://okara.ai" target="_blank" rel="noopener noreferrer"><img src="/os/okara.webp" alt="Okara’s home page: Meet Okara, the AI CMO" loading="lazy" width={1000} height={525} /></a>
       </>
     ),
   },
@@ -79,16 +75,8 @@ const NOTES: Note[] = [
     ),
   },
   {
-    id: "site", name: "How this was made", peek: "It’s all drawn by a script",
-    body: () => (
-      <>
-        <Ink n="pen" s={150} />
-        <p>London was modelled in Blender, then handed to a small program that draws it one pen stroke at a time. The icons and the edges of the windows came out of the same pen.</p>
-        <p>The sun is where the sun is. When it goes down in London, it goes down here.</p>
-        <p>It looks like a Mac because I like Macs. Apple had nothing to do with it.</p>
-        <div className="with">{["claude", "blender", "nextdotjs", "react", "vercel"].map((id) => <button key={id} aria-label={`${id === "nextdotjs" ? "Next.js" : id} in the toolbox`} onClick={() => open("tools", id)}><Logo id={id} s={40} /></button>)}</div>
-      </>
-    ),
+    id: "answers", name: "Short answers", peek: "Who, what, where",
+    body: () => <dl className="qa">{FAQ.map((f) => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>,
   },
 ];
 
@@ -99,7 +87,7 @@ export function Notes({ win }: AppProps) {
   return (
     <div className="app notes">
       <Side label="Notes">
-        {NOTES.map((x) => <button key={x.id} className="nt" aria-current={x === n || undefined} onClick={() => setId(x.id)}><b>{x.name}</b><span>{x.peek}</span></button>)}
+        {NOTES.map((x) => <Go key={x.id} className="nt" aria-current={x === n || undefined} to={pathFor("notes", x.id)} go={() => { setId(x.id); turn(win.id, x.id); }}><b>{x.name}</b><span>{x.peek}</span></Go>)}
       </Side>
       <div className="col">
         <Bar lights={false} />

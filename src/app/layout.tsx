@@ -6,12 +6,12 @@ import { JsonLd, X_HANDLE, hypjam, person, website } from "@/lib/seo";
 import { ACCENT_CSS } from "@/lib/accent";
 import { MOTION_CSS } from "@/lib/motion";
 
-const TITLE = "Jawad Jalal | Ads, Brands, Sites & 3D";
+const TITLE = "Jawad Jalal: ads, websites, apps and 3D";
 const DESCRIPTION = "Designing and building ads, brands, sites, and 3D in London. Book a 15-minute call.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(IDENTITY.site),
-  title: { default: TITLE, template: "%s · jawad jalal" },
+  title: { default: TITLE, template: "%s, by Jawad Jalal" },
   description: DESCRIPTION,
   openGraph: {
     title: TITLE,

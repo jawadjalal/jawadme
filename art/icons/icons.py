@@ -231,6 +231,31 @@ def settings():
     poly([disc(0, 0, .15), disc(0, 0, .065)], .02, "black", .14, .02)
 
 
+def blog():
+    # a nib, straight down, with the line it has just drawn
+    tile("black")
+    half = [(0, -.50), (.035, -.40), (.10, -.24), (.21, -.06), (.265, .08), (.245, .20), (.19, .30)]
+    P = np.array(half); u = np.linspace(0, len(P) - 1, 50); P = np.stack([nd.map_coordinates(P[:, i], [u], order=2, mode="nearest") for i in (0, 1)], 1)
+    ring = [(x, y + .04) for x, y in P] + [(-x, y + .04) for x, y in P[::-1][:-1]]
+    poly([ring], .02, "white", .13, .035)
+    poly([disc(0, .06, .058)], .15, "black", .02, .004); poly([rect(0, -.21, .017, .50)], .15, "black", .012, .002)
+    poly([rect(0, .40, .46, .13, .03)], .03, "grey", .20, .035); poly([rect(0, .62, .40, .37, .03)], .02, "white", .20, .05)
+    xs = np.linspace(-.56, .0, 80); ys = -.52 + .05*np.sin(xs*21) * np.clip((-xs) * 5, 0, 1); m = .026
+    poly([list(zip(xs, ys + m)) + list(zip(xs[::-1], ys[::-1] - m))], 0, "white", .03, .006)
+
+
+def film():
+    # a clapperboard, open
+    tile("black"); poly([rect(0, -.20, 1.16, .74, .06)], 0, "white", .14, .025)
+    for k in range(2): poly([rect(-.12 if k else 0, -.20 - k*.17, .66 if k else .90, .035)], .14, "dark", .012, .002)
+    def stick(at, rot, z):
+        poly([rect(0, 0, 1.16, .19, .03)], z, "white", .10, .02, at, rot); c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        for k in range(4):
+            x = -.42 + k*.29; q = [(x - .02, -.093), (x + .11, -.093), (x + .19, .093), (x + .06, .093)]
+            poly([[(c*a - s*b + at[0], s*a + c*b + at[1]) for a, b in q]], z + .10, "black", .012, .002)
+    stick((0, .235), 0, .02); stick((.045, .505), 15, .04); poly([disc(-.49, .30, .045)], .15, "black", .04, .008)
+
+
 def trash(full=True):
     H, r0, r1 = 1.22, .47, .62; bm = bmesh.new(); top, bot = .55, -.70
     def tube(a, b, r):
@@ -264,15 +289,15 @@ def paper():
 def generic(key, t): return lambda: (tile(t), mark(key, 0, "black" if t == "white" else "white", 1.02, .14))
 
 
-ICONS = {f.__name__: f for f in (finder, notes, photos, compass, messages, calendar, claude, blender, figma, tools, booth, settings, trash, folder, paper)}
+ICONS = {f.__name__: f for f in (finder, notes, photos, compass, messages, calendar, claude, blender, figma, tools, booth, settings, blog, film, trash, folder, paper)}
 ICONS["trash-empty"] = lambda: trash(False)
 for k, t in dict(cursor="white", openai="black", framer="white", react="white", nextdotjs="black", typescript="black", tailwindcss="white", supabase="black", vercel="white", openrouter="white", adobe="black", ignaru="black", capy="white").items():
     if k in MARKS: ICONS[k] = generic(k, t)
 
 
-def passes(s, big):
+def passes(s, big, w=OUT, h=OUT):
     vl = bpy.context.view_layer; s.render.resolution_percentage = 100
-    s.render.resolution_x = s.render.resolution_y = OUT * SS if big else OUT // 2
+    s.render.resolution_x, s.render.resolution_y = (w * SS, h * SS) if big else (w // 2, h // 2)
     s.cycles.samples = 1 if big else 48; s.cycles.use_adaptive_sampling = False; s.cycles.use_denoising = not big
     s.cycles.pixel_filter_type = "BOX" if big else "BLACKMAN_HARRIS"; s.cycles.filter_width = .01 if big else 1.5
     for k in ("use_pass_position", "use_pass_normal", "use_pass_object_index", "use_pass_material_index"): setattr(vl, k, big)
@@ -281,26 +306,28 @@ def passes(s, big):
     return lambda end: next(v for k, v in d.items() if k.endswith(end))
 
 
-def render(name, out):
+def render(name, out, scene=None, w=OUT, h=OUT, css=CSS, span=2):
+    """An icon, or any other small scene: `span` is how many units across it is, `css` how many pixels across it is shown."""
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.max_bounces = s.cycles.diffuse_bounces = 1; s.render.film_transparent = True
     s.view_settings.view_transform = "Raw"; s.render.image_settings.media_type = "MULTI_LAYER_IMAGE"; s.render.image_settings.file_format = "OPEN_EXR_MULTILAYER"; s.render.image_settings.color_depth = "32"
-    w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .42; s.world = w
+    sky = bpy.data.worlds.new("w"); sky.use_nodes = True; sky.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); sky.node_tree.nodes["Background"].inputs[1].default_value = .42; s.world = sky
     L = bpy.data.lights.new("l", "AREA"); L.shape = "DISK"; L.size = 1.6; L.energy = 620; lo = bpy.data.objects.new("l", L); s.collection.objects.link(lo); lo.location = (-3.4, 4.6, 4.2); lo.rotation_euler = Vector((-3.4, 4.6, 4.2)).to_track_quat("Z", "Y").to_euler()
-    c = bpy.data.cameras.new("c"); c.type = "ORTHO"; c.ortho_scale = 2; co = bpy.data.objects.new("c", c); s.collection.objects.link(co); co.location = (0, 0, 10); s.camera = co
-    ICONS[name]()
+    c = bpy.data.cameras.new("c"); c.type = "ORTHO"; c.ortho_scale = span; co = bpy.data.objects.new("c", c); s.collection.objects.link(co); co.location = (0, 0, 10); s.camera = co
+    (scene or ICONS[name])()
     for i, o in enumerate(x for x in bpy.data.objects if x.type == "MESH"): o.pass_index = i + 1
-    g, l = passes(s, True), passes(s, False)
+    g, l = passes(s, True, w, h), passes(s, False, w, h)
     N = np.stack([g(f"Normal.{k}") for k in "XYZ"], -1).astype(np.float32); z = g("Position.Z").astype(np.float32)
     ids, m = g("Object Index.X").round().astype(np.int32), g("Material Index.X").round().astype(np.int32)
-    n = OUT * SS; S = n / CSS; lum = cv2.resize(l("Combined.G").astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC)
+    n = (h * SS, w * SS); S = w * SS / css; lum = cv2.resize(l("Combined.G").astype(np.float32), n[::-1], interpolation=cv2.INTER_CUBIC)
     solid_ = ids > 0; lum = np.clip(lum / np.percentile(lum[solid_], 90), 0, 1)
     add_ = np.array([0, *TONES.values()], np.float32)[np.clip(m, 0, len(TONES))]; black = add_ > 1
     T = np.clip((1 - lum) * 1.25 + np.where(black, 0, add_) - .10, 0, 1); T[~solid_] = 0
-    C = np.zeros((n, n), np.float32); wob = (noise((n, n), 40 * S, 5) * .8 + noise((n, n), 14 * S, 6) * .3) * S; hand = 1 + noise((n, n), 18 * S, 7) * .16
+    C = np.zeros(n, np.float32); wob = (noise(n, 40 * S, 5) * .8 + noise(n, 14 * S, 6) * .3) * S; hand = 1 + noise(n, 18 * S, 7) * .16
     lab = np.where(solid_ & ~black, 1, 0).astype(np.int32); Tb = cv2.GaussianBlur(T, (0, 0), .5 * S)
-    hatch(C, Tb, lab, 1, math.radians(-48), 2.9 * S, .17, .62, .45, 1.25, S, wob, 11, 16 * S, 60 * S)
-    hatch(C, Tb, lab, 1, math.radians(-8), 3.0 * S, .52, .88, .45, 1.05, S, wob, 12, 10 * S, 34 * S)
-    sil, crease = np.zeros((n, n), bool), np.zeros((n, n), bool); zz = np.where(solid_, z, -9)
+    Z, when = np.full(n, 9, np.float32), (0., 1.)   # the pen also keeps time, which an icon has no use for
+    hatch(C, Z, when, Tb, lab, 1, math.radians(-48), 2.9 * S, .17, .62, .45, 1.25, S, wob, 11, 16 * S, 60 * S)
+    hatch(C, Z, when, Tb, lab, 1, math.radians(-8), 3.0 * S, .52, .88, .45, 1.05, S, wob, 12, 10 * S, 34 * S)
+    sil, crease = np.zeros(n, bool), np.zeros(n, bool); zz = np.where(solid_, z, -9)
     for ax in (0, 1):
         q, qz = np.roll(ids, 1, ax), np.roll(zz, 1, ax)
         sil |= (q != ids) & ((q == 0) | (ids == 0)); crease |= (q != ids) & (q > 0) & solid_
@@ -309,12 +336,12 @@ def render(name, out):
     shine = np.where(black & solid_, smooth(.80, .97, lum) * (N[..., 2] < .93), 0)     # a black thing shows only its lit edge
     k = np.where(black, 1 - np.maximum(seam * .9, shine), np.maximum(C, seam)) * solid_
     k = np.maximum(k, line(sil, 1.9 * hand, S))
-    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
-    dx, dy = ((noise((n, n), 26 * S, 11 + i) * .27 + noise((n, n), 9 * S, 13 + i) * .12) * S for i in (0, 1))
+    yy, xx = np.mgrid[0:n[0], 0:n[1]].astype(np.float32)
+    dx, dy = ((noise(n, 26 * S, 11 + i) * .27 + noise(n, 9 * S, 13 + i) * .12) * S for i in (0, 1))
     k = cv2.remap(k.astype(np.float32), xx + dx, yy + dy, cv2.INTER_LINEAR)
     fill = nd.binary_fill_holes(solid_) if name.startswith("trash") else solid_
     a = np.maximum(cv2.remap(cv2.GaussianBlur(fill.astype(np.float32), (0, 0), .25 * S), xx + dx, yy + dy, cv2.INTER_LINEAR), k)
-    k, a = (cv2.resize(q, (OUT, OUT), interpolation=cv2.INTER_AREA) for q in (k, a)); c_ = np.clip(k / np.maximum(a, 1e-4), 0, 1)
+    k, a = (cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA) for q in (k, a)); c_ = np.clip(k / np.maximum(a, 1e-4), 0, 1)
     Image.fromarray(np.dstack([(255 - 237 * c_).round().astype(np.uint8), (a * 255).round().astype(np.uint8)]), "LA").save(f"{out}/{name}.png")
 
 

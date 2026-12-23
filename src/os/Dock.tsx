@@ -4,6 +4,8 @@
 // is under the pointer is the one that has grown.
 
 import { useCallback, useEffect, useRef } from "react";
+import { Go } from "./Go";
+import { pathFor } from "./pages";
 import { APPS, DOCK, icon, type AppId } from "./registry";
 import { at, dockSize, focus, get, minimise, open, useOS, view } from "./store";
 
@@ -91,16 +93,16 @@ export function Dock({ day }: { day: number }) {
           a === "|" ? (
             <i key={i} ref={(n) => void (items.current[i] = n)} className="rule" style={{ width: RULE }} />
           ) : (
-            <button
-              key={a} ref={(n) => void (items.current[i] = n)} data-app={a} data-up={up === a || undefined} data-on={running.split(",").includes(a) || undefined}
-              className="dk" style={{ width: base + GAP }} aria-label={APPS[a].name} onClick={() => press(a)}
+            <Go
+              key={a} ref={(n: HTMLElement | null) => void (items.current[i] = n)} data-app={a} data-up={up === a || undefined} data-on={running.split(",").includes(a) || undefined}
+              className="dk" style={{ width: base + GAP }} aria-label={APPS[a].name} to={pathFor(a)} go={() => press(a)}
             >
               <span className="ic">
                 <img src={a === "trash" && emptied ? "/os/icons/trash-empty.webp" : icon(a)} alt="" draggable={false} width={192} height={192} fetchPriority="low" />
                 {a === "calendar" ? <b className="date">{day}</b> : null}
               </span>
               <span className="tip">{APPS[a].name}</span>
-            </button>
+            </Go>
           ),
         )}
       </div>

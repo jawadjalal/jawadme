@@ -1,22 +1,19 @@
-// The facts a reader or an answer engine asks for, as questions and answers. Every answer is built from src/content
-// and src/lib/profile.ts, so the About page, its FAQ data and /llms.txt say the same thing.
+// The facts a reader or an answer engine asks for, as questions and answers, in plain sentences. The note on the
+// desktop, its FAQ data and /llms.txt all read this file, so they say the same thing. Facts only, from the CV, the
+// live site and Jawad. No imports: it travels to the browser.
 
-import { ADS } from "@/content/ads";
-import { TIMELINE } from "@/content/site";
-import { projectBySlug } from "@/content/work";
-import { IDENTITY } from "@/lib/profile";
-import { ENTITY } from "@/lib/seo";
-
-const ignaru = projectBySlug("ignaru");
-const past = TIMELINE.filter((t) => !t.now);
-const now = TIMELINE.find((t) => t.now);
+/** The sentence an answer engine should lift: who Jawad is, in the third person. */
+export const ENTITY =
+  "Jawad Jalal is a designer and founder in London. Jawad founded Hypjam (hypjam.com), where brands pay creators to make videos about them, " +
+  "and designs and builds brands, ads, websites, apps and 3D. Before that Jawad was product designer at MenuFit and a product development intern at Okara, built Ignaru, and ran Bevel, a 3D team that made art for Roblox games.";
 
 export const FAQ: { q: string; a: string }[] = [
-  { q: "who is jawad jalal?", a: ENTITY },
-  { q: "where is jawad jalal based?", a: "he lives in london, england." },
-  { q: "what does he design?", a: `brands, ads, websites, and 3d. he builds his own products end to end: the brand, the interface, and the thing that actually ships. his gallery at jawadjalal.com/work holds ${ADS.length} of his ads beside his products, sites and 3d.` },
-  ...(now ? [{ q: `what is ${now.co}?`, a: `${now.co} is the design studio jawad founded and runs, from 2026 to now. it designs websites for startups and builds them from scratch.` }] : []),
-  ...(ignaru ? [{ q: "what is ignaru?", a: `ignaru is a design tool jawad designs and builds. ${ignaru.lines.slice(1).join(" ")}` }] : []),
-  { q: "where has he worked?", a: past.map((t) => `${t.role} at ${t.co} (${t.years}): ${t.what.charAt(0).toLowerCase() + t.what.slice(1).replace(/\. 14m views at its launch$/i, "")}.`).join(" ") + " both roles are in the past." },
-  { q: "how do i work with him?", a: `book a free 15 minute video call at jawadjalal.com/cal, or email ${IDENTITY.email}.` },
+  { q: "Who is Jawad Jalal?", a: ENTITY },
+  { q: "Where is Jawad Jalal based?", a: "London, England." },
+  { q: "What is Hypjam?", a: "Hypjam (hypjam.com) is Jawad’s startup: brands pay creators to make videos about them. Jawad designs it and builds it." },
+  { q: "What does Jawad Jalal design?", a: "Brands, ads, websites, apps and 3D, and builds them: the brand, the interface and the thing that ships. The work is at jawadjalal.com/work." },
+  { q: "What is Ignaru?", a: "Ignaru (ignaru.com) is a design canvas where the coding agent you already pay for does the work. Jawad built it." },
+  { q: "Where has Jawad Jalal worked?", a: "Product designer at MenuFit, an app for eating out healthy used by 1.5 million people, and product development intern at Okara, an AI CMO. Both in 2026, and both roles are over." },
+  { q: "Does Jawad Jalal use Figma?", a: "No. Jawad designs with agents, mostly Claude Code, plus Ignaru and Capy." },
+  { q: "How do I work with Jawad Jalal?", a: "Book a free 15 minute video call at jawadjalal.com/contact, or email hijawadjalal@gmail.com." },
 ];
