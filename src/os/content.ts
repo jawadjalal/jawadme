@@ -134,7 +134,7 @@ export const SITE_LIST: Site[] = [
 ];
 
 /** The blanks in the ask, filled in until you write your own. Made up. */
-export const EXAMPLES = [["a better umbrella", "the wind"], ["a robot chef", "its attitude"], ["a bank for teenagers", "their parents"], ["a tiny space company", "the space part"], ["an app for pigeons", "the thumbs"]] as const;
+export const EXAMPLES = [["a better umbrella", "the wind"], ["a robot chef", "its attitude"], ["a bank for teens", "their parents"], ["a space company", "the space part"], ["an app for pigeons", "the thumbs"]] as const;
 export const TEA = [
   { at: "0:00", line: "You tell me what you’re building." },
   { at: "3:00", line: "I ask annoying questions." },
