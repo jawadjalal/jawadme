@@ -5,6 +5,9 @@ from PIL import Image, ImageFilter
 wall, ic = map(Path, sys.argv[1:3]); out = Path(__file__).parent.parent / "public/os"
 (out / "wall").mkdir(parents=True, exist_ok=True); (out / "icons").mkdir(parents=True, exist_ok=True)
 for f in sorted(wall.glob("*.png")):
+    if f.stem.endswith("-when"):  # not a picture: when the pen reaches each point, for the opening
+        a = Image.open(f).convert("L"); w = 900 if f.stem.startswith("wide") else 540
+        a.resize((w, round(a.height * w / a.width)), Image.LANCZOS).save(out / "wall" / f"{f.stem}.avif", quality=45, speed=2); continue
     a = Image.open(f).convert("RGBA")
     if f.stem.startswith(("wide", "tall")):
         for w in ((2160, 1440) if f.stem.startswith("wide") else (900,)):

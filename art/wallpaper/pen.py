@@ -3,6 +3,9 @@
     python pen.py <scene.npz> <out.png> [--night 1] [--seed 3]
 
 Day is ink on paper. Night is scratchboard: the same hand, scraping white out of black.
+
+It also writes <out>-when.png: for every pixel, how far into the drawing the pen gets to it. The site plays that back
+the first time somebody visits.
 """
 import math, sys
 import cv2, numpy as np
@@ -25,7 +28,7 @@ def smooth(a, b, x):
 
 
 @njit(cache=True)
-def dab(C, x, y, r, a):
+def dab(C, Z, x, y, r, a, t):
     """One soft-edged dot of ink. Strokes are rows of these."""
     H, W = C.shape
     R = int(r + 1.5)
@@ -36,20 +39,24 @@ def dab(C, x, y, r, a):
             if d > 0:
                 v = (1.0 if d > 1 else d) * a
                 if v > C[j, i]: C[j, i] = v
+                if v > .3 and t < Z[j, i]: Z[j, i] = t
 
 
 @njit(cache=True)
-def stroke(C, xs, ys, ws, n, a):
+def stroke(C, Z, xs, ys, ws, n, a, when, rush):
+    """`when` is the part of the drawing this stroke belongs to. Left goes before right, and every stroke has its own length in time."""
+    ta = when[0] + (when[1] - when[0]) * (.72 * min(1., max(0., xs[0] / C.shape[1])) + .28 * ((abs(math.sin(xs[0] * 12.9898 + ys[0] * 78.233)) * 43758.5453) % 1))
+    tb = ta + rush
     for k in range(n - 1):
         d = math.hypot(xs[k+1] - xs[k], ys[k+1] - ys[k])
         m = max(1, int(d / .7))
         for q in range(m):
             t = q / m
-            dab(C, xs[k] + (xs[k+1] - xs[k]) * t, ys[k] + (ys[k+1] - ys[k]) * t, (ws[k] + (ws[k+1] - ws[k]) * t) * .5, a)
+            dab(C, Z, xs[k] + (xs[k+1] - xs[k]) * t, ys[k] + (ys[k+1] - ys[k]) * t, (ws[k] + (ws[k+1] - ws[k]) * t) * .5, a, ta + (tb - ta) * (k + t) / (n - 1))
 
 
 @njit(cache=True)
-def hatch(C, T, lab, want, th, pitch, t0, t1, w0, w1, S, wob, seed, lo, hi):
+def hatch(C, Z, when, T, lab, want, th, pitch, t0, t1, w0, w1, S, wob, seed, lo, hi):
     """Parallel strokes across every place labelled `want` whose tone passes the threshold of that line."""
     np.random.seed(seed)
     H, W = T.shape
@@ -87,7 +94,7 @@ def hatch(C, T, lab, want, th, pitch, t0, t1, w0, w1, S, wob, seed, lo, hi):
                     for q2 in range(n):
                         e = min(1., (q2 + 1) / 3.) * min(1., (n - q2) / (2. + n * .28))
                         bw[q2] = max(.28 * S, bw[q2] * (.35 + .65 * e))
-                    stroke(C, bx, by, bw, n, 1.)
+                    stroke(C, Z, bx, by, bw, n, 1., when, .09)
                 if n > 0 and left <= 0:
                     lift = 1 + int(2 * np.random.random())
                 if n > 0:
@@ -98,7 +105,7 @@ def hatch(C, T, lab, want, th, pitch, t0, t1, w0, w1, S, wob, seed, lo, hi):
 
 
 @njit(cache=True)
-def scallops(C, px, py, ang, size, wid, S, seed):
+def scallops(C, Z, when, px, py, ang, size, wid, S, seed):
     """Leaves: a run of small loops, the mark everyone makes for a tree."""
     np.random.seed(seed)
     xs, ys, ws = np.zeros(64), np.zeros(64), np.zeros(64)
@@ -115,11 +122,11 @@ def scallops(C, px, py, ang, size, wid, S, seed):
                 xs[n], ys[n] = px[i] + X * c - Y * s, py[i] + X * s + Y * c
                 ws[n] = wid[i] * S * (.55 + .6 * math.sin(t)); n += 1
             x0 += z2 * .92
-        stroke(C, xs, ys, ws, n, 1.)
+        stroke(C, Z, xs, ys, ws, n, 1., when, .05)
 
 
 @njit(cache=True)
-def blades(C, px, py, L, wid, lean, seed):
+def blades(C, Z, when, px, py, L, wid, lean, seed):
     """Grass: a few quick flicks from one root."""
     np.random.seed(seed)
     xs, ys, ws = np.zeros(8), np.zeros(8), np.zeros(8)
@@ -132,7 +139,7 @@ def blades(C, px, py, L, wid, lean, seed):
                 xs[q] = px[i] + r + math.sin(a) * l * t + math.sin(a) * l * .35 * t * t
                 ys[q] = py[i] - l * t * math.cos(a * .7)
                 ws[q] = wid[i] * (1.15 - .95 * t)
-            stroke(C, xs, ys, ws, 6, 1.)
+            stroke(C, Z, xs, ys, ws, 6, 1., when, .05)
 
 
 def level(phi, w, S):
@@ -195,8 +202,15 @@ def draw(d, seed=3, night=False, k_path=1.0):
         G = np.where(m == MARK, np.maximum(G, .62 * smooth(150, 0, P[..., 2]) * (.55 + .45 * np.clip(N[..., 0] + .3, 0, 1))), G)   # the old ones are floodlit from below
         T = np.clip(G * k, 0, 1) * (1 - .25 * haze)
     T[~land] = 0
-    C = np.zeros((H, W), np.float32)
+    C, Z = np.zeros((H, W), np.float32), np.full((H, W), 9., np.float32)
+    across, up = np.arange(W, dtype=np.float32)[None, :] / W, np.arange(H, dtype=np.float32)[::-1, None] / H
+    def put(ink, a, b, C):
+        """Lines that come from the picture rather than from a hand: they run left to right, and posts grow upwards."""
+        t = a + (b - a) * np.clip(.74 * across + .5 * up + loose, 0, 1)
+        np.minimum(Z, np.where(ink > .3, t, 9), out=Z)
+        return np.maximum(C, ink)
     wob = (noise((H, W), 70 * S, seed) * 1.5 + noise((H, W), 22 * S, seed + 1) * .5) * S
+    loose = noise((H, W), 60 * S, seed + 30) * .05
     hand = 1 + noise((H, W), 30 * S, seed + 2) * .22 + noise((H, W), 7 * S, seed + 3) * .12
 
     # the path, laid on the hill
@@ -216,27 +230,27 @@ def draw(d, seed=3, night=False, k_path=1.0):
     left = N[..., 0] < -.12
     wall = np.isin(m, (WALL,)); lab[wall] = np.where(left, 23, 24)[wall]
     p, sd = 3.5 * S, seed * 100
-    hatch(C, Tb, lab, GRASS, R(-9), p, .24, .74, .55, 1.25, S, wob, sd + 1, 40 * S, 150 * S)
-    hatch(C, Tb, lab, GRASS, R(-38), p * 1.1, .60, .98, .5, 1.0, S, wob, sd + 2, 26 * S, 90 * S)
-    hatch(C, Tb, lab, 21, R(-52), p * .92, .30, .72, .55, 1.35, S, wob, sd + 3, 12 * S, 46 * S)
-    hatch(C, Tb, lab, 21, R(-14), p, .60, .90, .55, 1.3, S, wob, sd + 4, 12 * S, 40 * S)
-    hatch(C, Tb, lab, 22, R(-52), p * .72, .28, .66, .5, 1.05, S, wob, sd + 5, 8 * S, 24 * S)
-    hatch(C, Tb, lab, 22, R(20), p * .8, .55, .9, .5, .95, S, wob, sd + 6, 7 * S, 20 * S)
-    hatch(C, Tb, lab, BARK, R(82), p * .8, .16, .62, .6, 1.5, S, wob * 1.4, sd + 7, 20 * S, 80 * S)
-    hatch(C, Tb, lab, BARK, R(-30), p * .8, .50, .85, .6, 1.3, S, wob, sd + 8, 8 * S, 26 * S)
-    hatch(C, Tb, lab, 23, R(90), p * .74, .20, .62, .45, .9, S, wob * .4, sd + 9, 20 * S, 60 * S)
-    hatch(C, Tb, lab, 24, R(-45), p * .74, .20, .62, .45, .95, S, wob * .5, sd + 10, 14 * S, 50 * S)
-    hatch(C, Tb, lab, ROOF, R(62), p * .74, .34, .74, .45, .9, S, wob * .5, sd + 11, 10 * S, 36 * S)
-    hatch(C, Tb, lab, MARK, R(90), p * .66, .22, .66, .5, 1.05, S, wob * .3, sd + 12, 16 * S, 60 * S)
-    hatch(C, Tb, lab, MARK, R(-40), p * .74, .52, .85, .45, .9, S, wob * .3, sd + 13, 10 * S, 34 * S)
-    hatch(C, Tb, lab, METAL, R(-50), p * .7, .30, .7, .5, 1.0, S, wob * .3, sd + 14, 8 * S, 30 * S)
-    hatch(C, Tb, lab, GLASS, R(-62), p * .74, .26, .74, .45, .95, S, wob * .4, sd + 15, 24 * S, 90 * S)
-    hatch(C, Tb, lab, FAR, R(-14), p * .8, .10, .6, .3, .5, S, wob * .8, sd + 16, 30 * S, 120 * S)
+    hatch(C, Z, (.42, .88), Tb, lab, GRASS, R(-9), p, .24, .74, .55, 1.25, S, wob, sd + 1, 40 * S, 150 * S)
+    hatch(C, Z, (.42, .88), Tb, lab, GRASS, R(-38), p * 1.1, .60, .98, .5, 1.0, S, wob, sd + 2, 26 * S, 90 * S)
+    hatch(C, Z, (.34, .86), Tb, lab, 21, R(-52), p * .92, .30, .72, .55, 1.35, S, wob, sd + 3, 12 * S, 46 * S)
+    hatch(C, Z, (.34, .86), Tb, lab, 21, R(-14), p, .60, .90, .55, 1.3, S, wob, sd + 4, 12 * S, 40 * S)
+    hatch(C, Z, (.34, .78), Tb, lab, 22, R(-52), p * .72, .28, .66, .5, 1.05, S, wob, sd + 5, 8 * S, 24 * S)
+    hatch(C, Z, (.34, .78), Tb, lab, 22, R(20), p * .8, .55, .9, .5, .95, S, wob, sd + 6, 7 * S, 20 * S)
+    hatch(C, Z, (.30, .70), Tb, lab, BARK, R(82), p * .8, .16, .62, .6, 1.5, S, wob * 1.4, sd + 7, 20 * S, 80 * S)
+    hatch(C, Z, (.30, .70), Tb, lab, BARK, R(-30), p * .8, .50, .85, .6, 1.3, S, wob, sd + 8, 8 * S, 26 * S)
+    hatch(C, Z, (.32, .76), Tb, lab, 23, R(90), p * .74, .20, .62, .45, .9, S, wob * .4, sd + 9, 20 * S, 60 * S)
+    hatch(C, Z, (.34, .78), Tb, lab, 24, R(-45), p * .74, .20, .62, .45, .95, S, wob * .5, sd + 10, 14 * S, 50 * S)
+    hatch(C, Z, (.36, .80), Tb, lab, ROOF, R(62), p * .74, .34, .74, .45, .9, S, wob * .5, sd + 11, 10 * S, 36 * S)
+    hatch(C, Z, (.28, .72), Tb, lab, MARK, R(90), p * .66, .22, .66, .5, 1.05, S, wob * .3, sd + 12, 16 * S, 60 * S)
+    hatch(C, Z, (.28, .72), Tb, lab, MARK, R(-40), p * .74, .52, .85, .45, .9, S, wob * .3, sd + 13, 10 * S, 34 * S)
+    hatch(C, Z, (.45, .85), Tb, lab, METAL, R(-50), p * .7, .30, .7, .5, 1.0, S, wob * .3, sd + 14, 8 * S, 30 * S)
+    hatch(C, Z, (.30, .74), Tb, lab, GLASS, R(-62), p * .74, .26, .74, .45, .95, S, wob * .4, sd + 15, 24 * S, 90 * S)
+    hatch(C, Z, (.20, .60), Tb, lab, FAR, R(-14), p * .8, .10, .6, .3, .5, S, wob * .8, sd + 16, 30 * S, 120 * S)
 
 
     # glass towers are read by their floors, brick ones by their windows
     z = P[..., 2]
-    fl = level(z / 9.0, np.where((m == GLASS) & (dist > 400), .62 * hand, 0), S); C = np.maximum(C, fl)
+    fl = level(z / 9.0, np.where((m == GLASS) & (dist > 400), .62 * hand, 0), S); C = put(fl, .30, .74, C)
     along = P[..., 0] * -N[..., 1] + P[..., 1] * N[..., 0]
     vert = np.abs(N[..., 2]) < .3
     for sel, uw, zw in (((m == WALL) & vert & (dist < 1500) & (z < 12.5), 3.4, 4.0), ((m == WALL) & vert & (dist >= 1500), 7.5, 8.0), *([((m == GLASS) & vert & (dist > 400), 8.0, 9.0)] if night else []), ((m == MARK) & vert & (dist > 1000) & (z < 32) & (dist < 1790) & (dist > 1600), 6.0, 11.0)):
@@ -245,17 +259,17 @@ def draw(d, seed=3, night=False, k_path=1.0):
         if night:   # somebody is still up
             cell = np.floor(along / uw) * 12.9898 + np.floor(z / zw) * 78.233 + ids * 3.7
             q &= (np.sin(cell) * 43758.5453) % 1 < (.20 if zw == 9.0 else .30 if zw > 5 else .42)
-        C = np.maximum(C, cv2.GaussianBlur(q.astype(np.float32), (0, 0), .28 * S) * (1.25 if night else .92))
+        C = put(cv2.GaussianBlur(q.astype(np.float32), (0, 0), .28 * S) * (1.25 if night else .92), .44, .92, C)
 
     # solid black, only where no light gets in
     core = np.zeros_like(Tb) if night else cv2.GaussianBlur(Tb, (0, 0), 1.2 * S) + noise((H, W), 4 * S, seed + 20) * .05
-    C = np.maximum(C, np.where(leaf & (dist < 420), smooth(.888, .902, core), 0))
-    C = np.maximum(C, np.where(m == METAL, smooth(.60, .72, core), 0) * (dist < 300))
+    C = put(np.where(leaf & (dist < 420), smooth(.888, .902, core), 0), .58, .96, C)
+    C = put(np.where(m == METAL, smooth(.60, .72, core), 0) * (dist < 300), .5, .9, C)
 
     # --- outlines
     depth = np.where(land, dist, 9e4)
     names = list(d["names"]); thin = np.isin(ids, [names.index(n) + 1 for n in names if n.startswith("eye-spokes")])
-    C = np.maximum(C, thin * .62)
+    C = put(thin * .62, .12, .5, C)
     sil, crease = cut(P, N, np.where(thin, 0, ids), np.where(thin, 9e4, depth))
     crease &= land & ~thin & ~np.isin(m, (GRASS, PATH, LEAF))
     sil &= ~thin
@@ -266,13 +280,15 @@ def draw(d, seed=3, night=False, k_path=1.0):
     shade = cv2.GaussianBlur(cv2.dilate(Tb, np.ones((int(5 * S) | 1,) * 2)), (0, 0), 3 * S)
     w = base * (.62 + .75 * shade) * hand * (.78 if night else 1)
     w = np.where(leafy, w * smooth(.12, .7, shade + noise((H, W), 9 * S, seed + 5) * .18) * .82, w)  # a crown's lit edge breaks up
-    C = np.maximum(C, line(sil, w, S))
-    C = np.maximum(C, line(crease, w * .62, S))
+    round_, fold = line(sil, w, S), line(crease, w * .62, S)
+    far = dist > 700
+    C = put(np.where(far, round_, 0), 0, .42, C); C = put(np.where(far, 0, round_), .10, .52, C)
+    C = put(fold, .16, .60, C)
     # the edge of the path, a loose double line
     onp = cv2.GaussianBlur(onp.astype(np.float32), (0, 0), 1.6 * S) > .5
     e = cv2.morphologyEx(onp.astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) > 0
     e &= (dist < 190)
-    C = np.maximum(C, line(e, 1.15 * hand * np.clip(70 / dist, .55, 1.1) * smooth(-1.5, -.9, noise((H, W), 26 * S, seed + 6)), S))
+    C = put(line(e, 1.15 * hand * np.clip(70 / dist, .55, 1.1) * smooth(-1.5, -.9, noise((H, W), 26 * S, seed + 6)), S), .20, .56, C)
 
     # --- leaves
     r = np.random.default_rng(seed)
@@ -285,7 +301,7 @@ def draw(d, seed=3, night=False, k_path=1.0):
         if not len(x): continue
         nx, nz = N[y.astype(int), x.astype(int), 0], N[y.astype(int), x.astype(int), 2]
         a = np.arctan2(nx, np.maximum(nz, -.2) + .35) + r.normal(0, .45, len(x))
-        scallops(C, x, y, a.astype(np.float64), (size * S * r.uniform(.7, 1.25, len(x))).astype(np.float64), (wid * r.uniform(.8, 1.2, len(x))).astype(np.float64), S, seed)
+        scallops(C, Z, (.26, .84), x, y, a.astype(np.float64), (size * S * r.uniform(.7, 1.25, len(x))).astype(np.float64), (wid * r.uniform(.8, 1.2, len(x))).astype(np.float64), S, seed)
 
     # --- grass
     clump = smooth(.1, 1.3, noise((H, W), 34 * S, seed + 8) + .35 * noise((H, W), 9 * S, seed + 9))
@@ -293,11 +309,11 @@ def draw(d, seed=3, night=False, k_path=1.0):
     g = (m == GRASS) & (dist < 175)
     x, y = scatter(g, np.clip(.0016 * clump + .0045 * edge + .0010 * smooth(.3, .6, Ts), 0, 1) / S / S * np.clip(dist / 45, .5, 3.2))
     dd = dist[y.astype(int), x.astype(int)]
-    blades(C, x, y, (np.clip(430 / dd, 2.4, 12) * S * r.uniform(.6, 1.3, len(x))).astype(np.float64), (np.clip(46 / dd, .5, 1.1) * S).astype(np.float64), .12, seed)
+    blades(C, Z, (.55, .94), x, y, (np.clip(430 / dd, 2.4, 12) * S * r.uniform(.6, 1.3, len(x))).astype(np.float64), (np.clip(46 / dd, .5, 1.1) * S).astype(np.float64), .12, seed)
 
     if night:
         gl = np.isin(ids, [names.index(n) + 1 for n in names if n.startswith("lamp-glass")])
-        C = np.where(gl, 1, C); C = np.clip(C, 0, 1)
+        C = np.clip(put(gl.astype(np.float32), .88, .94, C), 0, 1)
         # the glow round each lamp: short scrapes that all point at it
         for i in range(1, ids.max() + 1):
             if not names[i - 1].startswith("lamp-glass"): continue
@@ -310,7 +326,7 @@ def draw(d, seed=3, night=False, k_path=1.0):
                 for a0, a1 in ((1.45, 1.75 + .7 * r_(q, i + 9)), (2.5 + .3 * r_(q, 3), 2.9 + 1.5 * r_(q, 5) * (q % 2)), (4.4, 4.6 + 1.3 * r_(q, 7) * (q % 3 == 0))):
                     if a1 - a0 < .28: continue
                     t = np.linspace(a0, a1, 6) * r0 * 1.15
-                    stroke(C, cx + np.cos(a) * t, cy + np.sin(a) * t, np.linspace(1.25, .35, 6) * S * near_k, 6, 1.)
+                    stroke(C, Z, cx + np.cos(a) * t, cy + np.sin(a) * t, np.linspace(1.25, .35, 6) * S * near_k, 6, 1., (.92, .95), .05)
 
     # nothing drawn stays quite straight
     dx = (noise((H, W), 46 * S, seed + 11) * .55 + noise((H, W), 13 * S, seed + 12) * .20) * S
@@ -319,16 +335,30 @@ def draw(d, seed=3, night=False, k_path=1.0):
     C = cv2.remap(C, xx + dx, yy + dy, cv2.INTER_LINEAR)
     A = cv2.remap(cv2.GaussianBlur(land.astype(np.float32), (0, 0), .3 * S), xx + dx, yy + dy, cv2.INTER_LINEAR)
     # the outline sits half outside the land, so it has to be kept there too
-    return C, np.maximum(A, C)
+    # paper between two strokes belongs to the nearest one, and the sky to nobody, so it comes last
+    none = Z > 2
+    i = nd.distance_transform_edt(none, return_distances=False, return_indices=True)
+    Z = np.where(none & ~land, np.maximum(Z[tuple(i)], .55 + .35 * across), Z[tuple(i)])
+    Z = cv2.remap(Z.astype(np.float32), xx + dx, yy + dy, cv2.INTER_NEAREST)
+    return C, np.maximum(A, C), np.clip(Z, 0, 1)
+
+
+def flow(Z, C, w):
+    """The when map at the size the site plays it. Solid black is not lines, so there it spreads like wet ink instead."""
+    h = round(w * C.shape[0] / C.shape[1]); Z, C = (cv2.resize(q.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) for q in (Z, C)); k = w / 1080 if w > h else w / 540
+    solid = cv2.GaussianBlur(smooth(.62, .86, cv2.GaussianBlur(C, (0, 0), 2.2 * k)).astype(np.float32), (0, 0), 1.2 * k)
+    wet = np.clip(cv2.GaussianBlur(Z, (0, 0), 9 * k) + .10 + .07 * noise((h, w), 16 * k, 41) + .02 * noise((h, w), 5 * k, 42), 0, .97)
+    return Image.fromarray((np.clip(Z + (wet - Z) * solid, 0, 1) * 255).round().astype(np.uint8), "L")
 
 
 if __name__ == "__main__":
     src, out, *rest = sys.argv[1:]; o = dict(zip(rest[::2], rest[1::2]))
     d = dict(np.load(src))
-    C, A = draw(d, int(o.get("--seed", 3)), o.get("--night") == "1", float(o.get("--path", 1)))
+    C, A, Z = draw(d, int(o.get("--seed", 3)), o.get("--night") == "1", float(o.get("--path", 1)))
     H, W = (n // 2 for n in C.shape)
     C, A = (cv2.resize(q, (W, H), interpolation=cv2.INTER_AREA) for q in (C, A))
     k = np.clip(C / np.maximum(A, 1e-4), 0, 1)
     v = (18 + 237 * k) / 255 if o.get("--night") == "1" else 1 - k * (237 / 255)
     Image.fromarray(np.dstack([(v * 255).round().astype(np.uint8), (A * 255).round().astype(np.uint8)]), "LA").save(out)
+    flow(Z, C, 1080 if W > H else 540).save(out[:-4] + "-when.png")
     print(out, W, H)
