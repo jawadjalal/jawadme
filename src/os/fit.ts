@@ -1,0 +1,20 @@
+// Where things go on this screen. These run twice: inside the program, and as text in the page itself (Os.tsx), so the
+// server's window is already in its place at the first paint. That is why neither may use anything from outside itself.
+
+export type Screen = { w: number; h: number };
+export type Shape = { w: number; h: number; fixed?: boolean; dx?: number; top?: number };
+
+/** The dock's icon size: what was asked for, or less on a short laptop. */
+export function fitDock(want: number, v: Screen) { return Math.min(want, v.h < 700 ? 44 : v.h < 800 ? 50 : 90); }
+
+/** Where a new window goes: a little above the middle, stepping down and right from the one in front. */
+export function fitWindow(a: Shape, count: number, v: Screen, dock: number) {
+  const bar = 28, foot = dock + 26;
+  // a big screen gets bigger windows, up to a point
+  const k = a.fixed ? 1 : Math.max(1, Math.min(1.3, v.w / 1500));
+  const w = Math.min(Math.round(a.w * k), v.w - 40), h = Math.min(Math.round(a.h * k), v.h - bar - foot - 16);
+  const step = a.fixed ? 0 : (count % 6) * 26;
+  const x = Math.max(12, Math.min((v.w - w) / 2 + (a.dx || 0) * v.w + step, v.w - w - 12));
+  const y = Math.max(bar + 10, Math.min(bar + (v.h - bar - foot - h) * 0.42 + step, v.h - foot - h));
+  return { x: Math.round(x), y: a.top === undefined ? Math.round(y) : Math.round(bar + Math.min(a.top, Math.max(8, (v.h - bar - foot - h) / 2))), w, h };
+}

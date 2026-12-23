@@ -5,6 +5,7 @@
 
 import { useEffect, useRef } from "react";
 import { sky } from "./Grip";
+import { Opening } from "./Opening";
 import { useOS } from "./store";
 
 const CLOUDS = [
@@ -79,6 +80,7 @@ export function Wallpaper({ hour, ahead, night, rain }: { hour: number; ahead: n
         <i key={c.n} className={`cloud c${c.n}`} style={{ width: `${(c.w / 14.4).toFixed(1)}vw`, top: `${c.top}%`, animationDuration: `${c.t}s`, animationDelay: `${-c.at * c.t}s` }} />
       ))}
       <div className="scene" />
+      <Opening />
       {rain ? <Rain night={night} /> : null}
     </div>
   );
