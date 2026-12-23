@@ -1,7 +1,7 @@
 "use client";
 
-// The dock. The magnifying is the real sum: each icon grows by its distance from the pointer, then the whole row is slid
-// so that whatever is under the pointer stays under it.
+// The dock. Each icon grows by its distance from the pointer, the row never leaves the middle of the screen, and whatever
+// is under the pointer is the one that has grown.
 
 import { useCallback, useEffect, useRef } from "react";
 import { APPS, DOCK, icon, type AppId } from "./registry";
@@ -37,17 +37,23 @@ export function Dock({ day }: { day: number }) {
     const left0 = (view().w - total) / 2;
     // it swells by as much as there is room for on both sides, so the ends never leave the screen
     const big = Math.min(118, size0 * 1.85, size0 + Math.max(0, ((left0 - PAD - 8) * 2 * size0) / REACH));
-    let from = left0, grown = 0, under = 0;
-    const size = rest.map((w, i) => {
-      const c = from + w / 2, d = Math.abs(x - c);
-      const s = ITEMS[i] === "|" || d > REACH ? w : w + (big - size0) * k * Math.cos((d / REACH) * (Math.PI / 2)) ** 2;
-      if (x >= from) under = grown + Math.min(1, (x - from) / w) * s;
-      from += w; grown += s;
-      return s;
-    });
-    const px = Math.max(left0, Math.min(left0 + total, x));
-    const left = k ? left0 + (px - under - left0) * k + ((total - grown) / 2) * (1 - k) : left0;
-    el.style.left = `${left - PAD}px`;
+    // the row when the pointer is over the point p of it at rest: how wide each piece is, how wide all of it is, and how far
+    // along it that point has moved
+    const row = (p: number) => {
+      let from = left0, grown = 0, under = 0;
+      const size = rest.map((w, i) => {
+        const d = Math.abs(p - from - w / 2), s = ITEMS[i] === "|" || d > REACH ? w : w + (big - size0) * k * Math.cos((d / REACH) * (Math.PI / 2)) ** 2;
+        if (p >= from) under = grown + Math.min(1, (p - from) / w) * s;
+        from += w; grown += s;
+        return s;
+      });
+      return { size, grown, left: left0 + (total - grown) / 2, under };
+    };
+    // the row stays in the middle of the screen however it swells, so find the point that ends up under the pointer
+    let lo = left0, hi = left0 + total;
+    for (let i = 0; k && i < 16; i++) { const m = (lo + hi) / 2, r = row(m); if (r.left + r.under < x) lo = m; else hi = m; }
+    const { size, grown } = row(k ? (lo + hi) / 2 : x);
+    // the stylesheet centres it, and that holds from the first paint, before any of this has run
     el.style.width = `${grown + PAD * 2}px`;
     nav.current!.style.height = `${size0 + 16}px`;
     size.forEach((s, i) => { const n = items.current[i]; if (n) n.style.width = `${s}px`; });
