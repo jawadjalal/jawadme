@@ -95,7 +95,7 @@ export default function Figma({ phone }: AppProps) {
   };
   const s = frames.find((f) => f.id === sel), mid = () => { const r = box.current!.getBoundingClientRect(); return [r.width / 2, r.height / 2] as const; };
   return (
-    <div className="col figma" onKeyDown={(e) => { if (e.key === "v") setTool("move"); if (e.key === "h") setTool("hand"); if (e.key === "1" && e.shiftKey) fit(); }}>
+    <div className="col figma" data-keys tabIndex={-1} onKeyDown={(e) => { if (e.key === "v") setTool("move"); if (e.key === "h") setTool("hand"); if (e.key === "1" && e.shiftKey) fit(); }}>
       <Bar title="Things I've designed" right={<><Tool n="arrow" label="Move (V)" on={tool === "move"} go={() => setTool("move")} /><Tool n="hand" label="Hand (H)" on={tool === "hand"} go={() => setTool("hand")} /><button className="btn pct" onClick={fit} title="Fit everything">{pct}%</button></>} />
       <div className="cols">
         <ul className="layers" aria-label="Layers">{frames.map((f) => <li key={f.id}><button aria-pressed={f.id === sel} onClick={() => { setSel(f.id); const [cx, cy] = mid(), k = Math.min((cx * 2 - 80) / f.w, (cy * 2 - 90) / f.h, 0.9); cam.current = { k, x: cx - (f.x + f.w / 2) * k, y: cy - (f.y + f.h / 2) * k }; paint(); }}><Glyph n="grid" s={12} />{f.name}</button></li>)}</ul>

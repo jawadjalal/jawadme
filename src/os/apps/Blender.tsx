@@ -19,9 +19,9 @@ void main(){
   vec3 n = normalize(vN); vec2 p = gl_FragCoord.xy / px;
   float l = dot(n, normalize(vec3(-.55, .8, .5))) * .5 + .5; l = l * .92 + .08 * n.z;
   float k = 0.;
-  k = max(k, lines(p, .785, 7., 1.2 * (1. - smoothstep(.75, .84, l))));
-  k = max(k, lines(p, -.785, 7., 1.4 * (1. - smoothstep(.42, .54, l))));
-  k = max(k, lines(p, .1, 5., 1.7 * (1. - smoothstep(.16, .27, l))));
+  k = max(k, lines(p, .785, 7., 1.05 * (1. - smoothstep(.755, .79, l))));
+  k = max(k, lines(p, -.785, 7., 1.15 * (1. - smoothstep(.42, .54, l))));
+  k = max(k, lines(p, .1, 5., 1.2 * (1. - smoothstep(.16, .27, l))));
   gl_FragColor = vec4(mix(paper, ink, k), 1.);
 }`;
 const HULL = `uniform float t; void main(){ vec4 c = projectionMatrix * modelViewMatrix * vec4(position, 1.); vec3 n = normalize(normalMatrix * normal); c.xy += normalize(n.xy + 1e-5) * t * c.w; gl_Position = c; }`;
@@ -60,7 +60,7 @@ export default function Blender(_: AppProps) {
     const floor = new THREE.GridHelper(14, 14); floor.position.y = -1.75;
     floor.material = (new THREE.ShaderMaterial({ transparent: true, vertexShader: "varying vec2 q; void main(){ vec4 v = modelViewMatrix * vec4(position, 1.); q = position.xz; gl_Position = projectionMatrix * v; }", fragmentShader: "varying vec2 q; uniform vec3 ink; void main(){ gl_FragColor = vec4(ink, .55 * (1. - smoothstep(1.5, 6.5, length(q)))); }", uniforms: { ink: { value: ink } } }) as unknown) as THREE.LineBasicMaterial;
     scene.add(g, floor);
-    let rx = 0.42, ry = 0.62, vx = 0, vy = 0.0045, far = 7.4, held = false, raf = 0;
+    let rx = 0.42, ry = 0.62, vx = 0, vy = 0.0045, far = 8, held = false, raf = 0;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clear = () => { g.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); g.clear(); };
     show.current = (n) => {
@@ -95,7 +95,7 @@ export default function Blender(_: AppProps) {
   const pick = (n: Name) => { setName(n); show.current(n); };
   const del = () => { setName(null); setGone(true); show.current(null); };
   return (
-    <div className="col blender" onKeyDown={(e) => { if (name === "Cube" && /^(x|delete|backspace)$/i.test(e.key)) del(); }}>
+    <div className="col blender" data-keys tabIndex={-1} onKeyDown={(e) => { if (name === "Cube" && /^(x|delete|backspace)$/i.test(e.key)) del(); }}>
       <Bar title="Blender" />
       <div className="view" ref={box} tabIndex={0} aria-label={`${name ?? "Nothing"}, in ink. Drag to turn it.`}>
         {bad ? <p className="empty">Your browser can&apos;t do 3D, so picture a cube.</p> : null}

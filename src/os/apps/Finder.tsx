@@ -38,7 +38,7 @@ export function Finder({ win, phone }: AppProps) {
   };
   const pick = (x: File) => ({ "data-id": x.id, "aria-pressed": f?.id === x.id, onClick: () => (phone ? show(x) : setSel(x.id)), onDoubleClick: () => show(x) });
   return (
-    <div className="app finder" onKeyDown={keys}>
+    <div className="app finder" data-keys tabIndex={-1} onKeyDown={keys}>
       <Side label="Places">
         <h3>Jawad&apos;s work</h3>
         <Row on={here === "all"} go={() => go("all")}><Glyph n="grid" />Everything</Row>

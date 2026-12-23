@@ -31,7 +31,7 @@ function ink(g: CanvasRenderingContext2D, L: Float32Array, fg: string, bg: strin
   g.lineWidth = 2; g.beginPath();
   for (let i = 2; i < CH - 2; i++) for (let j = 2; j < CW - 2; j++) {
     const p = i * CW + j, gx = L[p + 1] - L[p - 1], gy = L[p + CW] - L[p - CW], m = Math.hypot(gx, gy);
-    if (m > 0.15) { const x = j * S, y = i * S, u = (-gy / m) * 3.4, v = (gx / m) * 3.4; g.moveTo(x - u, y - v); g.lineTo(x + u, y + v); }
+    if (m > 0.2) { const x = j * S, y = i * S, u = (-gy / m) * 3.4, v = (gx / m) * 3.4; g.moveTo(x - u, y - v); g.lineTo(x + u, y + v); }
   }
   g.stroke();
 }

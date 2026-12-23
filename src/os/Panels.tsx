@@ -92,7 +92,7 @@ export function Control({ hour, ahead, raining }: { hour: number; ahead: number;
         ))}
       </div>
       <label className="time">
-        <span><b>{clock(hour)}</b>{own === null ? "Now, in London" : `Sun up ${clock(up)}, down ${clock(down)}`}</span>
+        <span><b>{clock(hour)}</b>{theme !== "auto" ? `Always ${theme}` : own === null ? "Now, in London" : `Sun up ${clock(up)}, down ${clock(down)}`}</span>
         <input type="range" className="range" min={0} max={23.75} step={0.25} value={hour} style={{ "--v": `${(hour / 23.75) * 100}%` } as React.CSSProperties} aria-label="Hour in London" aria-valuetext={clock(hour)} onChange={(e) => set({ hour: +e.target.value, theme: "auto" })} />
       </label>
       <div className="pair">

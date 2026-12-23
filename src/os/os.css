@@ -29,7 +29,7 @@
 :where(.os) a { color: inherit; cursor: pointer; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 :where(.os) input, :where(.os) textarea { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; border-radius: 0; outline: 0; user-select: text; -webkit-user-select: text; }
 .os :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 5px; }
-.os .win:focus, .os input:focus-visible, .os textarea:focus-visible { outline: 0; }
+.os .win:focus, .os [data-keys]:focus, .os input:focus-visible, .os textarea:focus-visible { outline: 0; }
 .os ::selection { background: var(--ink); color: var(--paper); }
 .glyph { display: block; flex: none; }
 
@@ -57,12 +57,14 @@
 .wall { position: absolute; inset: 0; overflow: hidden; contain: strict; }
 .scene { position: absolute; inset: 0; background: url(/os/wall/wide-day-1728.webp) 50% 100% / cover no-repeat; }
 :root[data-light="night"] .scene { background-image: url(/os/wall/wide-night-1728.webp); }
-@media (min-width: 1729px), (min-resolution: 1.4dppx) {
+@media (min-width: 1729px), (min-width: 761px) and (min-resolution: 1.4dppx) {
   .scene { background-image: url(/os/wall/wide-day-2880.webp); }
   :root[data-light="night"] .scene { background-image: url(/os/wall/wide-night-2880.webp); }
 }
-.is-phone .scene { background-image: url(/os/wall/tall-day-1170.webp); }
-:root[data-light="night"] .is-phone .scene { background-image: url(/os/wall/tall-night-1170.webp); }
+@media (max-width: 760px) {
+  .scene { background-image: url(/os/wall/tall-day-1170.webp); }
+  :root[data-light="night"] .scene { background-image: url(/os/wall/tall-night-1170.webp); }
+}
 .cloud { position: absolute; left: 0; min-width: 120px; background: 0 0 / 100% 100% no-repeat; animation: drift linear infinite; animation-play-state: paused; }
 .wall[data-drift] .cloud { animation-play-state: running; }
 .c0 { aspect-ratio: 1240 / 472; background-image: url(/os/wall/cloud0-day.webp); }
@@ -130,8 +132,24 @@
 .pen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 :root[data-light="night"] .pen { filter: invert(1); }
 .pen[data-on] { pointer-events: auto; z-index: 7000; touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='%23fff' stroke='%23121212' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M2 26l2.5-8L20 2.5 25.5 8 10 23.500zM4.5 18l5.5 5.500M17 5.500l5.5 5.5'/%3E%3C/svg%3E") 2 26, crosshair; }
-.os[data-pen] :is(.win, .icons, .sticky) { opacity: .18; pointer-events: none; }
+.os[data-pen] :is(.win, .icons, .sticky) { visibility: hidden; }
+.os[data-mission] :is(.icons, .sticky) { visibility: hidden; }
+.pen[data-on] ~ .desk { pointer-events: none; }
 .pen-bar { left: 50%; top: 44px; transform: translateX(-50%); z-index: 7100; display: flex; gap: 12px; padding: 12px 14px; }
+
+/* the pigeon */
+.bird { position: absolute; left: 0; top: 0; z-index: 6000; width: 40px; height: 34px; cursor: pointer; }
+.bird[data-fly] { transition: transform 1.15s cubic-bezier(.45, .05, .3, 1); pointer-events: none; }
+.bird svg { position: absolute; left: -4px; bottom: 0; overflow: visible; }
+.bird .turn { position: absolute; inset: 0; transition: transform .16s ease-out; } .bird .turn[data-left] { transform: scaleX(-1); }
+.bird .bod { fill: var(--ink); stroke: var(--paper); stroke-width: 1.6; paint-order: stroke; stroke-linejoin: round; }
+.bird .leg { stroke: var(--ink); stroke-width: 1.7; fill: none; stroke-linecap: round; } .bird .cut { stroke: var(--paper); stroke-width: 1.5; fill: none; stroke-linecap: round; }
+.bird .air, .bird .flap .stand { display: none; } .bird .flap .air { display: block; }
+.bird .flap .up { animation: wing .26s steps(1) infinite; } .bird .flap .down { animation: wing .26s steps(1) -.13s infinite; }
+@keyframes wing { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.bird .peck { transform-origin: 50% 82%; animation: peck .5s ease-in-out; }
+@keyframes peck { 0%, 100% { transform: none; } 25%, 70% { transform: rotate(24deg); } 47% { transform: rotate(8deg); } }
+.bird > i { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); padding: 2px 9px; border: 1.3px solid var(--ink); border-radius: 10px 10px 10px 2px; background: var(--paper); font: 500 14px var(--f-hand); white-space: nowrap; }
 
 /* windows */
 .win { position: absolute; top: 0; left: 0; outline: 0; will-change: transform; }

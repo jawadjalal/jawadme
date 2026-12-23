@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AMBITIOUS } from "@/content/jj";
 import { EMAIL, JOBS, LINKS, TEA } from "../content";
 import { open } from "../store";
 import type { AppProps } from "../Desktop";
@@ -61,7 +60,7 @@ const NOTES: Note[] = [
         <Ink n="m-rocket" s={150} />
         <p>You&apos;re building something. You&apos;re impatient about it, and you don&apos;t wait for permission.</p>
         <p>Tell me what you&apos;re working on and where it&apos;s stuck. I&apos;ll tell you what I&apos;d do.</p>
-        <p>{AMBITIOUS.body[2].split(". ").at(-1)?.replace("Fifteen minutes, and y", "Fifteen minutes. Y")}</p>
+        <p>Fifteen minutes. You&apos;ll know if I&apos;m useful.</p>
         <button className="btn pri big" onClick={() => open("calendar")}><span>Pick a time</span></button>
       </>
     ),

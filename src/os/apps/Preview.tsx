@@ -15,7 +15,7 @@ export function Preview({ win }: AppProps) {
   const p = f ?? (old ? { name: sentence(old.group), line: sentence(old.line), alt: old.alt, src: old.src, w: old.w, h: old.h, by: "" } : null);
   if (!p) return null;
   return (
-    <div className="col preview" onKeyDown={(e) => { if (i < 0) return; if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}>
+    <div className="col preview" data-keys tabIndex={-1} onKeyDown={(e) => { if (i < 0) return; if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}>
       <Bar title={p.name} right={<>
         <Tool n={big ? "fold" : "search"} label={big ? "Fit in the window" : "Actual size"} on={big} go={() => setBig(!big)} />
         {i >= 0 ? <><Tool n="back" label="Previous" go={() => step(-1)} /><Tool n="fwd" label="Next" go={() => step(1)} /></> : null}

@@ -65,9 +65,11 @@ let z = 10, n = 0;
 export const view = () => (typeof window === "undefined" ? { w: 1440, h: 900 } : { w: innerWidth, h: innerHeight });
 
 /** Where a new window goes: a little above the middle, stepping down and right from the one in front. */
-export function place(app: AppId, count: number): Box {
-  const a = APPS[app], v = view(), foot = state.dock + 26;
-  const w = Math.min(a.w, v.w - 40), h = Math.min(a.h, v.h - BAR - foot - 16);
+export function place(app: AppId, count: number, v = view()): Box {
+  const a = APPS[app], foot = state.dock + 26;
+  // a big screen gets bigger windows, up to a point
+  const k = a.fixed ? 1 : Math.max(1, Math.min(1.3, v.w / 1500));
+  const w = Math.min(Math.round(a.w * k), v.w - 40), h = Math.min(Math.round(a.h * k), v.h - BAR - foot - 16);
   const step = (count % 6) * 26;
   const x = Math.max(12, Math.min((v.w - w) / 2 + (a.dx ?? 0) * v.w + step, v.w - w - 12));
   const y = Math.max(BAR + 10, Math.min(BAR + (v.h - BAR - foot - h) * 0.42 + step, v.h - foot - h));

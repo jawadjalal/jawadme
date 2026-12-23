@@ -19,6 +19,10 @@ export function press(app: AppId) {
   mine.forEach((w) => focus(w.id));
 }
 
+/** The icon size asked for, or the largest that lets the whole row fit. */
+const APPS_IN = ITEMS.filter((i) => i !== "|").length;
+const fits = (want: number) => (typeof window === "undefined" ? want : Math.min(want, Math.floor((innerWidth - 44 - RULE * (ITEMS.length - APPS_IN)) / APPS_IN) - GAP));
+
 export function Dock({ day }: { day: number }) {
   const base = useOS((s) => s.dock), emptied = useOS((s) => s.emptied), magnify = useOS((s) => s.magnify), up = useOS((s) => s.launching);
   const running = useOS((s) => s.wins.filter((w) => !w.closing).map((w) => w.app).sort().join());
@@ -28,13 +32,13 @@ export function Dock({ day }: { day: number }) {
   const layout = useCallback(() => {
     const el = bar.current;
     if (!el) return;
-    const { x, k } = st.current, big = Math.min(118, base * 1.85);
-    const rest = ITEMS.map((i) => (i === "|" ? RULE : base + GAP)), total = rest.reduce((a, b) => a + b, 0);
+    const { x, k } = st.current, size0 = fits(base), big = Math.min(118, size0 * 1.85);
+    const rest = ITEMS.map((i) => (i === "|" ? RULE : size0 + GAP)), total = rest.reduce((a, b) => a + b, 0);
     const left0 = (innerWidth - total) / 2;
     let at = left0, grown = 0, under = 0;
     const size = rest.map((w, i) => {
       const c = at + w / 2, d = Math.abs(x - c);
-      const s = ITEMS[i] === "|" || d > REACH ? w : w + (big - base) * k * Math.cos((d / REACH) * (Math.PI / 2)) ** 2;
+      const s = ITEMS[i] === "|" || d > REACH ? w : w + (big - size0) * k * Math.cos((d / REACH) * (Math.PI / 2)) ** 2;
       if (x >= at) under = grown + Math.min(1, (x - at) / w) * s;
       at += w; grown += s;
       return s;

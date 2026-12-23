@@ -44,7 +44,7 @@ function Frame({ win, front, mission, children }: { win: Win; front: boolean; mi
   useEffect(() => {
     if (front && !win.min) {
       const el = ref.current;
-      if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+      if (el && !el.contains(document.activeElement)) (el.querySelector<HTMLElement>("[data-keys]") ?? el).focus({ preventScroll: true });
     }
   }, [front, win.min]);
 

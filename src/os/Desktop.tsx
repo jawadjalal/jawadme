@@ -21,6 +21,7 @@ import { Trash } from "./apps/Trash";
 import { fileById } from "./content";
 import { Dock } from "./Dock";
 import { hand, ui } from "./fonts";
+import { Bird } from "./Bird";
 import { Icons, Pen, Sticky } from "./Icons";
 import { MenuBar } from "./MenuBar";
 import { Control, Spotlight } from "./Panels";
@@ -48,7 +49,8 @@ const VIEWS: Record<AppId, React.ComponentType<AppProps>> = {
 };
 export const appView = (a: AppId) => VIEWS[a];
 
-const first = (b: Boot): Win[] => [{ id: "boot", app: b.app, arg: b.arg, title: b.app === "preview" ? fileById(b.arg)?.name : undefined, ...place(b.app, 0), z: 5 }];
+/** The window an address opens on. The server draws it for a 1440 by 900 screen, and the browser puts it right. */
+const first = (b: Boot, v?: { w: number; h: number }): Win[] => [{ id: "boot", app: b.app, arg: b.arg, title: b.app === "preview" ? fileById(b.arg)?.name : undefined, ...place(b.app, 0, v), z: 5 }];
 const pathOf = (w?: Win) => (!w ? "/" : w.app === "preview" ? `/w/${w.arg}` : w.app === "notes" && w.arg === "ambitious" ? "/ambitious" : APPS[w.app].path ?? "/");
 
 /** Everything that depends on the time over London. */
@@ -94,7 +96,7 @@ function spread(wins: Win[]) {
 
 export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; sky: Sky }) {
   const phone = useMedia("(max-width: 760px)");
-  const [ready, setReady] = useState(false), [start] = useState(() => first(boot));
+  const [ready, setReady] = useState(false), [start] = useState(() => first(boot, { w: 1440, h: 900 }));
   const live = useOS((s) => s.wins), front = useOS((s) => s.front), panel = useOS((s) => s.panel), mission = useOS((s) => s.mission), asleep = useOS((s) => s.asleep), pen = useOS((s) => s.pen);
   const s = useSky(sky), night = useNight(s.dark, s.ready), wins = ready ? live : start;
 
@@ -146,6 +148,7 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
       <main className="desk">
         <Icons />
         <Sticky />
+        {ready ? <Bird /> : null}
         <div id="ghost" aria-hidden="true" />
         {mission ? <button className="veil" aria-label="Put the windows back" onClick={() => set({ mission: false })} /> : null}
         {wins.filter((w) => !mission || w.app !== "alert").map((w) => {

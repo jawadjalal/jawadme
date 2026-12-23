@@ -32,7 +32,7 @@ export function Phone({ booking, sky, s, night }: { booking: Booking; sky: Sky; 
   return (
     <>
       <Wallpaper hour={s.hour} ahead={s.ahead} night={night} rain={s.rain} />
-      <div className="status">
+      <div className="status" hidden={!!top}>
         <span>{s.time}</span>
         <button aria-label="Control centre" onClick={() => set({ panel: panel === "control" ? null : "control" })}>{sky.temp !== undefined ? `${sky.temp}° ` : ""}London<Glyph n="control" s={17} /></button>
       </div>
