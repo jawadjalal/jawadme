@@ -1,0 +1,197 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Booking } from "@/components/felt/booking";
+import { track } from "@/lib/track";
+import { Face, Pigeon } from "./art";
+import { fileById } from "./content";
+import { Dock } from "./Dock";
+import { hand, ui } from "./fonts";
+import { Bird } from "./Bird";
+import { SunGrip } from "./Grip";
+import { Icons, Pen, Sticky } from "./Icons";
+import { MenuBar } from "./MenuBar";
+import { Opening } from "./Opening";
+import { Control, Spotlight } from "./Panels";
+import { Phone } from "./Phone";
+import { APPS, type AppId } from "./registry";
+import { BAR, focus, get, open, place, restore, set, useOS, view, type Pic, type Win } from "./store";
+import { clock, isNight, london } from "./sun";
+import { Wallpaper } from "./Wallpaper";
+import { Window } from "./Window";
+import { useMedia } from "./useMedia";
+import "./os.css";
+import "./apps.css";
+
+// Every program is its own file, fetched when it is opened, or a moment after the page has settled.
+const LOAD = {
+  alert: () => import("./apps/Alert").then((m) => m.Alert), about: () => import("./apps/About").then((m) => m.About), finder: () => import("./apps/Finder").then((m) => m.Finder), notes: () => import("./apps/Notes").then((m) => m.Notes),
+  photos: () => import("./apps/Photos").then((m) => m.Photos), compass: () => import("./apps/Compass").then((m) => m.Compass), messages: () => import("./apps/Messages").then((m) => m.Messages), calendar: () => import("./apps/Calendar").then((m) => m.Calendar),
+  claude: () => import("./apps/Terminal").then((m) => m.Terminal), tools: () => import("./apps/Tools").then((m) => m.Tools), settings: () => import("./apps/Settings").then((m) => m.Settings), trash: () => import("./apps/Trash").then((m) => m.Trash), preview: () => import("./apps/Preview").then((m) => m.Preview),
+};
+const wait = () => <div className="wait">Sharpening a pencil…</div>;
+const Alert = dynamic(LOAD.alert), About = dynamic(LOAD.about), Finder = dynamic(LOAD.finder, { loading: wait }), Notes = dynamic(LOAD.notes, { loading: wait }), Photos = dynamic(LOAD.photos, { loading: wait }), Compass = dynamic(LOAD.compass, { loading: wait }), Messages = dynamic(LOAD.messages, { loading: wait });
+const Calendar = dynamic(LOAD.calendar), Terminal = dynamic(LOAD.claude, { loading: wait }), Tools = dynamic(LOAD.tools, { loading: wait }), Settings = dynamic(LOAD.settings, { loading: wait }), Trash = dynamic(LOAD.trash, { loading: wait }), Preview = dynamic(LOAD.preview, { loading: wait });
+const Figma = dynamic(() => import("./apps/Figma"), { ssr: false, loading: wait });
+const Blender = dynamic(() => import("./apps/Blender"), { ssr: false, loading: wait });
+const Booth = dynamic(() => import("./apps/Booth"), { ssr: false, loading: wait });
+
+export type Sky = { temp?: number; rain: boolean };
+export type Boot = { app: AppId; arg?: string; pic?: Pic };
+export type AppProps = { win: Win; booking: Booking; phone?: boolean };
+
+const VIEWS: Record<AppId, React.ComponentType<AppProps>> = {
+  alert: Alert, about: About, finder: Finder, notes: Notes, photos: Photos, compass: Compass, messages: Messages, calendar: Calendar, claude: Terminal, figma: Figma, blender: Blender, tools: Tools, booth: Booth, settings: Settings, trash: Trash, preview: Preview, reader: Notes,
+};
+export const appView = (a: AppId) => VIEWS[a];
+
+/** The window an address opens on. The server draws it for a 1440 by 900 screen, and the browser puts it right. */
+const first = (b: Boot, v?: { w: number; h: number }): Win[] => [{ id: "boot", app: b.app, arg: b.arg, pic: b.pic, title: b.app === "preview" ? fileById(b.arg)?.name ?? b.pic?.name : undefined, ...place(b.app, 0, v), z: 5 }];
+const pathOf = (w?: Win) => (!w ? "/" : w.app === "preview" ? `/w/${w.arg}` : w.app === "notes" && w.arg === "ambitious" ? "/ambitious" : APPS[w.app].path ?? "/");
+
+/** Everything that depends on the time over London. */
+function useSky(sky: Sky) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 10_000);
+    return () => clearInterval(t);
+  }, []);
+  const theme = useOS((s) => s.theme), own = useOS((s) => s.hour), wet = useOS((s) => s.rain);
+  const real = useMemo(() => (now ? london(now) : { hour: 11, ahead: 0, day: 23 }), [now]);
+  const hour = own ?? real.hour;
+  const dark = theme === "auto" ? isNight(hour, real.ahead) : theme === "night";
+  // a day picked at midnight still wants a sun in it
+  const shown = theme === "auto" || isNight(hour, real.ahead) === dark ? hour : dark ? 23 : 12 + real.ahead;
+  return { ready: !!now, hour: shown, ahead: real.ahead, day: real.day, dark, rain: wet ?? sky.rain, time: now ? clock(real.hour) : "", date: now ? new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/London" }).format(now).replace(",", "") : "" };
+}
+
+/** Day to night and back: the new light is hatched in over the old one, line by line. */
+function useNight(dark: boolean, ready: boolean) {
+  const [night, setNight] = useState(false), seen = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    const put = () => { document.documentElement.dataset.light = dark ? "night" : "day"; setNight(dark); };
+    const doc = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void> } };
+    if (!seen.current || !doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) { seen.current = true; return put(); }
+    document.documentElement.dataset.turning = "1";
+    doc.startViewTransition(put).finished.finally(() => delete document.documentElement.dataset.turning);
+  }, [dark, ready]);
+  return night;
+}
+
+/** All the windows at once, shrunk to fit side by side. */
+function spread(wins: Win[]) {
+  const v = view(), n = wins.length, cols = Math.ceil(Math.sqrt((n * (v.w / v.h)) / 1.3)), rows = Math.ceil(n / cols), top = BAR + 34, W = (v.w - 80) / cols, H = (v.h - top - 120) / rows;
+  return Object.fromEntries(wins.map((w, i) => {
+    const r = Math.floor(i / cols), inRow = r === rows - 1 ? n - r * cols : cols, k = Math.min((W - 44) / w.w, (H - 44) / w.h, 0.9);
+    const cx = v.w / 2 + ((i % cols) - (inRow - 1) / 2) * W, cy = top + (r + 0.5) * H;
+    return [w.id, `translate3d(${cx - (w.w * k) / 2}px,${cy - (w.h * k) / 2}px,0) scale(${k})`];
+  }));
+}
+
+export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; sky: Sky }) {
+  const phone = useMedia("(max-width: 760px)");
+  const [ready, setReady] = useState(false), [start] = useState(() => first(boot, { w: 1440, h: 900 }));
+  const live = useOS((s) => s.wins), front = useOS((s) => s.front), panel = useOS((s) => s.panel), mission = useOS((s) => s.mission), asleep = useOS((s) => s.asleep), pen = useOS((s) => s.pen);
+  const s = useSky(sky), night = useNight(s.dark, s.ready), wins = ready ? live : start;
+
+  useEffect(() => {
+    restore();
+    const wins = first(boot);
+    set({ wins, front: wins[0].id });
+    setReady(true);
+    // the calendar first: it is one click away. The rest once nothing else is going on.
+    void LOAD.calendar();
+    const t = setTimeout(() => Object.values(LOAD).forEach((f) => void f()), 4000);
+    // a window never ends up outside a screen that has shrunk
+    const fit = () => { const v = view(); set({ wins: get().wins.map((w) => ({ ...w, x: Math.max(80 - w.w, Math.min(w.x, v.w - 80)), y: Math.max(BAR, Math.min(w.y, v.h - 80)) })) }); };
+    addEventListener("resize", fit);
+    return () => { clearTimeout(t); removeEventListener("resize", fit); };
+  }, [boot]);
+
+  // the address bar follows the window in front
+  useEffect(() => {
+    if (!ready) return;
+    const w = live.find((q) => q.id === front), path = pathOf(w);
+    if (location.pathname !== path) history.replaceState(history.state, "", path);
+    document.title = !w || w.app === "alert" ? "Jawad Jalal" : `${w.title ?? APPS[w.app].name} · Jawad Jalal`;
+  }, [front, live, ready]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement).closest?.("input,textarea,[contenteditable]"), st = get();
+      if (st.asleep) return set({ asleep: false });
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); set({ panel: st.panel === "spotlight" ? null : "spotlight" }); }
+      else if (e.key === "/" && !typing) { e.preventDefault(); set({ panel: "spotlight" }); }
+      else if (e.ctrlKey && e.key === "ArrowUp") { e.preventDefault(); set({ mission: !st.mission && st.wins.some((w) => !w.min) }); }
+      else if (e.key === "Escape") { if (st.panel) set({ panel: null }); else if (st.mission) set({ mission: false }); else if (st.pen) set({ pen: false }); }
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
+
+  const wake = useCallback(() => set({ asleep: false }), []);
+  const cls = `os ${ui.variable} ${hand.variable}`;
+  const cover = <Opening />;
+  if (phone) return <div className={`${cls} is-phone`} data-ready={ready || undefined}><Phone booking={booking} sky={sky} s={s} night={night} />{cover}</div>;
+
+  const open_ = wins.filter((w) => w.app !== "alert" && !w.min && !w.closing), where = mission ? spread(open_) : {};
+  return (
+    <div className={cls} data-ready={ready || undefined} data-mission={mission || undefined} data-pen={pen || undefined}>
+      <Wallpaper hour={s.hour} ahead={s.ahead} night={night} rain={s.rain} />
+      <Pen />
+      <main className="desk">
+        <SunGrip hour={s.hour} ahead={s.ahead} night={night} />
+        <Icons />
+        <Sticky />
+        {ready ? <Bird /> : null}
+        <div id="ghost" aria-hidden="true" />
+        {mission ? <button className="veil" aria-label="Put the windows back" onClick={() => set({ mission: false })} /> : null}
+        {wins.filter((w) => !mission || w.app !== "alert").map((w) => {
+          const View = VIEWS[w.app];
+          return (
+            <Window key={w.id} win={w} mission={where[w.id]}>
+              <View win={w} booking={booking} />
+              {mission ? <button className="pick" aria-label={`Bring ${w.title ?? APPS[w.app].name} to the front`} onClick={() => { set({ mission: false }); focus(w.id); }}><span>{w.title ?? APPS[w.app].name}</span></button> : null}
+            </Window>
+          );
+        })}
+      </main>
+      <MenuBar time={s.time} date={s.date} temp={sky.temp} />
+      <Dock day={s.day} />
+      {panel ? <div className="catch" onPointerDown={() => set({ panel: null })} /> : null}
+      {panel === "spotlight" ? <Spotlight /> : null}
+      {panel === "control" ? <Control hour={s.hour} ahead={s.ahead} raining={s.rain} /> : null}
+      <Nudge />
+      {asleep ? <button className="sleep" aria-label="Wake up" onClick={wake}><Pigeon s={44} /></button> : null}
+      {cover}
+    </div>
+  );
+}
+
+/** One notification, once, and only if the calendar has not been opened by then. */
+function Nudge() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    try { if (sessionStorage.getItem("nudged")) return; } catch {}
+    t = window.setTimeout(() => {
+      if (get().wins.some((w) => w.app === "calendar" || w.app === "messages" || w.app === "alert") || document.hidden) return;
+      setOn(true);
+      try { sessionStorage.setItem("nudged", "1"); } catch {}
+    }, 60_000);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => { if (on) { const t = setTimeout(() => setOn(false), 12_000); return () => clearTimeout(t); } }, [on]);
+  if (!on) return null;
+  return (
+    <div className="note-in panel" role="status">
+      <button onClick={() => { setOn(false); track("book_open", { src: "nudge" }); open("calendar"); }}>
+        <Face s={42} small />
+        <span><b>Jawad</b>You’ve been here a minute. What are you building?</span>
+      </button>
+    </div>
+  );
+}

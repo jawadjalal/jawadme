@@ -1,62 +1,54 @@
 "use client";
 
-// The tag links bottom-left (they fade in once the hero is behind) and the mobile Menu sheet.
+// A floating bar, after witharc.co: a pigeon and his name on the left, three links, one solid button. On a phone the links
+// fold into a sheet.
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Book } from "./Book";
-import { IDENTITY } from "@/lib/profile";
 
-function Links({ onGo }: { onGo?: () => void }) {
-  return (
-    <>
-      <a href="https://hypjam.com" target="_blank" rel="noopener noreferrer" onClick={onGo}>hypJam ↗</a>
-      <Link href="/work" onClick={onGo}>Work</Link>
-      <Link href="/ambitious" onClick={onGo}>Ambitious?</Link>
-      <Book src="nav" onGo={onGo} />
-      <span className="gap" />
-      <a href={"mailto:" + IDENTITY.email} onClick={onGo}>Email</a>
-    </>
-  );
-}
+const LINKS = [
+  ["Work", "/work"],
+  ["About", "/about"],
+  ["Contact", "/contact"],
+] as const;
 
 export function Nav() {
-  const [on, setOn] = useState(false);
-  const [bar, setBar] = useState(false);
   const [sheet, setSheet] = useState(false);
-  useEffect(() => {
-    const f = () => {
-      const foot = document.querySelector(".foot")?.getBoundingClientRect().top ?? Infinity;
-      const wall = document.querySelector(".wall")?.getBoundingClientRect();
-      const overWall = wall ? wall.top < innerHeight && wall.bottom > 0 : false;
-      setOn(scrollY > Math.min(innerHeight * 0.5, 420) && foot > innerHeight - 200 && !overWall);
-      setBar(scrollY > 40);
-      const night = document.querySelector(".night")?.getBoundingClientRect().top ?? Infinity;
-      document.querySelector(".jj")?.classList.toggle("dark-top", night < 40);
-    };
-    f();
-    addEventListener("scroll", f, { passive: true });
-    return () => removeEventListener("scroll", f);
-  }, []);
+  const path = usePathname();
+  const opener = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     if (!sheet) return;
+    const back = opener.current;
+    first.current?.focus({ preventScroll: true });
     const k = (e: KeyboardEvent) => e.key === "Escape" && setSheet(false);
     addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
+    return () => {
+      removeEventListener("keydown", k);
+      back?.focus({ preventScroll: true });
+    };
   }, [sheet]);
+  const here = (h: string) => (path === h || path?.startsWith(h + "/") ? ("page" as const) : undefined);
   return (
     <>
-      <div className={"nbar" + (bar ? " on" : "")} aria-hidden="true" />
-      <nav className={"tags" + (on ? " on" : "")} aria-label="Site">
-        <Links />
-      </nav>
-      <button type="button" className="menu-btn" onClick={() => setSheet(true)} aria-expanded={sheet}>
-        Menu
-      </button>
+      <header className="bar-nav">
+        <Link href="/" className="name" aria-label="Jawad Jalal, home">
+          <img src="/ink/m-pigeon.webp" alt="" width={32} height={32} />
+          Jawad Jalal
+        </Link>
+        <nav className="links" aria-label="Site">
+          {LINKS.map(([l, h]) => <Link key={h} href={h} aria-current={here(h)}>{l}</Link>)}
+        </nav>
+        <Book src="nav" className="btn pri sm" />
+        <button type="button" className="menu-btn" ref={opener} onClick={() => setSheet(true)} aria-expanded={sheet}>Menu</button>
+      </header>
       {sheet ? (
-        <div className="sheet" onClick={(e) => e.target === e.currentTarget && setSheet(false)}>
+        <div className="sheet" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && setSheet(false)}>
           <nav aria-label="Menu">
-            <Links onGo={() => setSheet(false)} />
+            {LINKS.map(([l, h], i) => <Link key={h} ref={i ? undefined : first} href={h} aria-current={here(h)} onClick={() => setSheet(false)}>{l}</Link>)}
+            <button type="button" className="btn sec" onClick={() => setSheet(false)}>Close</button>
           </nav>
         </div>
       ) : null}

@@ -9,37 +9,42 @@ npm install
 npm run dev
 ```
 
-## Where things are
+## What it is
+
+A Mac, drawn in ink. Every address (`/`, `/about`, `/work`, `/contact`, `/ambitious`, `/w/<piece>`) sends down the same
+desktop with a different window open, and the address bar follows whichever window is in front.
 
 | You want to change | Edit |
 |---|---|
-| Any word on the home page and its drawers | `src/components/felt/copy.ts` (the dial's five doors, their lines, the bar) and `Drawer.tsx` |
-| The home page's look: halftone, bar, ring, drawers | `src/components/felt/felt.css` (after ignaru.com's `components/home`) |
-| The CV, the blog and the JSON-LD facts | `src/lib/profile.ts` |
-| The drawers' stills | `public/sites`, `public/okara`, `public/menufit`, `public/ads` (the wall: `public/ads/more`, 440, 880 and full), `public/design/boards` |
-| Colours and type on the blog | `src/app/globals.css` (the ignura skin is the last block) |
-| The icon set | `src/components/Icon.tsx` |
-| Page structure | `src/app/page.tsx` |
+| The words, the tools, the sites, the jobs | `src/os/content.ts` |
+| What is in each folder on the desktop | `FILES` and `FOLDERS` in `src/os/content.ts` |
+| The sticky notes | `SLIPS` in `src/os/Icons.tsx` |
+| What the agents lay out in Figma | `MATES` in `src/os/apps/Figma.tsx` |
+| The notes about me | `src/os/apps/Notes.tsx` |
+| What Messages can answer | `ANSWERS` in `src/os/apps/Messages.tsx` |
+| The dock, and how big each window opens | `src/os/registry.ts` |
+| The booking link, everywhere | `src/content/booking.json` |
+| The ads and the pictures | `src/content/ads.ts`, `src/lib/design.ts` |
+| The blog and the JSON-LD facts | `src/lib/posts.tsx`, `src/lib/profile.ts`, `src/lib/seo.tsx` |
 
-Everything the page says lives in `src/lib/profile.ts`. The page, the share
-card and the JSON-LD all read from it, so there is one place to change a fact
-and no way for those three to disagree.
+## How it works (`src/os`)
 
-## The pieces with behaviour
+- **`store.ts`**: the window manager, one small store. Dragging writes to the DOM and commits here when you let go.
+- **`Dock.tsx`**: the swelling dock. **`genie.ts`**: a window going into it, as ruled paper.
+- **`Wallpaper.tsx`, `sun.ts`**: London, with the sun where it is right now. When it sets there it is night here.
+- **`Opening.tsx`**: the pencil that shades London in, once a visit. **`Grip.tsx`**: the sun, which you can drag down.
+- **`Phone.tsx`**: the same programs, one at a time, under 760px.
+- **`Os.tsx`**: what the server sends: the free slots from Cal.com and the weather from Open-Meteo, every half hour.
+- **`apps/`**: one file per program.
 
-- **`Streamed.tsx`** types a block out when you scroll to it. The text is
-  server-rendered in full and this replays over it, so crawlers, no-JS readers
-  and reduced-motion readers get the finished paragraph. Un-typed characters
-  are `visibility: hidden` rather than sliced out, which keeps the paragraph
-  its finished height and keeps the IntersectionObserver able to see it.
-- **`prose.tsx`** parses `:icon:` and `:icon:{phrase}` tokens out of the copy
-  in `profile.ts`. A phrase gets a tinted ground and its glyph; the words stay
-  in the page's ordinary ink. Five hues, one per icon, assigned in that file.
-- **`Preview.tsx`** is the hover card. Every screenshot is a local file listed
-  in `profile.ts`, never a fetch of a caller-supplied URL.
-- **`Cursor.tsx`**, **`DotField.tsx`**, **`Rotator.tsx`** are the pointer, the
-  dot band and the rotating title. All three no-op on touch or reduced motion.
+## Redrawing it (`art`)
+
+`art/wallpaper` models London in Blender and draws it with a pen engine, `art/icons` does the icons and `art/chrome` the
+window edges. `art/export.py` writes the files the site serves, `art/peek.py` what sticks out of the folders. `art/og.cjs` takes the share pictures.
+They need Python with `bpy`, `numba`, `opencv-python-headless`, `scipy`, `shapely` and `pillow`.
 
 ## House style
+
+[`docs/taste.md`](docs/taste.md) is the list to check a screen against.
 
 No em dashes. A comma, a full stop or a colon does the job.

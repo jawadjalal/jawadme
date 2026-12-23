@@ -134,21 +134,6 @@ const PROJECTS_ALL: Project[] = [
   campaign("palantir", "palantir", 2026, ["the mark, made by a ship and its crew."]),
   campaign("whop", "whop", 2026, ["the new economy, painted, printed and flown."]),
   campaign("outpace", "outpace", 2026, ["their orange as a running track, wherever it fits."]),
-  {
-    slug: "fracture",
-    name: "fracture",
-    year: 2026,
-    lane: "roblox",
-    disciplines: ["game design", "3d", "ui", "engineering"],
-    link: { href: "/fracture", label: "jawadjalal.com/fracture" },
-    lines: ["a roblox mining game i design and build.", "68 ores, six floors, one mole king."],
-    beats: ["build"],
-    cover: m("/work/fracture/mole-king.webp", 1920, 1080, "fracture key art: a miner swings at the armoured mole king in a torchlit hall", "ink"),
-    blocks: [
-      { kind: "full", media: m("/work/fracture/strike.webp", 1920, 1080, "fracture key art: a miner splits a gold vein, sparks and ore flying", "ink") },
-      { kind: "pair", media: [m("/work/fracture/crew.webp", 1920, 1080, "fracture key art: two miners face a mole bursting out of the floor", "ink"), m("/work/fracture/shaft.webp", 1920, 1080, "fracture key art: a miner dives down a shaft past crystals and lava", "ink")] },
-    ],
-  },
 ];
 
 /** campaigns with no ads in the current curation drop out */

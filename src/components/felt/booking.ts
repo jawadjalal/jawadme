@@ -4,7 +4,7 @@ import { BOOK } from "./copy";
 
 export type Booking = { minutes: number; where: "meet" | "video"; slots: { iso: string; day: string; time: string }[] };
 
-const USER = "jawad-jalal-hesqbk", EVENT = "15min";
+const [USER, EVENT] = new URL(BOOK).pathname.slice(1).split("/");
 const FALLBACK: Booking = { minutes: 15, where: "video", slots: [] };
 
 export async function getBooking(): Promise<Booking> {

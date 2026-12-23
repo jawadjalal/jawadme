@@ -1,0 +1,97 @@
+/* The pages behind the home page, in ink. Values as in jj.css. */
+.jj .dim { color: var(--steel); }
+
+/* /about */
+.jj .about { max-width: 1080px; margin: 0 auto; padding: 128px 48px 200px; }
+.jj .about header { position: relative; padding-bottom: 104px; }
+.jj .about header img { width: 200px; height: 200px; margin: 24px 0 8px -10px; }
+.jj .about h1 { font-size: clamp(44px, 6.6vw, 96px); line-height: 1; font-weight: 500; letter-spacing: -0.045em; text-wrap: balance; }
+.jj .about header p { margin-top: 24px; font-size: 24px; line-height: 34px; color: var(--steel); max-width: 34ch; }
+.jj .job { display: grid; grid-template-columns: 88px minmax(0, 4fr) minmax(0, 5fr); gap: 32px; align-items: center; padding: 24px 0; border-top: 1px solid var(--rule); font-size: 18px; line-height: 28px; }
+.jj .job:last-child { border-bottom: 1px solid var(--rule); }
+.jj .job img { width: 88px; height: 88px; object-fit: contain; transition: transform 320ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+.jj .job:hover img { transform: rotate(-8deg) scale(1.1); }
+.jj .job b { display: block; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; }
+.jj .else { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 48px; }
+
+/* /contact, 404 */
+.jj .hello img { width: 128px; height: 128px; margin: 0 0 16px -8px; }
+.jj .lost { min-height: calc(100svh - 80px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 96px 24px 120px; }
+.jj .about header .btn { margin-top: 32px; }
+.jj .lost img { width: min(36svh, 64vw); height: auto; }
+.jj .lost h1 { margin-top: 16px; font-size: clamp(36px, 4.5vw, 64px); line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
+.jj .lost .row { margin-top: 32px; justify-content: center; }
+
+/* a case, and one piece */
+.jj .case { max-width: 1336px; margin: 0 auto; padding: 136px 48px 200px; }
+.jj .case header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; padding-bottom: 72px; }
+.jj .case h1 { font-size: clamp(44px, 6.6vw, 96px); line-height: 1; font-weight: 500; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+.jj .case header p { font-size: 20px; line-height: 30px; }
+.jj .case header p + p { font-size: 16px; line-height: 24px; margin-top: 12px; }
+.jj .case header .btn { margin-top: 24px; }
+.jj .pics, .jj .prow { display: flex; gap: 16px; }
+.jj .pics { flex-direction: column; }
+.jj .prow { justify-content: center; align-items: flex-start; }
+.jj .pics figure { width: 100%; margin: 0 auto; flex-shrink: 1; min-width: 0; border-radius: 12px; overflow: hidden; background: var(--press); }
+.jj .pics > figure { flex: none !important; }
+.jj .pics :is(img, video) { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jj .next { display: flex; justify-content: center; gap: 12px; margin-top: 72px; }
+.jj .piece { min-height: 100svh; max-width: 1336px; margin: 0 auto; padding: 104px 48px 176px; display: grid; grid-template-columns: minmax(0, 8fr) minmax(300px, 5fr); gap: 64px; align-items: start; }
+.jj .piece figure { margin: 0; width: min(100%, var(--pw), calc((100svh - 144px) * var(--ar))); min-width: min(100%, 300px); justify-self: center; }
+.jj .piece figure img { width: 100%; height: auto; border-radius: 12px; }
+.jj .info { padding-top: 8px; }
+.jj .info h1 { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.08; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
+.jj .info > p { margin-top: 20px; font-size: 18px; line-height: 28px; }
+.jj .info > p.dim { margin-top: 12px; font-size: 16px; line-height: 24px; }
+.jj .info nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.jj .also { margin-top: 56px; }
+.jj .also a { text-decoration: underline; text-underline-offset: 3px; }
+.jj .also div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.jj .also img { width: 100%; height: auto; border-radius: 8px; }
+
+/* the blog */
+.jj .amb h2 { font-size: 26px; line-height: 34px; font-weight: 500; letter-spacing: -0.02em; margin-top: 48px; }
+.jj .amb h3 { font-size: 20px; line-height: 30px; font-weight: 500; margin-top: 28px; }
+.jj .amb h3 + p { margin-top: 4px; }
+.jj .post p a { text-decoration: underline; text-underline-offset: 3px; }
+.jj .post-row { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 24px 0; margin-top: 48px; border: 1px solid var(--rule); border-width: 1px 0; }
+.jj .post-row h2 { margin: 0; }
+.jj .post-row time { color: var(--steel); white-space: nowrap; }
+
+/* /work: the sphere of every piece, on the ink sheet. The old orange, mono and capitals are gone. */
+.jj .sph-page { --fg: var(--paper); --orange: var(--paper); --g: 32px; --dock: 0px; --f-mono: var(--f-jj), Arial, sans-serif; --f-disp: var(--f-jj), Arial, sans-serif; position: relative; height: 100dvh; overflow: hidden; background: var(--ink); }
+.jj .sph { background: var(--ink); padding-top: 88px; }
+.jj .sph-hud { height: 0; padding: 0; border: 0; overflow: hidden; visibility: hidden; }
+.jj .sph-status { font: 400 13px/18px var(--f-jj), Arial, sans-serif; letter-spacing: 0; text-transform: none; color: #a8a8a8; justify-content: center; gap: 24px; padding: 20px var(--g); }
+.jj .sph-status-k { color: var(--paper); }
+.jj .sph-box { background: rgba(18, 18, 18, 0.94); }
+.jj .sph-cap, .jj .sph-cap-k, .jj .sph-cap-go, .jj .sph-close { font-family: var(--f-jj), Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+.jj .sph-cap-go, .jj .sph-close { border-radius: 12px; border-color: var(--paper); color: var(--paper); }
+
+@media (max-width: 860px) {
+  .jj .about { padding: 96px 24px 152px; }
+  .jj .about header { padding-bottom: 64px; }
+  .jj .about header img { width: 160px; height: 160px; }
+  .jj .about header p { font-size: 20px; line-height: 30px; margin-top: 16px; }
+  .jj .job { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 16px; }
+  .jj .job img { width: 64px; height: 64px; }
+  .jj .job .long { grid-column: 1 / -1; }
+  .jj .case { padding: 104px 24px 152px; }
+  .jj .case header { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 40px; }
+  .jj .piece { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 84px 24px 144px; }
+  .jj .piece figure { width: min(100%, calc(76svh * var(--ar))); }
+  .jj .post-row { flex-direction: column; gap: 4px; }
+  .jj .sph { padding-top: 76px; }
+}
+
+/* the "copied" note after the address is copied: said in words, beside the button */
+.jj .mail-tag { display: none; }
+.jj [data-copied] .mail-tag { display: inline; margin-left: 8px; color: var(--steel); font-weight: 400; }
+
+/* a short page keeps its footer at the bottom of the screen */
+.jj .fill { min-height: 100dvh; display: flex; flex-direction: column; }
+.jj .fill > .amb { flex: 1; }
+
+/* the list of every piece for people who do not spin the sphere: read by screen readers, not seen */
+.jj .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; list-style: none; }
+.jj .sph-status { background: var(--ink); border: 0; border-top: 1px solid #2a2a2a; }

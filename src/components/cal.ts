@@ -47,7 +47,7 @@ let current = "direct";
 export const trackBooking = (event: "book_open" | "booked", src: string) => track(event, { src });
 
 /** Cal.com's documented loader, typed: calls queue until embed.js arrives and replays them. */
-function loadCal(): Cal {
+export function loadCal(): Cal {
   const w = window as unknown as { Cal?: Cal };
   if (w.Cal) return w.Cal;
   const queue = (): Queue => {
