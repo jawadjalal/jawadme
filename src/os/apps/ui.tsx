@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { Glyph, type GlyphName } from "../art";
+import { fileById } from "../content";
+import { open } from "../store";
 
 /** The strip along the top of a window. Hold it anywhere there isn't a control to move the window. */
 export const Bar = ({ title, sub, children, lights = true, right }: { title?: ReactNode; sub?: ReactNode; children?: ReactNode; lights?: boolean; right?: ReactNode }) => (
@@ -24,6 +26,14 @@ export function Seg<T extends string>({ items, value, set, label }: { items: { i
     </div>
   );
 }
+
+/** A few pictures in a row. Each opens in its own window. */
+export const Strip = ({ ids, say }: { ids: readonly string[]; say?: string }) => (
+  <figure className="strip">
+    {say ? <figcaption>{say}</figcaption> : null}
+    {ids.map((id) => { const f = fileById(id); return f ? <button key={id} aria-label={`Open ${f.name}`} title={f.name} onClick={() => open("preview", f.id, f.name)}><img src={f.sm} alt={f.alt} width={f.w} height={f.h} loading="lazy" draggable={false} /></button> : null; })}
+  </figure>
+);
 
 export function Side({ label, children }: { label: string; children: ReactNode }) {
   return <nav className="side" data-drag aria-label={label}>{children}</nav>;

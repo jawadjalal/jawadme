@@ -17,19 +17,31 @@ export const LINKS = {
 } as const;
 
 export type Folder = "hypjam" | "branding" | "posters" | "logos" | "ads" | "sites" | "3d" | "ignaru";
-export type File = { id: string; folder: Folder; name: string; line: string; alt: string; src: string; sm: string; w: number; h: number; by: string };
+export type File = { id: string; folder: Folder; name: string; line: string; alt: string; src: string; sm: string; w: number; h: number; by: string; /** whose picture it is, when they have a mark in public/os/logos */ logo?: string };
 
 const cap = (s: string) => s.replace(/(^|\s)\w/g, (c) => c.toUpperCase());
-const BRANDS: Record<string, string> = { menufit: "MenuFit", spacex: "SpaceX", hyperspell: "Hyperspell", "fish it!": "Fish It!", nike: "Nike", whoop: "WHOOP" };
+const BRANDS: Record<string, string> = { menufit: "MenuFit", spacex: "SpaceX", hyperspell: "Hyperspell", "fish it!": "Fish It!", nike: "Nike", whoop: "WHOOP", elevenlabs: "ElevenLabs" };
 export const brand = (s: string) => BRANDS[s] ?? cap(s);
-export const sentence = (t: string) => t.replace(/(^|[.?!] )([a-z])/g, (_, a, b) => a + b.toUpperCase());
+/** The lists behind this are in lower case. A sentence starts with a capital, and so does a name. */
+const NAMES: [RegExp, string][] = [[/\broblox\b/g, "Roblox"], [/\bchatgpt\b/gi, "ChatGPT"], [/\bai\b/gi, "AI"], [/\b3d\b/g, "3D"], [/\bmidjourney\b/g, "Midjourney"], [/\bvarick agents\b/g, "Varick"], [/\bpalantir\b/gi, "Palantir"], [/\bsai\b/g, "Sai"], [/(\d)m\b/g, "$1M"], [/\blinear\b/gi, "Linear"], [/ he founded/g, " I founded"]];
+export const sentence = (t: string) => NAMES.reduce((s, [a, b]) => s.replace(a, b), t.replace(/(^|[.?!:] )([a-z])/g, (_, a, b) => a + b.toUpperCase()));
 
+/** Better words for a few of the sites than their one-line labels. */
+const SAID: Record<string, string> = { "site-bevel": "the site for my 3D art team.", "site-splittingpoint": "the landing page for a Roblox games studio.", "site-treg": "a pitch: one key to every agent tool.", "site-ruled": "a launch page for one product.", "site-lune": "a template for a jewellery shop.", "site-tavola": "a template for a neighbourhood trattoria.", "site-varick": "a redesign nobody asked for.", "site-hyperspell": "a redesign nobody asked for." };
 const seen: Record<string, number> = {};
 const named = (s: string, folder: Folder) => { const k = `${folder} ${s}`; return (seen[k] = (seen[k] ?? 0) + 1) > 1 ? `${s} ${seen[k]}` : s; };
 const piece = (folder: Folder, by: (d: DesignPiece) => string) => (d: DesignPiece): File => ({
   id: d.id, folder, name: named(folder === "3d" && d.group !== "blade ball" && d.group !== "fish it!" ? sentence(d.line) : folder === "ignaru" ? sentence(d.line) : brand(d.group), folder),
-  line: sentence(d.line), alt: sentence(d.alt), src: d.src, sm: d.sm, w: d.w, h: d.h, by: by(d),
+  line: folder === "3d" || folder === "ignaru" ? sentence(d.alt.replace(/^[^:]+ art: /, "")) : sentence(SAID[d.id] ?? d.line), alt: sentence(d.alt), src: d.src, sm: d.sm, w: d.w, h: d.h, by: by(d),
 });
+
+/** The mark that goes with a name: "Capy, one eighty" is Capy's. */
+const MARKS: Record<string, string> = {
+  hypjam: "hypjam", ignaru: "ignaru", bevel: "bevel", ignura: "ignura", menufit: "menufit", hyperspell: "hyperspell", "splitting point": "splittingpoint", capy: "capy", mastra: "mastra", posthog: "posthog",
+  "fish audio": "fishaudio", cisco: "cisco", subaru: "subaru", asana: "asana", tesla: "tesla", twilio: "twilio", strava: "strava", spacex: "spacex", nike: "nike", linear: "linear", midjourney: "midjourney", vercel: "vercel",
+  mistral: "mistral", lovable: "lovable", cursor: "cursor", elevenlabs: "elevenlabs", perplexity: "perplexity", palantir: "palantir",
+};
+const markOf = (f: File): File => ({ ...f, logo: f.folder === "hypjam" ? "hypjam" : f.folder === "ignaru" ? "ignaru" : MARKS[f.name.toLowerCase().replace(/ (hackathon|stickers)$/, "").replace(/ \d+$/, "").split(",")[0]] ?? (/Bevel/.test(f.by) ? "bevel" : undefined) });
 
 /** Pictures that have no list of their own elsewhere: [file, name, line, width, height], in the order they hang. */
 type Row = [id: string, name: string, line: string, w: number, h: number];
@@ -89,7 +101,8 @@ const BRANDING: Row[] = [
   ["capy-globe-stickers", "Capy stickers", "41 manga stickers.", 1440, 900],
 ];
 const LOGOS: Row[] = [
-  ["hypjam", "Hypjam", "A brick with an H cut out of it.", 1200, 1200],
+  ["hypjam-star", "Hypjam", "A star, split down the middle by an H.", 1200, 1200],
+  ["hypjam", "Hypjam, before", "A brick with an H cut out of it.", 1200, 1200],
   ["hypjam-tiles", "Hypjam, stacked", "The brick, doing what bricks do.", 1200, 1200],
   ["bevel", "Bevel", "A cube, for a 3D team.", 1200, 1200],
   ["bevel-stack", "Bevel, stacked", "The same cube, all the way up.", 1200, 1200],
@@ -100,9 +113,17 @@ const LOGOS: Row[] = [
   ["pigeon-row", "jawadOS, in flight", "35 pigeons and an individual.", 1200, 1200],
 ];
 
+/** "no fluff. outpace studios ad, a track." is what an ad says, then what it is of. The first of a company's ads is called by
+ *  its name, and the rest by what they say. */
+const adWords = (co: string, alt: string) => {
+  const says = alt.split(". ").slice(0, -1).join(". "), line = !says || / concept$/.test(says) ? alt.replace(/^[^.]* concept\. /, "").replace(/^[a-z ]+ ad: /i, "") : says, name = named(brand(co), "ads");
+  const short = `${brand(co)}, ${line.replace(/\.$/, "")}`;
+  return { name: / \d+$/.test(name) && short.length < 36 && !/[.?!] /.test(line) ? short : name, line: sentence(line) };
+};
+
 export const FILES: File[] = [
   ...ADS.map((a): File => ({
-    id: a.id, folder: "ads", name: named(brand(a.campaign), "ads"), line: sentence(a.alt.split(". ").slice(0, -1).join(". ") || a.alt.replace(/\.$/, "")), alt: sentence(a.alt), src: a.src, sm: a.sm, w: a.w, h: a.h,
+    id: a.id, folder: "ads", ...adWords(a.campaign, a.alt), alt: sentence(a.alt), src: a.src, sm: a.sm, w: a.w, h: a.h,
     by: a.spec ? `Spec ad. ${brand(a.campaign)} didn’t ask for it.` : "Brand work.",
   })),
   ...[...SITES, ...CONCEPTS].map(piece("sites", (d) => (d.spec ? "Concept. Nobody asked for it." : "Designed and built by me."))),
@@ -113,25 +134,37 @@ export const FILES: File[] = [
   ...hang("posters", "2026-11", () => "Made without being asked.", POSTERS),
   ...hang("branding", "2026-11", () => "A study. Nobody asked for it.", BRANDING),
   ...hang("logos", "logos", () => "One of mine.", LOGOS),
-];
+].map(markOf);
 export const fileById = (id?: string) => FILES.find((f) => f.id === id);
 export const FOLDERS: { id: Folder; name: string }[] = [
   { id: "hypjam", name: "Hypjam" }, { id: "branding", name: "Branding" }, { id: "posters", name: "Posters" }, { id: "logos", name: "Logos" }, { id: "ads", name: "Ads" }, { id: "sites", name: "Websites" }, { id: "3d", name: "3D" }, { id: "ignaru", name: "Ignaru" },
 ];
 
 /** The sites in Compass. `tall` is the whole page, so it can be scrolled like the real one. */
-export type Site = { id: string; name: string; url?: string; line: string; shot: string; tall?: string };
-export const SITE_LIST: Site[] = [
-  { id: "menufit", name: "MenuFit", url: "https://menufit.com", line: "I designed the screens. 1.5 million people eat out with it.", shot: "/work/d/site-menufit.webp" },
-  { id: "bevel", name: "Bevel", url: "https://bevel.team", line: "The site for my 3D team.", shot: "/sites/bevel.webp" },
-  { id: "mercy", name: "Mercy", line: "Perps trading that pays back liquidated margin.", shot: "/sites/mercy.webp", tall: "/sites/mercy-tall.webp" },
-  { id: "tavola", name: "Tavola", line: "A template for a neighbourhood trattoria.", shot: "/sites/tavola.webp", tall: "/sites/tavola-tall.webp" },
-  { id: "lune", name: "Lune", line: "A template for a jewellery shop.", shot: "/sites/lune.webp", tall: "/sites/lune-tall.webp" },
-  { id: "parade", name: "Parade", line: "A template for a film studio.", shot: "/sites/parade.webp", tall: "/sites/parade-tall.webp" },
-  { id: "hyperspell", name: "Hyperspell", line: "A redesign nobody asked for.", shot: "/sites/hyperspell.webp", tall: "/sites/hyperspell-tall.webp" },
-  { id: "fxpheno", name: "Pheno", line: "A portfolio for a video editor.", shot: "/sites/fxpheno.webp", tall: "/sites/fxpheno-tall.webp" },
-  { id: "rocquire", name: "Rocquire", line: "A concept: a marketplace for whole Roblox games.", shot: "/sites/rocquire.webp", tall: "/sites/rocquire-tall.webp" },
+export type Site = { id: string; name: string; url?: string; line: string; shot: string; tall?: string; logo?: string };
+const site = (id: string, name: string, line: string, more: Partial<Site> = {}): Site => ({ id, name, line, shot: `/sites/${id}.webp`, tall: `/sites/${id}-tall.webp`, ...more });
+export const SITE_GROUPS: { name: string; sites: Site[] }[] = [
+  { name: "Live", sites: [
+    site("menufit", "MenuFit", "I designed the screens. 1.5 million people eat out with it.", { url: "https://menufit.com", logo: "menufit", shot: "/work/d/site-menufit.webp", tall: undefined }),
+    site("ignaru", "Ignaru", "The design tool I built, and its site.", { url: "https://ignaru.com", logo: "ignaru", shot: "/work/d/ignaru-wall.webp" }),
+    site("coresrent", "CoresRent", "Own real GPUs, and rent them out by the hour.", { url: "https://coresrent.vercel.app", logo: "coresrent" }),
+    site("bevel", "Bevel", "The site for my 3D team.", { url: "https://bevel.team", logo: "bevel", tall: undefined }),
+    site("splittingpoint", "Splitting Point", "The landing page for a Roblox games studio.", { url: "https://splittingpoint.com", logo: "splittingpoint", shot: "/work/splittingpoint.webp", tall: undefined }),
+    site("ignura", "Ignura", "My ad and brand studio.", { url: "https://ignura.com", logo: "ignura" }),
+  ] },
+  { name: "Concepts and templates", sites: [
+    site("tavola", "Tavola", "A template for a neighbourhood trattoria."),
+    site("lune", "Lune", "A template for a jewellery shop."),
+    site("parade", "Parade", "A template for a film studio."),
+    site("mercy", "Mercy", "Perps trading that pays back liquidated margin."),
+    site("hyperspell", "Hyperspell", "A redesign nobody asked for.", { logo: "hyperspell" }),
+    site("rocquire", "Rocquire", "A marketplace for whole Roblox games."),
+    site("fxpheno", "Pheno", "A portfolio for a video editor."),
+    site("ruled", "Ruled", "A launch page for one product."),
+    site("varick", "Varick", "Another redesign nobody asked for."),
+  ] },
 ];
+export const SITE_LIST: Site[] = SITE_GROUPS.flatMap((g) => g.sites);
 
 /** The blanks in the ask, filled in until you write your own. Made up. */
 export const EXAMPLES = [["a better umbrella", "the wind"], ["a robot chef", "its attitude"], ["a bank for teens", "their parents"], ["a space company", "the space part"], ["an app for pigeons", "the thumbs"]] as const;
@@ -142,26 +175,38 @@ export const TEA = [
   { at: "15:00", line: "Tea’s gone. You know if I’m useful." },
 ];
 
+/** Where I've worked. `pic` is one of FILES, or a picture of their site when nothing of mine is there. */
 export const JOBS = [
-  { co: "Hypjam", role: "Founder", when: "Now", href: "https://hypjam.com", ink: "video", line: "I design it and I build it. It gets brands into people’s feeds." },
-  { co: "MenuFit", role: "Product designer", when: "2026", href: "https://menufit.com", ink: "menufit", line: "The app for eating out healthy. I designed the screens, light and dark, on iOS and Android. 1.5 million people use it." },
-  { co: "Okara", role: "Product development intern", when: "2026", href: "https://okara.ai", ink: "okara", line: "The AI CMO. Its launch got 14 million views." },
-  { co: "Bevel", role: "Founder", when: "Earlier", href: "https://bevel.team", ink: "bevel", line: "A 3D art team for games. We made pieces for Blade Ball and Fish It." },
+  { co: "Hypjam", role: "Founder", when: "Now", href: "https://hypjam.com", logo: "hypjam", pic: "film-it", line: "I design it and I build it. It gets brands into people’s feeds." },
+  { co: "MenuFit", role: "Product designer", when: "2026", href: "https://menufit.com", logo: "menufit", pic: "site-menufit", line: "The app for eating out healthy. I designed the screens, light and dark, on iOS and Android. 1.5 million people use it." },
+  { co: "Okara", role: "Product development intern", when: "2026", href: "https://okara.ai", logo: "okara", pic: "", line: "The AI CMO. Its launch got 14 million views." },
+  { co: "Ignaru", role: "Founder", when: "2026", href: "https://ignaru.com", logo: "ignaru", pic: "ignaru-canvas", line: "A design canvas where the coding agent you already pay for does the work." },
+  { co: "Bevel", role: "Founder", when: "Earlier", href: "https://bevel.team", logo: "bevel", pic: "bevel-cathedral", line: "A 3D art team for games. We made pieces for Blade Ball and Fish It." },
 ];
+export const CLIENTS = [
+  { co: "Splitting Point", what: "Landing page", logo: "splittingpoint", href: "https://splittingpoint.com" },
+  { co: "Vizzbees", what: "Site build", logo: "vizzbees", href: "https://vizzbees.com" },
+  { co: "CoresRent", what: "Site, in WebGL", logo: "coresrent", href: "https://coresrent.vercel.app" },
+  { co: "Basket Ent", what: "Acquisitions and liveops", logo: "basketent", href: "https://basketent.com" },
+];
+export const SOCIAL = [["x", "X"], ["github", "GitHub"], ["linkedin", "LinkedIn"], ["instagram", "Instagram"], ["youtube", "YouTube"], ["tiktok", "TikTok"]] as const;
 
-export type Tool = { id: string; name: string; group: string; line: string; href: string; app?: "claude" | "figma" | "blender" };
+/** `made` is up to three FILES that came out of the tool, under the words that say so. */
+export type Tool = { id: string; name: string; group: string; line: string; href: string; logo?: string; app?: "claude" | "figma" | "blender"; made?: { say: string; ids: string[] } };
 export const TOOLS: Tool[] = [
-  { id: "claude", name: "Claude Code", group: "Agents", line: "Most of what I build gets built with it.", href: "https://claude.com/claude-code", app: "claude" },
-  { id: "ignaru", name: "Ignaru", group: "Agents", line: "A design canvas for coding agents. I built it.", href: "https://ignaru.com" },
-  { id: "capy", name: "Capy", group: "Agents", line: "A swarm of agents. Hand it the tickets.", href: "https://capy.ai" },
-  { id: "openai", name: "Codex", group: "Agents", line: "The other pair of hands.", href: "https://openai.com/codex" },
-  { id: "cursor", name: "Cursor", group: "Agents", line: "Agentic coding, with the files open.", href: "https://cursor.com" },
-  { id: "blender", name: "Blender", group: "3D", line: "Swords, monsters, and this whole wallpaper.", href: "https://blender.org", app: "blender" },
-  { id: "adobe", name: "Substance", group: "3D", line: "Rust, leather and dirt.", href: "https://www.adobe.com/products/substance3d.html" },
+  { id: "claude", name: "Claude Code", group: "Agents", line: "Most of what I build gets built with it.", href: "https://claude.com/claude-code", app: "claude", made: { say: "Built with it", ids: ["brick-works", "film-it", "app-screens"] } },
+  { id: "ignaru", name: "Ignaru", group: "Agents", line: "A design canvas for coding agents. I built it.", href: "https://ignaru.com", made: { say: "Inside it", ids: ["ignaru-canvas", "ignaru-wall", "ignaru-darkroom"] } },
+  { id: "capy", name: "Capy", group: "Agents", line: "A swarm of agents. Hand it the tickets.", href: "https://capy.ai", made: { say: "Posters I made for it", ids: ["capyhack-homescreen-empty-slot", "capyhack-manga-by-dinner", "capyhack-blue-one-eighty"] } },
+  { id: "openai", name: "Codex", group: "Agents", line: "The other pair of hands.", href: "https://openai.com/codex", logo: "codex" },
+  { id: "cursor", name: "Cursor", group: "Agents", line: "Agentic coding, with the files open.", href: "https://cursor.com", made: { say: "Ads I made for it", ids: ["cursor-a", "cursor-review"] } },
+  { id: "blender", name: "Blender", group: "3D", line: "Swords, monsters, and this whole wallpaper.", href: "https://blender.org", app: "blender", made: { say: "Some of my 3D", ids: ["cosmos-lantern", "cosmos-scythe", "cosmos-crossed-blades"] } },
+  { id: "zbrush", name: "ZBrush", group: "3D", line: "Digital clay, for anything with a face.", href: "https://www.maxon.net/zbrush", made: { say: "Some of my 3D", ids: ["cosmos-tree-giant", "bevel-believer"] } },
+  { id: "adobe", name: "Substance", group: "3D", line: "Rust, leather and dirt.", href: "https://www.adobe.com/products/substance3d.html", made: { say: "Some of my 3D", ids: ["cosmos-gold-dagger", "cosmos-fan", "cosmos-pink-blades"] } },
   { id: "nextdotjs", name: "Next.js", group: "Build", line: "What this site runs on.", href: "https://nextjs.org" },
   { id: "react", name: "React", group: "Build", line: "Every window you’ve opened here.", href: "https://react.dev" },
+  { id: "typescript", name: "TypeScript", group: "Build", line: "It tells me off before you can.", href: "https://www.typescriptlang.org" },
   { id: "supabase", name: "Supabase", group: "Build", line: "Where the data sleeps.", href: "https://supabase.com" },
-  { id: "vercel", name: "Vercel", group: "Build", line: "How it gets to you.", href: "https://vercel.com" },
+  { id: "vercel", name: "Vercel", group: "Build", line: "How it gets to you.", href: "https://vercel.com", made: { say: "Ads I made for it", ids: ["vercel-a", "vercel-b", "vercel-c"] } },
   { id: "framer", name: "Framer", group: "Build", line: "Sites that need to move.", href: "https://framer.com" },
   { id: "figma", name: "Figma", group: "Retired", line: "I don’t use this any more. I’m agent native.", href: "https://figma.com", app: "figma" },
 ];

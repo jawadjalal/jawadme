@@ -36,7 +36,8 @@ export function Icons() {
     addEventListener("pointerdown", out);
     return () => removeEventListener("pointerdown", out);
   }, []);
-  const go = (i: Item) => { open(i.app, i.arg); setSel(null); };
+  // one click is enough: nobody who has just arrived knows they are meant to press twice
+  const go = (i: Item) => { setSel(i.id); open(i.app, i.arg); };
   const drag = (e: React.PointerEvent<HTMLElement>, id: string) => {
     if (e.button !== 0) return;
     const el = e.currentTarget, [ox, oy] = off[id] ?? [0, 0], { x: sx, y: sy } = spot(e);
@@ -50,8 +51,8 @@ export function Icons() {
       p = [ox + q.x - sx, oy + q.y - sy];
       el.style.translate = `${p[0]}px ${p[1]}px`;
     };
-    const up = () => { removeEventListener("pointermove", go); removeEventListener("pointerup", up); if (moved.current) setOff((o) => ({ ...o, [id]: p })); };
-    addEventListener("pointermove", go); addEventListener("pointerup", up);
+    const up = () => { removeEventListener("pointermove", go); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); if (moved.current) setOff((o) => ({ ...o, [id]: p })); };
+    addEventListener("pointermove", go); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   };
   return (
     <ul className="icons" ref={box}>
@@ -60,7 +61,7 @@ export function Icons() {
           <button
             data-sel={sel === i.id || undefined} style={{ translate: off[i.id] ? `${off[i.id][0]}px ${off[i.id][1]}px` : undefined }}
             onPointerDown={(e) => drag(e, i.id)}
-            onClick={(e) => { if (!moved.current) { if (sel === i.id || (e.nativeEvent as PointerEvent).pointerType === "touch") go(i); else setSel(i.id); } }}
+            onClick={() => { if (!moved.current) go(i); }}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(i); } }}
           >
             {i.row !== undefined ? <Fold row={i.row} /> : <span className="fold"><img src="/os/icons/paper.webp" alt="" width={128} height={128} fetchPriority="low" draggable={false} /></span>}

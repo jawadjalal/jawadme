@@ -18,9 +18,9 @@ const ALL: () => Hit[] = () => [
   ...(Object.keys(APPS) as AppId[]).filter((a) => APPS[a].line).map((a) => ({ t: APPS[a].name, s: APPS[a].line, pic: icon(a), go: () => open(a), words: `${APPS[a].name} ${APPS[a].line} ${MORE[a] ?? ""}` })),
   { t: "Email", s: EMAIL, pic: icon("messages"), go: () => { location.href = `mailto:${EMAIL}`; }, words: "email mail write contact" },
   ...SITE_LIST.map((x) => ({ t: x.name, s: x.line, pic: x.shot, shot: true, go: () => open("compass", x.id), words: `${x.name} site website ${x.line}` })),
-  ...TOOLS.map((x) => ({ t: x.name, s: x.line, pic: `/os/icons/${x.id}.webp`, go: () => (x.app ? open(x.app) : open("tools", x.id)), words: `${x.name} tool ${x.group}` })),
+  ...TOOLS.filter((x) => !x.app).map((x) => ({ t: x.name, s: x.line, pic: `/os/logos/${x.logo ?? x.id}.webp`, go: () => open("tools", x.id), words: `${x.name} tool ${x.group}` })),
   ...(Object.keys(LINKS) as (keyof typeof LINKS)[]).map((k) => ({ t: { x: "X", github: "GitHub", linkedin: "LinkedIn", instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok" }[k], s: LINKS[k].replace("https://", "").replace("www.", ""), pic: icon("compass"), go: away(LINKS[k]), words: `${k} social twitter follow` })),
-  ...FILES.map((f) => ({ t: f.name, s: f.line, pic: f.sm, shot: true, go: () => open("preview", f.id, f.name), words: `${f.name} ${f.line} ${f.folder} ${f.alt}` })),
+  ...FILES.filter((f) => !SITE_LIST.some((x) => f.id === `site-${x.id}`)).map((f) => ({ t: f.name, s: f.line, pic: f.sm, shot: true, go: () => open("preview", f.id, f.name), words: `${f.name} ${f.line} ${f.folder} ${f.alt}` })),
 ];
 
 /** "12 * 4" and friends. Only sums, worked out by hand so nothing typed here is ever run. */
