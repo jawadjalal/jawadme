@@ -17,7 +17,8 @@ function perch(avoid?: string): Spot {
   const all: Spot[] = [{ ...at(428, 773), on: "bench" }, { ...at(1381, 634), on: "lamp" }];
   const dock = document.querySelector(".dock-bar")?.getBoundingClientRect();
   if (dock) all.push({ x: dock.right - 78, y: dock.top - H + 2, on: "dock" });
-  const free = all.filter((p) => p.on !== avoid);
+  // The desktop icons run down the right side, so on a short screen the lamp is behind them.
+  const free = all.filter((p) => p.on !== avoid && (p.on !== "lamp" || p.y > 450));
   return free[Math.floor(Math.random() * free.length)];
 }
 

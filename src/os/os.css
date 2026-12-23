@@ -257,4 +257,9 @@
   .cloud { animation: none !important; }
   .c0 { transform: translateX(44vw); } .c1 { transform: translateX(78vw); } .c2 { transform: translateX(20vw); } .c3 { transform: translateX(-6vw); }
 }
+/* A wide, short window lifts the tree behind the menu bar and the towers behind the icons. */
+@media (min-aspect-ratio: 17/10) and (min-width: 760px) {
+  .bar-top { background: var(--paper); border-bottom: 1.5px solid var(--ink); }
+  .icons button:not([data-sel]) span { background: var(--paper); }
+}
 @media print { .boot, .dock, .bar-top { display: none; } }

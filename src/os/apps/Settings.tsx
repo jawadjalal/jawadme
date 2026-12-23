@@ -6,7 +6,7 @@ import type { AppProps } from "../Desktop";
 import { Bar } from "./ui";
 
 const LIGHT: { id: Theme; t: string }[] = [{ id: "day", t: "Day" }, { id: "night", t: "Night" }, { id: "auto", t: "London's" }];
-const Switch = ({ on, go, label }: { on: boolean; go: () => void; label: string }) => <button role="switch" aria-checked={on} aria-label={label} className="sw" onClick={go}><i /></button>;
+const Switch = ({ on, go, label }: { on: boolean; go: () => void; label: string }) => <button role="switch" aria-checked={on} aria-label={label} className="onoff" onClick={go}><i /></button>;
 
 export function Settings({ phone }: AppProps) {
   const s = useOS((x) => x), { ahead } = london(), { up, down } = edges(ahead);
@@ -21,7 +21,7 @@ export function Settings({ phone }: AppProps) {
             </button>
           ))}
         </div>
-        <p className="dim hint">In London the sun is up from {clock(up)} to {clock(down)} today.</p>
+        <p className="dim hint">In London the sun is up from {clock(up)} to {clock(down)} today.<br />Weather data by <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</p>
         <ul>
           <li><span>Moving clouds</span><Switch label="Moving clouds" on={s.drift} go={() => set({ drift: !s.drift })} /></li>
           <li><span>Rain</span><Switch label="Rain" on={!!s.rain} go={() => set({ rain: !s.rain })} /></li>

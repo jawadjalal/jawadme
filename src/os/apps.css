@@ -188,7 +188,7 @@
 .mini { width: 100%; aspect-ratio: 16 / 10; border: 1.3px solid var(--ink); border-radius: 8px; background: #fff url(/os/wall/wide-day-1728.webp) 50% 100% / cover; } .mini.night { background: #121212 url(/os/wall/wide-night-1728.webp) 50% 100% / cover; } .mini.auto { position: relative; overflow: hidden; } .mini.auto::after { content: ""; position: absolute; inset: 0; background: #121212 url(/os/wall/wide-night-1728.webp) 50% 100% / cover; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .lights-pick [aria-checked="true"] .mini { outline: 3px solid var(--ink); outline-offset: 3px; } .hint { margin: 16px 0 14px !important; }
 .settings li { display: flex; align-items: center; justify-content: space-between; min-height: 46px; border-top: 1px solid var(--hair); max-width: 520px; font-size: 14px; }
-.sw { width: 42px; height: 25px; border: 1.3px solid var(--ink) !important; border-radius: 13px; padding: 2px !important; } .sw i { display: block; width: 18px; height: 18px; border-radius: 50%; border: 1.3px solid var(--ink); background: var(--paper); transition: transform .18s var(--out); } .sw[aria-checked="true"] { background: var(--ink) !important; } .sw[aria-checked="true"] i { transform: translateX(17px); }
+.onoff { width: 42px; height: 25px; border: 1.3px solid var(--ink) !important; border-radius: 13px; padding: 2px !important; } .onoff i { display: block; width: 18px; height: 18px; border-radius: 50%; border: 1.3px solid var(--ink); background: var(--paper); transition: transform .18s var(--out); } .onoff[aria-checked="true"] { background: var(--ink) !important; } .onoff[aria-checked="true"] i { transform: translateX(17px); }
 
 /* small windows and phones: the sidebar becomes a strip along the top */
 @container win (max-width: 600px) {
