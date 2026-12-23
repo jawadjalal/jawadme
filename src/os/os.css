@@ -223,6 +223,10 @@
 .dk:active img { opacity: .62; }
 .date { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font: 600 42cqw/1 var(--f); letter-spacing: -.04em; color: #121212; }
 .dk[data-up] .ic { animation: hop .62s cubic-bezier(.3, 0, .7, 1) both; }
+/* pressed before the program had arrived (early.ts): it answers straight away, and keeps going until the thing opens */
+.dk[data-asked] .ic, .icons [data-asked] .fold, .icons [data-asked] .ic, .pa[data-asked] .ic { animation: hop .62s cubic-bezier(.3, 0, .7, 1) infinite; }
+:is(.btn, .bar-top button, .status button)[data-asked] { animation: breathe .8s ease-in-out infinite alternate; }
+@keyframes breathe { to { opacity: .42; } }
 @keyframes hop { 0%, 60%, 100% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 30% { transform: translateY(-46%); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } 80% { transform: translateY(-13%); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } }
 .dk::after { content: ""; position: absolute; left: 50%; bottom: -5.5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); opacity: 0; }
 .dk[data-on]::after { opacity: 1; }

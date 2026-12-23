@@ -22,10 +22,23 @@ export function light() {
   p.href = `/os/wall/${wide ? "wide" : "tall"}-${t}-${wide ? (matchMedia("(min-width: 1441px), (min-width: 761px) and (min-resolution: 1.4dppx)").matches ? 2160 : 1440) : 900}.avif`;
   document.head.append(p);
   const more = (href: string, how: "high" | "low") => { const q = p.cloneNode() as HTMLLinkElement; q.fetchPriority = how; q.href = href; document.head.append(q); };
-  // a press before the program is here is kept, and done as soon as it is
-  let early: HTMLElement | null = null;
-  addEventListener("click", (e) => { if (!d.dataset.live) early = (e.target as HTMLElement).closest?.("button") ?? early; }, true);
-  addEventListener("live", () => { if (early?.isConnected) early.click(); early = null; try { sessionStorage.removeItem("again"); } catch {} }, { once: true });
+  // A press before the program is here is kept, and done as soon as it is. Until then the thing that was pressed says so:
+  // icons hop, buttons breathe (data-asked, in os.css). A link that has waited too long is simply followed.
+  let early: HTMLElement | null = null, leave = 0;
+  const drop = () => { early?.removeAttribute("data-asked"); clearTimeout(leave); };
+  addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest?.<HTMLElement>("button, a.btn");
+    if (d.dataset.live || !b || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); drop();
+    early = b; b.dataset.asked = "1";
+    if (b instanceof HTMLAnchorElement) leave = window.setTimeout(() => { if (!d.dataset.live) location.href = b.href; }, 9000);
+  }, true);
+  addEventListener("live", () => {
+    drop();
+    // the menus open on the way down, as they do on a Mac; everything else on the click
+    if (early?.isConnected) { if (early.dataset.m) early.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); else early.click(); }
+    early = null; try { sessionStorage.removeItem("again"); } catch {}
+  }, { once: true });
   // bad wifi drops files: a picture is asked for again, and if the program itself never arrived the page starts over, once
   addEventListener("error", (e) => {
     const t = e.target as HTMLElement;
