@@ -4,6 +4,7 @@
 import { FEED, type Picture } from "@/content/feed";
 import sizes from "@/content/feed-sizes.json";
 import { GALLERY, type Piece } from "@/lib/gallery";
+import { FILES, FOLDERS } from "@/os/content";
 
 export type { Piece };
 
@@ -30,5 +31,10 @@ const OLD: Piece[] = FEED.filter((e): e is Picture => "file" in e && !("embed" i
 }));
 
 export const CURATED = GALLERY;
-export const PIECES: Piece[] = [...GALLERY, ...OLD.filter((o) => !GALLERY.some((c) => c.id === o.id))];
+const WALL: Piece[] = [...GALLERY, ...OLD.filter((o) => !GALLERY.some((c) => c.id === o.id))];
+/** Everything else in the desktop's folders, so every picture that opens there has an address that works. */
+const DESK: Piece[] = FILES.filter((f) => !WALL.some((p) => p.id === f.id)).map((f) => ({
+  id: f.id, src: f.src, sm: f.sm, w: f.w, h: f.h, alt: f.alt, line: f.line.replace(/\.$/, ""), group: f.name, credit: "designed by jawad jalal", kind: FOLDERS.find((x) => x.id === f.folder)!.name.toLowerCase(), spec: f.folder === "posters" || f.folder === "branding",
+}));
+export const PIECES: Piece[] = [...WALL, ...DESK];
 export const pieceById = (id: string) => PIECES.find((p) => p.id === id);

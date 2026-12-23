@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { pieceById } from "@/lib/pieces";
 import { FILES, fileById, sentence } from "../content";
 import { get, set } from "../store";
 import type { AppProps } from "../Desktop";
@@ -9,10 +8,10 @@ import { Bar, Tool } from "./ui";
 
 export function Preview({ win }: AppProps) {
   const [big, setBig] = useState(false);
-  const f = fileById(win.arg), old = f ? undefined : pieceById(win.arg ?? "");
+  const f = fileById(win.arg), old = f ? undefined : win.pic;
   const pile = FILES.filter((x) => x.folder === f?.folder), i = f ? pile.indexOf(f) : -1;
   const step = (d: number) => { const n = pile[(i + d + pile.length) % pile.length]; setBig(false); set({ wins: get().wins.map((w) => (w.id === win.id ? { ...w, arg: n.id, title: n.name } : w)) }); };
-  const p = f ?? (old ? { name: sentence(old.group), line: sentence(old.line), alt: old.alt, src: old.src, w: old.w, h: old.h, by: "" } : null);
+  const p = f ?? (old ? { ...old, name: sentence(old.name), line: sentence(old.line), by: "" } : null);
   if (!p) return null;
   return (
     <div className="col preview" data-keys tabIndex={-1} onKeyDown={(e) => { if (i < 0) return; if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}>

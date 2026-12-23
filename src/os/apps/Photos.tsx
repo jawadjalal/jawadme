@@ -9,9 +9,9 @@ import { Bar, Seg } from "./ui";
 
 /** One from each pile in turn, so no two of a kind hang side by side for long. */
 const MIX: File[] = (() => {
-  const piles = FOLDERS.map((f) => FILES.filter((x) => x.folder === f.id && (x.folder !== "ignaru" || x.w > x.h))), out: File[] = [];
-  const turn = [0, 1, 0, 2, 0, 3, 0, 2];
-  for (let i = 0; piles.some((p) => p.length); i++) { const x = piles[turn[i % turn.length]].shift(); if (x) out.push(x); }
+  const pile = Object.fromEntries(FOLDERS.map((f) => [f.id, FILES.filter((x) => x.folder === f.id && (x.folder !== "ignaru" || x.w > x.h))])) as Record<Folder, File[]>, out: File[] = [];
+  const turn: Folder[] = ["posters", "hypjam", "ads", "branding", "sites", "posters", "3d", "ads", "logos", "ignaru", "posters", "sites", "ads", "branding"];
+  for (let left = 1; left; ) { left = 0; for (const t of turn) { const x = pile[t].shift(); if (x) { out.push(x); left++; } } }
   return out;
 })();
 

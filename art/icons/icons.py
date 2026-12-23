@@ -266,7 +266,7 @@ def generic(key, t): return lambda: (tile(t), mark(key, 0, "black" if t == "whit
 
 ICONS = {f.__name__: f for f in (finder, notes, photos, compass, messages, calendar, claude, blender, figma, tools, booth, settings, trash, folder, paper)}
 ICONS["trash-empty"] = lambda: trash(False)
-for k, t in dict(cursor="white", openai="black", framer="white", react="white", nextdotjs="black", typescript="black", tailwindcss="white", supabase="black", vercel="white", openrouter="white", adobe="black").items():
+for k, t in dict(cursor="white", openai="black", framer="white", react="white", nextdotjs="black", typescript="black", tailwindcss="white", supabase="black", vercel="white", openrouter="white", adobe="black", ignaru="black", capy="white").items():
     if k in MARKS: ICONS[k] = generic(k, t)
 
 

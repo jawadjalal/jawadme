@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { APPS, DOCK, icon, type AppId } from "./registry";
-import { focus, get, minimise, open, useOS } from "./store";
+import { dockSize, focus, get, minimise, open, useOS } from "./store";
 
 const GAP = 1, RULE = 15, PAD = 9, REACH = 150;
 type Item = AppId | "|";
@@ -21,12 +21,12 @@ export function press(app: AppId) {
 
 /** The icon size asked for, or the largest that lets the whole row fit. */
 const APPS_IN = ITEMS.filter((i) => i !== "|").length;
-const fits = (want: number) => (typeof window === "undefined" ? want : Math.min(want, Math.floor((innerWidth - 44 - RULE * (ITEMS.length - APPS_IN)) / APPS_IN) - GAP));
+const fits = (want: number) => (typeof window === "undefined" ? want : Math.min(dockSize(want), Math.floor((innerWidth - 44 - RULE * (ITEMS.length - APPS_IN)) / APPS_IN) - GAP));
 
 export function Dock({ day }: { day: number }) {
   const base = useOS((s) => s.dock), emptied = useOS((s) => s.emptied), magnify = useOS((s) => s.magnify), up = useOS((s) => s.launching);
   const running = useOS((s) => s.wins.filter((w) => !w.closing).map((w) => w.app).sort().join());
-  const bar = useRef<HTMLDivElement>(null), items = useRef<(HTMLElement | null)[]>([]);
+  const nav = useRef<HTMLElement>(null), bar = useRef<HTMLDivElement>(null), items = useRef<(HTMLElement | null)[]>([]);
   const st = useRef({ x: 0, k: 0, want: 0, raf: 0 });
 
   const layout = useCallback(() => {
@@ -47,6 +47,7 @@ export function Dock({ day }: { day: number }) {
     const left = k ? left0 + (px - under - left0) * k + ((total - grown) / 2) * (1 - k) : left0;
     el.style.left = `${left - PAD}px`;
     el.style.width = `${grown + PAD * 2}px`;
+    nav.current!.style.height = `${size0 + 16}px`;
     size.forEach((s, i) => { const n = items.current[i]; if (n) n.style.width = `${s}px`; });
   }, [base]);
 
@@ -76,7 +77,7 @@ export function Dock({ day }: { day: number }) {
     st.current.x = e.clientX; st.current.want = 1; run();
   };
   return (
-    <nav className="dock" aria-label="Dock" style={{ height: base + 16 }}>
+    <nav className="dock" aria-label="Dock" ref={nav} style={{ height: base + 16 }}>
       <div ref={bar} className="dock-bar" onPointerMove={on} onPointerEnter={on} onPointerLeave={() => { st.current.want = 0; run(); }}>
         {ITEMS.map((a, i) =>
           a === "|" ? (

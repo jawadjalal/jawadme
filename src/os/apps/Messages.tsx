@@ -16,7 +16,7 @@ const ANSWERS: { ask?: string; if: RegExp; say: Msg[] }[] = [
   { ask: "What are you building?", if: /build|hypjam|working on|now|startup|company/i, say: [{ t: "Hypjam. I design it and I build it." }, { t: "Your turn. What are you building?" }] },
   { ask: "Can I hire you?", if: /hire|freelanc|avail|rate|price|cost|much|work (with|together)|project|job/i, say: [{ t: "Tell me what it is first." }, { t: "15 minutes on video. If I'm no use, you'll know by the end of it.", go: book }] },
   { ask: "How did you get into Okara?", if: /okara|intern/i, say: [{ t: "Used the free plan for a week. Built and shipped a teardown of it in a day." }, { t: "That was the application." }] },
-  { ask: "What do you use?", if: /tool|use|stack|software|figma|blender|claude/i, say: [{ t: "Figma to draw it, Claude Code to build it, Blender when it needs a sword." }, { t: "The whole lot's in here.", go: { t: "Open the toolbox", on: () => open("tools") } }] },
+  { ask: "What do you use?", if: /tool|use|stack|software|figma|blender|claude/i, say: [{ t: "Agents. Claude Code, Ignaru and Capy, plus Blender when it needs a sword." }, { t: "The whole lot's in here.", go: { t: "Open the toolbox", on: () => open("tools") } }] },
   { if: /call|meet|book|talk|chat|time|zoom|calendar/i, say: [{ t: "Good. Shortest route:", go: book }] },
   { if: /email|contact|reach|dm/i, say: [{ t: EMAIL, go: { t: "Write to me", on: () => { location.href = `mailto:${EMAIL}`; } } }] },
   { if: /menufit|app|ios|android/i, say: [{ t: "I designed the MenuFit screens. 1.5 million people eat out healthy with it.", go: { t: "See them", on: () => open("compass", "menufit") } }] },
@@ -60,7 +60,7 @@ export function Messages(_: AppProps) {
       <Side label="Chats">
         {(["jawad", "pigeon"] as const).map((w) => (
           <button key={w} className="chat" aria-current={w === who || undefined} onClick={() => setWho(w)}>
-            <span className="av"><img src={w === "jawad" ? "/ink/m-sketchbook.webp" : "/ink/m-pigeon.webp"} alt="" /></span>
+            <span className="av" data-me={w === "jawad" || undefined}><img src={w === "jawad" ? "/os/me-sm.webp" : "/ink/m-pigeon.webp"} alt="" /></span>
             <span><b>{w === "jawad" ? "Jawad" : "Pigeon"}</b><small>{said[w].at(-1)!.t}</small></span>
           </button>
         ))}

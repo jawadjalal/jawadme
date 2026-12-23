@@ -9,7 +9,7 @@ import { Bar } from "./ui";
 const GROUPS = [...new Set(TOOLS.map((t) => t.group))];
 
 export function Tools({ win }: AppProps) {
-  const [id, setId] = useState(win.arg ?? "figma"), asked = useRef(win.arg);
+  const [id, setId] = useState(win.arg ?? "claude"), asked = useRef(win.arg);
   if (asked.current !== win.arg) { asked.current = win.arg; if (win.arg) setId(win.arg); }
   const t = TOOLS.find((x) => x.id === id) ?? TOOLS[0];
   return (

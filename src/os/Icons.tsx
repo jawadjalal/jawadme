@@ -1,19 +1,32 @@
 "use client";
 
-// What sits on the desktop itself: files, a sticky note, and whatever you draw.
+// What sits on the desktop itself: folders, a pad of notes, and whatever you draw.
 
 import { useEffect, useRef, useState } from "react";
-import { open, set, useOS } from "./store";
+import { track } from "@/lib/track";
 import type { AppId } from "./registry";
-import { Glyph } from "./art";
+import { get, open, set, useOS } from "./store";
 
-type Item = { id: string; name: string; pic: string; app: AppId; arg?: string; shot?: boolean };
+type Item = { id: string; name: string; app: AppId; arg?: string; row?: number };
 const ITEMS: Item[] = [
-  { id: "ads", name: "Ads", pic: "/os/icons/folder.webp", app: "finder", arg: "ads" },
-  { id: "sites", name: "Websites", pic: "/os/icons/folder.webp", app: "finder", arg: "sites" },
-  { id: "3d", name: "3D", pic: "/os/icons/folder.webp", app: "finder", arg: "3d" },
-  { id: "me", name: "About me", pic: "/os/icons/paper.webp", app: "notes", arg: "hello" },
+  { id: "hypjam", name: "Hypjam", app: "finder", arg: "hypjam", row: 0 },
+  { id: "branding", name: "Branding", app: "finder", arg: "branding", row: 1 },
+  { id: "posters", name: "Posters", app: "finder", arg: "posters", row: 2 },
+  { id: "logos", name: "Logos", app: "finder", arg: "logos", row: 3 },
+  { id: "ads", name: "Ads", app: "finder", arg: "ads", row: 4 },
+  { id: "sites", name: "Websites", app: "finder", arg: "sites", row: 5 },
+  { id: "3d", name: "3D", app: "finder", arg: "3d", row: 6 },
+  { id: "me", name: "About me", app: "notes", arg: "hello" },
 ];
+
+/** A folder with three of the things in it sticking out of the top (public/os/peek.webp, a row for each folder). */
+export const Fold = ({ row }: { row: number }) => (
+  <span className="fold">
+    <img src="/os/icons/folder.webp" alt="" width={128} height={128} draggable={false} />
+    {[0, 1, 2].map((c) => <i key={c} style={{ backgroundPosition: `${c * 50}% ${(row / 6) * 100}%` }} />)}
+    <img src="/os/icons/folder.webp" alt="" width={128} height={128} draggable={false} />
+  </span>
+);
 
 export function Icons() {
   const [sel, setSel] = useState<string | null>(null), [off, setOff] = useState<Record<string, [number, number]>>({});
@@ -48,8 +61,8 @@ export function Icons() {
             onClick={() => { if (!moved.current) { if (sel === i.id) go(i); else setSel(i.id); } }}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(i); } }}
           >
-            <img src={i.pic} alt="" width={128} height={128} draggable={false} />
-            <span>{i.name}</span>
+            {i.row !== undefined ? <Fold row={i.row} /> : <span className="fold"><img src="/os/icons/paper.webp" alt="" width={128} height={128} draggable={false} /></span>}
+            <span className="nm">{i.name}</span>
           </button>
         </li>
       ))}
@@ -57,22 +70,59 @@ export function Icons() {
   );
 }
 
+type Slip = { t: string; act?: string; go?: () => void };
+const SLIPS: Slip[] = [
+  { t: "Everything on here works.", act: "Draw on it", go: () => set({ pen: true }) },
+  { t: "Drag the sun down behind London." },
+  { t: "The pigeon is not a bug." },
+  { t: "It's quicker with \u2318K.", act: "Try it", go: () => set({ panel: "spotlight" }) },
+  { t: "That's the last note. What are you building?", act: "Book a call", go: () => { track("book_open", { src: "note" }); open("calendar"); } },
+];
+
+/** A pad of notes. Take hold of it and it swings; pull the corner and the top one goes in the bin. */
 export function Sticky() {
-  const [gone, setGone] = useState(false), at = useRef<[number, number]>([0, 0]);
-  if (gone) return null;
+  const [n, setN] = useState(0), pad = useRef<HTMLElement>(null), at = useRef<[number, number]>([0, 0]), going = useRef(false);
+  if (n >= SLIPS.length) return null;
+
+  const peel = () => {
+    const el = pad.current?.querySelector<HTMLElement>(".slip.top"), bin = document.querySelector('[data-app="trash"]')?.getBoundingClientRect();
+    if (!el || going.current) return;
+    const next = () => { going.current = false; setN((x) => x + 1); };
+    if (!bin || matchMedia("(prefers-reduced-motion: reduce)").matches) return next();
+    going.current = true;
+    const r = el.getBoundingClientRect(), x = bin.x + bin.width / 2 - r.x - r.width / 2, y = bin.y - r.y - r.height / 2;
+    const at_ = (k: number, lift: number, turn: number, s: number) => `translate3d(${x * k}px,${y * k * k - lift}px,0) rotate(${turn}deg) scale(${s})`;
+    el.animate([
+      { transform: "perspective(700px) rotate3d(1,-.7,0,0deg)", easing: "cubic-bezier(.4,0,.7,1)" },
+      { transform: "perspective(700px) rotate3d(1,-.7,0,58deg)", offset: 0.24, easing: "ease-out" },
+      { transform: at_(0.12, 70, -14, 0.96), offset: 0.42, easing: "ease-in-out" },
+      { transform: at_(0.6, 60, 22, 0.66), offset: 0.72, easing: "ease-in" },
+      { transform: at_(1, 0, -30, 0.14) },
+    ], { duration: 1150, fill: "forwards" }).finished.then(() => { next(); set({ launching: "trash" }); setTimeout(() => get().launching === "trash" && set({ launching: null }), 640); }, next);
+  };
   const drag = (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
     const el = e.currentTarget, [ox, oy] = at.current, sx = e.clientX, sy = e.clientY;
+    let px = sx, turn = 0, raf = 0;
     el.dataset.up = "1";
-    const go = (m: PointerEvent) => { at.current = [ox + m.clientX - sx, oy + m.clientY - sy]; el.style.translate = `${at.current[0]}px ${at.current[1]}px`; };
-    const up = () => { delete el.dataset.up; removeEventListener("pointermove", go); removeEventListener("pointerup", up); };
-    addEventListener("pointermove", go); addEventListener("pointerup", up);
+    // it hangs from the pointer, so it leans away from where it is going and settles when it stops
+    const swing = () => { turn *= 0.9; el.style.rotate = `${turn.toFixed(2)}deg`; raf = requestAnimationFrame(swing); };
+    raf = requestAnimationFrame(swing);
+    const go = (m: PointerEvent) => { turn = Math.max(-16, Math.min(16, turn + (px - m.clientX) * -0.22)); px = m.clientX; at.current = [ox + m.clientX - sx, oy + m.clientY - sy]; el.style.translate = `${at.current[0]}px ${at.current[1]}px`; };
+    const up = () => { cancelAnimationFrame(raf); el.style.rotate = ""; delete el.dataset.up; removeEventListener("pointermove", go); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+    addEventListener("pointermove", go); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   };
   return (
-    <aside className="sticky" onPointerDown={drag}>
-      <button className="x" aria-label="Throw the note away" onClick={() => setGone(true)}><Glyph n="close" s={11} /></button>
-      <p>Everything on here works.</p>
-      <p><button className="u" onClick={() => set({ pen: true })}>Draw on it</button> if you like.</p>
+    <aside className="pad" ref={pad} onPointerDown={drag} aria-label="Notes">
+      {SLIPS.length - n > 2 ? <span className="slip s2" /> : null}
+      {[n + 1, n].map((i) => { const s = SLIPS[i]; return s ? (
+        <span key={i} className={`slip${i === n ? " top" : ""}`} inert={i !== n || undefined}>
+          <span className="sheet-of">
+            <span className="words">{s.t}{s.act ? <button className="u" onClick={s.go}>{s.act}</button> : null}</span>
+          </span>
+          <button className="curl" aria-label="Throw this note away" onClick={peel}><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M3 97C10 70 12 34 5 5c29 7 65 5 92-2z" /><path d="M12 80 80 12M13 62 62 13M12 44 44 12M9 27 27 9" /></svg></button>
+        </span>
+      ) : null; })}
     </aside>
   );
 }

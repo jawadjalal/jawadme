@@ -4,7 +4,7 @@
 // clouds and the sun can pass behind the Shard.
 
 import { useEffect, useRef } from "react";
-import { edges, height } from "./sun";
+import { sky } from "./Grip";
 import { useOS } from "./store";
 
 const CLOUDS = [
@@ -15,14 +15,9 @@ const CLOUDS = [
 ];
 
 function Sun({ hour, ahead, night }: { hour: number; ahead: number; night: boolean }) {
-  const { up, down } = edges(ahead);
-  // left to right across the picture while it is up, and the moon takes the same road at night
-  const day = down - up, dark = 24 - day;
-  const t = night ? ((hour - down + 24) % 24) / dark : (hour - up) / day;
-  const lift = night ? Math.sin(t * Math.PI) : Math.max(0, height(hour, ahead)) / 62;
-  const style = { left: `${33 + t * 55}%`, top: `${36 - (night ? lift * 25 : Math.sqrt(lift) * 30)}%` };
+  const held = useOS((s) => s.held), p = held ?? sky(hour, ahead, night), style = { left: `${p.x * 100}%`, top: `${p.y * 100}%` };
   return (
-    <svg className="sun" style={style} viewBox="-60 -60 120 120" aria-hidden="true">
+    <svg className="sun" data-held={held ? "" : undefined} style={style} viewBox="-60 -60 120 120" aria-hidden="true">
       {night ? (
         <>
           <circle r="25" fill="var(--ink)" />

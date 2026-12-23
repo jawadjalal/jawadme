@@ -4,14 +4,14 @@ import { memo, useEffect, useLayoutEffect, useRef, type ReactNode } from "react"
 import { Light } from "./art";
 import { genie } from "./genie";
 import { APPS } from "./registry";
-import { BAR, close, focus, get, minimise, move, useOS, view, zoom, type Box, type Win } from "./store";
+import { BAR, close, dockSize, focus, minimise, move, useOS, view, zoom, type Box, type Win } from "./store";
 
 const EDGES = ["n", "s", "e", "w", "ne", "nw", "se", "sw"] as const;
 const MIN = { w: 300, h: 200 };
 
 /** Where a window lands when it is let go against an edge of the screen. */
 function tile(x: number, y: number): Box | null {
-  const v = view(), h = v.h - BAR - get().dock - 38, half = (v.w - 24) / 2;
+  const v = view(), h = v.h - BAR - dockSize() - 38, half = (v.w - 24) / 2;
   if (y < BAR + 2) return { x: 8, y: BAR + 8, w: v.w - 16, h };
   if (x < 6) return { x: 8, y: BAR + 8, w: half, h };
   if (x > v.w - 6) return { x: 16 + half, y: BAR + 8, w: half, h };
@@ -40,6 +40,27 @@ function Frame({ win, front, mission, children }: { win: Win; front: boolean; mi
     } else if (to) genie(box, to, true).then(() => (el.style.visibility = ""));
     else el.style.visibility = "";
   }, [win.min, win.app, win.x, win.y, win.w, win.h]);
+
+  // the question turning into the calendar: the frame grows, what is in it is uncovered, and the photo travels
+  useLayoutEffect(() => {
+    const el = ref.current!, a = win.from;
+    if (!a) return;
+    move(win.id, { from: undefined });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const how = { duration: 620, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "backwards" as const };
+    el.animate([{ width: `${a.w}px`, height: `${a.h}px`, transform: `translate3d(${a.x}px,${a.y}px,0)` }, { width: `${win.w}px`, height: `${win.h}px`, transform: `translate3d(${win.x}px,${win.y}px,0)` }], how);
+    const body = el.querySelector<HTMLElement>(".body")!;
+    Object.assign(body.style, { width: `${win.w}px`, height: `${win.h}px` });
+    body.animate([{ clipPath: `inset(0 ${win.w - a.w}px ${win.h - a.h}px 0 round 11px)` }, { clipPath: "inset(0 0 0 0 round 11px)" }], how).finished.then(() => Object.assign(body.style, { width: "", height: "" }), () => {});
+    const face = body.querySelector<HTMLElement>("[data-face]");
+    if (face && win.face) {
+      const b = face.getBoundingClientRect(), o = el.getBoundingClientRect(), k = win.face.w / face.offsetWidth;
+      face.style.transformOrigin = "0 0";
+      face.animate([{ transform: `translate(${win.face.x - (b.x - o.x)}px,${win.face.y - (b.y - o.y)}px) scale(${k})` }, { transform: "none" }], how);
+    }
+    // it runs once, on the change of app
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [win.app]);
 
   useEffect(() => {
     if (front && !win.min) {

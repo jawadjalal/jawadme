@@ -6,7 +6,7 @@ import { Desktop, type Boot } from "./Desktop";
 import { getSky } from "./sky";
 
 /** Before the first paint: is it dark over London? The same sum as sun.ts, small enough to sit in the page. */
-const LIGHT = `(function(){var d=document.documentElement,t="auto";try{t=JSON.parse(localStorage.getItem("jawados")||"{}").theme||"auto";if(sessionStorage.getItem("booted"))d.dataset.booted="1"}catch(e){}
+const LIGHT = `(function(){var d=document.documentElement,t="auto";try{t=JSON.parse(localStorage.getItem("jawados")||"{}").theme||"auto";if(sessionStorage.getItem("booted"))d.dataset.booted="0"}catch(e){}
 if(t==="auto"){var n=new Date(),R=Math.PI/180,k=(n-Date.UTC(n.getUTCFullYear(),0,0))/864e5,e=-23.44*Math.cos((k+10)/365*2*Math.PI)*R,l=51.5*R,h=n.getUTCHours()+n.getUTCMinutes()/60;t=Math.asin(Math.sin(l)*Math.sin(e)+Math.cos(l)*Math.cos(e)*Math.cos((h-12)*15*R))/R<-1?"night":"day"}
 d.dataset.light=t})()`;
 

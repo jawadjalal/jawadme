@@ -1,5 +1,6 @@
 "use client";
 
+import { Face } from "../art";
 import { APPS, icon, isApp } from "../registry";
 import { open } from "../store";
 import type { AppProps } from "../Desktop";
@@ -22,7 +23,7 @@ export function About({ win }: AppProps) {
         </>
       ) : (
         <>
-          <img className="inked" src="/ink/m-laptop.webp" alt="" width={150} height={150} />
+          <Face s={120} />
           <h2>jawadOS</h2>
           <p className="dim">Primrose Hill, version 1.0</p>
           <dl>{SPEC.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
