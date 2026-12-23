@@ -10,6 +10,7 @@ import { Dock } from "./Dock";
 import { hand, ui } from "./fonts";
 import { Bird } from "./Bird";
 import { SunGrip } from "./Grip";
+import { Ground } from "./Ground";
 import { Icons, Pen, Sticky } from "./Icons";
 import { MenuBar } from "./MenuBar";
 import { Control, Spotlight } from "./Panels";
@@ -60,7 +61,7 @@ class Safe extends Component<{ children: ReactNode }, { bad: boolean }> {
 export const Inside = memo(function Inside({ win, booking, phone }: AppProps) {
   const View = VIEWS[win.app];
   return <Safe><View win={win} booking={booking} phone={phone} /></Safe>;
-}, (a, b) => a.win.app === b.win.app && a.win.arg === b.win.arg && a.win.pic === b.win.pic && a.win.id === b.win.id && a.booking === b.booking && a.phone === b.phone);
+}, (a, b) => a.win.app === b.win.app && a.win.arg === b.win.arg && a.win.ask === b.win.ask && a.win.pic === b.win.pic && a.win.id === b.win.id && a.booking === b.booking && a.phone === b.phone);
 /** A finger or a pointer on an icon is already asking for the program behind it. */
 const warm = (e: React.PointerEvent) => {
   const a = (e.target as HTMLElement).closest?.<HTMLElement>("[data-app]")?.dataset.app as AppId | undefined, f = a && { ...LOAD, ...BIG, reader: LOAD.notes }[a];
@@ -68,7 +69,7 @@ const warm = (e: React.PointerEvent) => {
 };
 
 /** The window an address opens on. The server draws it for a 1440 by 900 screen, and the browser puts it right. */
-const first = (b: Boot, v?: { w: number; h: number }): Win[] => [{ id: "boot", app: b.app, arg: b.arg, pic: b.pic, title: b.app === "preview" ? fileById(b.arg)?.name ?? b.pic?.name : undefined, ...place(b.app, 0, v), z: 5 }];
+const first = (b: Boot, v?: { w: number; h: number }): Win[] => [{ id: "boot", app: b.app, arg: b.arg, pic: b.pic, title: b.app === "preview" ? fileById(b.arg)?.name ?? b.pic?.name : undefined, ...place(b.app, 0, v, b.arg, b.pic), z: 5 }];
 const pathOf = (w?: Win) => (!w ? "/" : w.app === "preview" ? `/w/${w.arg}` : w.app === "notes" && w.arg === "ambitious" ? "/ambitious" : APPS[w.app].path ?? "/");
 
 /** Everything that depends on the time over London. */
@@ -114,7 +115,7 @@ function spread(wins: Win[]) {
 
 export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; sky: Sky }) {
   const phone = usePhone();
-  const [ready, setReady] = useState(false), [start] = useState(() => first(boot, { w: 1440, h: 900 }));
+  const [tidy, setTidy] = useState(0), [ready, setReady] = useState(false), [start] = useState(() => first(boot, { w: 1440, h: 900 }));
   const live = useOS((s) => s.wins), front = useOS((s) => s.front), panel = useOS((s) => s.panel), mission = useOS((s) => s.mission), asleep = useOS((s) => s.asleep), pen = useOS((s) => s.pen);
   const s = useSky(sky), night = useNight(s.dark, s.ready), wins = ready ? live : start;
 
@@ -172,8 +173,9 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
       <div className="lens">
       <Pen />
       <main className="desk">
+        <Ground night={night} tidy={() => setTidy((n) => n + 1)} />
         <SunGrip hour={s.hour} ahead={s.ahead} night={night} />
-        <Icons />
+        <Icons key={tidy} />
         <Sticky />
         {ready ? <Bird /> : null}
         <div id="ghost" aria-hidden="true" />

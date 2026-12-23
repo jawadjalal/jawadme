@@ -6,8 +6,9 @@
 import { useSyncExternalStore } from "react";
 import { fitDock, fitScale, fitWindow } from "./fit";
 import { APPS, type AppId } from "./registry";
+import { shape } from "./shape";
 
-export type Win = { id: string; app: AppId; arg?: string; title?: string; x: number; y: number; w: number; h: number; z: number; min?: boolean; full?: Box; snap?: Snap; own?: boolean; step?: number; closing?: boolean; from?: Box; face?: Box; pic?: Pic };
+export type Win = { id: string; app: AppId; arg?: string; /** goes up each time something asks for this window, so asking twice for the same page works twice */ ask?: number; title?: string; x: number; y: number; w: number; h: number; z: number; min?: boolean; full?: Box; snap?: Snap; own?: boolean; step?: number; closing?: boolean; from?: Box; face?: Box; pic?: Pic };
 /** A picture that only has an address: older work, sent down by the server with the page. */
 export type Pic = { name: string; line: string; alt: string; src: string; w: number; h: number };
 export type Box = { x: number; y: number; w: number; h: number };
@@ -78,7 +79,7 @@ export const rect = (el: Element): Box => { const k = scale(), r = el.getBoundin
 
 /** The dock's icon size on this screen. */
 export const dockSize = (want = state.dock, v = view()) => fitDock(want, v);
-export const place = (app: AppId, count: number, v = view()): Box => fitWindow(APPS[app], count, v, dockSize(state.dock, v));
+export const place = (app: AppId, count: number, v = view(), arg?: string, pic?: Pic): Box => fitWindow(shape(app, arg, pic), count, v, dockSize(state.dock, v));
 
 export function snapped(s: Snap): Box {
   const v = view(), h = v.h - BAR - dockSize() - 38, half = (v.w - 24) / 2;
@@ -89,7 +90,7 @@ export function refit() {
   const v = view(), foot = dockSize() + 26;
   set({ wins: state.wins.map((w) => {
     if (w.snap) return { ...w, ...snapped(w.snap) };
-    if (!w.own) return { ...w, ...place(w.app, w.step ?? 0) };
+    if (!w.own) return { ...w, ...place(w.app, w.step ?? 0, v, w.arg, w.pic) };
     const W = Math.min(w.w, v.w - 16), H = Math.min(w.h, v.h - BAR - foot - 8);
     return { ...w, w: W, h: H, x: Math.max(80 - W, Math.min(w.x, v.w - 80)), y: Math.max(BAR, Math.min(w.y, v.h - 80)) };
   }) });
@@ -100,11 +101,11 @@ const same = (w: Win, app: AppId, arg?: string) => w.app === app && !w.closing &
 export function open(app: AppId, arg?: string, title?: string) {
   const had = state.wins.find((w) => same(w, app, arg));
   if (had) {
-    if (arg !== undefined && had.arg !== arg) state = { ...state, wins: state.wins.map((w) => (w === had ? { ...w, arg } : w)) };
+    if (arg !== undefined) set({ wins: state.wins.map((w) => (w === had ? { ...w, arg, ask: (w.ask ?? 0) + 1 } : w)) });
     return focus(had.id);
   }
   const step = state.wins.filter((w) => w.app !== "alert").length;
-  const win: Win = { id: `${app}-${++n}`, app, arg, title, step, ...place(app, step), z: ++z };
+  const win: Win = { id: `${app}-${++n}`, app, arg, title, step, ...place(app, step, undefined, arg), z: ++z };
   // the question on the way in goes away once something else is wanted
   set({ wins: [...state.wins.filter((w) => w.app !== "alert"), win], front: win.id, panel: null, launching: app });
   setTimeout(() => state.launching === app && set({ launching: null }), 700);

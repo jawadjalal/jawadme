@@ -5,7 +5,7 @@ import { track } from "@/lib/track";
 import { Glyph, Pigeon } from "./art";
 import { EMAIL } from "./content";
 import { APPS, DOCK, type AppId } from "./registry";
-import { close, get, minimise, open, quit, set, useOS, zoom } from "./store";
+import { close, focus, get, minimise, open, quit, set, useOS, zoom } from "./store";
 
 type Item = { t: string; k?: string; on?: () => void; off?: boolean; tick?: boolean } | "-";
 type Menu = { id: string; label: React.ReactNode; name?: string; items: Item[] };
@@ -45,7 +45,7 @@ function useMenus(): Menu[] {
       id: "window", label: "Window",
       items: [
         { t: "Minimise", off: !id, on: () => id && minimise(id) }, { t: "Zoom", off: !id || APPS[app].fixed, on: () => id && zoom(id) }, { t: "Show All Windows", k: "⌃↑", off: !shown.length, on: () => set({ mission: true }) },
-        ...(shown.length ? (["-"] as Item[]) : []), ...shown.map((w): Item => ({ t: w.title ?? APPS[w.app].name, tick: w.id === id, on: () => open(w.app, w.arg) })),
+        ...(shown.length ? (["-"] as Item[]) : []), ...shown.map((w): Item => ({ t: w.title ?? APPS[w.app].name, tick: w.id === id, on: () => focus(w.id) })),
       ],
     },
     { id: "help", label: "Help", items: [{ t: "Search", k: "⌘K", on: () => set({ panel: "spotlight" }) }, { t: "Ask Jawad…", on: go("messages") }, { t: "Email Jawad…", on: () => { location.href = `mailto:${EMAIL}`; } }] },

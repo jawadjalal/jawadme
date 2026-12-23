@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FILES, JOBS, SITE_LIST, TOOLS } from "../content";
+import { Logo } from "../Logo";
 import { APPS, isApp, type AppId } from "../registry";
 import { close, get, open, set } from "../store";
 import type { AppProps } from "../Desktop";
@@ -69,7 +70,7 @@ export function Terminal({ win }: AppProps) {
     <div className="col term" onClick={() => { if (!getSelection()?.toString()) input.current?.focus({ preventScroll: true }); }}>
       <Bar title="Claude Code" />
       <div className="scroll" ref={box} aria-live="polite">
-        <div className="hello"><img src="/os/icons/claude.webp" alt="" width={56} height={56} /><p><b>Welcome to Claude Code</b><br />A drawing of it. Most of this website was built with the real one.</p></div>
+        <div className="hello"><Logo id="claude" s={52} /><p><b>Welcome to Claude Code</b><br />A drawing of it. Most of this website was built with the real one.</p></div>
         {log.map((l, i) => l.q !== undefined ? <p key={i} className="q">{l.q}</p> : <div key={i} className="a">{l.a}</div>)}
         {busy ? <p className="busy"><i />{busy}…</p> : null}
         <form onSubmit={(e) => { e.preventDefault(); run(t); }}>

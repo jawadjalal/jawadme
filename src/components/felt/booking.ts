@@ -2,10 +2,11 @@
 // its length, where it happens, and the next free slots this week. Falls back to the plain link if Cal is down.
 import { BOOK } from "./copy";
 
-export type Booking = { minutes: number; where: "meet" | "video"; slots: { iso: string; day: string; time: string }[] };
+export type Booking = { minutes: number; where: "meet" | "video"; /** how many minutes ahead a call has to be booked */ notice: number; /** the first of each day */ slots: Slot[]; /** the next few, one after another */ soon: Slot[] };
+export type Slot = { iso: string; day: string; time: string };
 
 const [USER, EVENT] = new URL(BOOK).pathname.slice(1).split("/");
-const FALLBACK: Booking = { minutes: 15, where: "video", slots: [] };
+const FALLBACK: Booking = { minutes: 15, where: "video", notice: 120, slots: [], soon: [] };
 
 export async function getBooking(): Promise<Booking> {
   try {
@@ -21,14 +22,12 @@ export async function getBooking(): Promise<Booking> {
     const all: string[] = Object.values((sl?.data ?? {}) as Record<string, { start: string }[]>).flat().map((s) => s.start);
     const day = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/London" });
     const time = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Europe/London" });
+    const said = (iso: string): Slot => ({ iso, day: day.format(new Date(iso)), time: time.format(new Date(iso)).replace(":00", "").replace(" ", "") });
+    const ahead = all.filter((iso) => new Date(iso) > now);
     // one slot per day, the first, so the chips read as days to pick from
     const seen = new Set<string>();
-    const slots = all
-      .filter((iso) => new Date(iso) > now)
-      .filter((iso) => (seen.has(iso.slice(0, 10)) ? false : (seen.add(iso.slice(0, 10)), true)))
-      .slice(0, 4)
-      .map((iso) => ({ iso, day: day.format(new Date(iso)), time: time.format(new Date(iso)).replace(":00", "").replace(" ", "") }));
-    return { minutes: e?.lengthInMinutes ?? 15, where, slots };
+    const slots = ahead.filter((iso) => (seen.has(iso.slice(0, 10)) ? false : (seen.add(iso.slice(0, 10)), true))).slice(0, 4).map(said);
+    return { minutes: e?.lengthInMinutes ?? 15, where, notice: e?.minimumBookingNotice ?? 120, slots, soon: ahead.slice(0, 8).map(said) };
   } catch {
     return FALLBACK;
   }

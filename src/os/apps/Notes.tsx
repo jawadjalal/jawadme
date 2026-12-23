@@ -1,13 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { EMAIL, JOBS, LINKS, TEA } from "../content";
+import { CLIENTS, EMAIL, JOBS, LINKS, SOCIAL, TEA, fileById } from "../content";
+import { Logo } from "../Logo";
 import { open } from "../store";
 import type { AppProps } from "../Desktop";
-import { Bar, Side } from "./ui";
+import { Bar, Side, Strip } from "./ui";
 
 const Ink = ({ n, s = 96 }: { n: string; s?: number }) => <img className="inked" src={`/ink/${n}.webp`} alt="" width={s} height={s} loading="lazy" />;
 const Out = ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to} target="_blank" rel="noopener noreferrer">{children}</a>;
+
+/** A company in the middle of a sentence, with its logo, opening the thing itself. */
+const Co = ({ id }: { id: string }) => { const j = JOBS.find((x) => x.logo === id)!; return <a className="co" href={j.href} target="_blank" rel="noopener noreferrer"><Logo id={id} s={19} />{j.co}</a>; };
 
 type Note = { id: string; name: string; peek: string; body: () => React.ReactNode };
 const NOTES: Note[] = [
@@ -17,29 +21,38 @@ const NOTES: Note[] = [
       <>
         <Ink n="m-sketchbook" s={150} />
         <p>I’m Jawad. I live in London, and I make ads, websites, apps and 3D.</p>
-        <p>I ran a 3D team that made swords and monsters for Roblox games. I redesigned Okara without being asked, and got the internship. I designed MenuFit, which 1.5 million people use to eat out healthy.</p>
+        <p>Right now I’m building <Co id="hypjam" />. Before that I designed <Co id="menufit" />, which 1.5 million people use to eat out healthy, and redesigned <Co id="okara" /> without being asked, which got me the internship.</p>
+        <p>I also built <Co id="ignaru" />, a design tool for coding agents, and ran <Co id="bevel" />, a 3D team that made swords and monsters for Roblox games.</p>
         <p>I still make ads for companies who never asked for one. They’re <button className="u" onClick={() => open("photos")}>all on the wall</button>.</p>
-        <p>Now I’m building <Out to="https://hypjam.com">Hypjam</Out>.</p>
-        <p className="links"><Out to={LINKS.x}>X</Out><Out to={LINKS.github}>GitHub</Out><Out to={LINKS.linkedin}>LinkedIn</Out><Out to={LINKS.instagram}>Instagram</Out><Out to={LINKS.youtube}>YouTube</Out><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+        <Strip ids={["brick-camera", "jam-books", "cosmos-lantern", "posthog-n13-ad1", "site-mercy"]} />
+        <p className="links">{SOCIAL.map(([id, name]) => <a key={id} href={LINKS[id]} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Logo id={id} s={32} /></a>)}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
       </>
     ),
   },
   {
-    id: "jobs", name: "Where I’ve worked", peek: "Hypjam, MenuFit, Okara, Bevel",
+    id: "jobs", name: "Where I’ve worked", peek: "Hypjam, MenuFit, Okara",
     body: () => (
-      <ul className="jobs">
-        {JOBS.map((j) => (
-          <li key={j.co}><Ink n={j.ink} s={74} /><div><h3><Out to={j.href}>{j.co}</Out><small>{j.role}. {j.when}.</small></h3><p>{j.line}</p></div></li>
-        ))}
-      </ul>
+      <>
+        <ul className="jobs">
+          {JOBS.map((j) => { const f = fileById(j.pic); return (
+            <li key={j.co}>
+              <Logo id={j.logo} s={52} />
+              <div><h3><Out to={j.href}>{j.co}</Out><small>{j.role}. {j.when}.</small></h3><p>{j.line}</p></div>
+              {f ? <button className="shot" aria-label={`Open ${f.name}`} onClick={() => open("preview", f.id, f.name)}><img src={f.sm} alt={f.alt} loading="lazy" /></button> : <a className="shot" href={j.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${j.co}`}><img src="/os/okara.webp" alt="Okara’s home page: Meet Okara, the AI CMO" loading="lazy" /></a>}
+            </li>
+          ); })}
+        </ul>
+        <h2>Also worked with</h2>
+        <ul className="clients">{CLIENTS.map((c) => <li key={c.co}><a href={c.href} target="_blank" rel="noopener noreferrer"><Logo id={c.logo} s={36} /><span><b>{c.co}</b><small>{c.what}</small></span></a></li>)}</ul>
+      </>
     ),
   },
   {
     id: "okara", name: "How I got into Okara", peek: "One week, then one day",
     body: () => (
       <>
-        <Ink n="okara" s={150} />
         <ol className="steps"><li>Used their free plan for a week.</li><li>Pulled it apart, rebuilt it my way, and shipped the teardown in a day.</li><li>That was the application.</li></ol>
+        <a className="big-shot" href="https://okara.ai" target="_blank" rel="noopener noreferrer"><img src="/os/okara.webp" alt="Okara’s home page: Meet Okara, the AI CMO" loading="lazy" width={1000} height={525} /></a>
       </>
     ),
   },
@@ -73,14 +86,15 @@ const NOTES: Note[] = [
         <p>London was modelled in Blender, then handed to a small program that draws it one pen stroke at a time. The icons and the edges of the windows came out of the same pen.</p>
         <p>The sun is where the sun is. When it goes down in London, it goes down here.</p>
         <p>It looks like a Mac because I like Macs. Apple had nothing to do with it.</p>
+        <div className="with">{["claude", "blender", "nextdotjs", "react", "vercel"].map((id) => <button key={id} aria-label={`${id === "nextdotjs" ? "Next.js" : id} in the toolbox`} onClick={() => open("tools", id)}><Logo id={id} s={40} /></button>)}</div>
       </>
     ),
   },
 ];
 
 export function Notes({ win }: AppProps) {
-  const [id, setId] = useState(win.arg ?? "hello"), asked = useRef(win.arg);
-  if (asked.current !== win.arg) { asked.current = win.arg; if (win.arg) setId(win.arg); }
+  const [id, setId] = useState(win.arg ?? "hello"), asked = useRef(win.ask);
+  if (asked.current !== win.ask) { asked.current = win.ask; if (win.arg) setId(win.arg); }
   const n = NOTES.find((x) => x.id === id) ?? NOTES[0], Body = n.body;
   return (
     <div className="app notes">

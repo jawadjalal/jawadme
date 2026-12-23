@@ -1,0 +1,16 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bevel">
+  <!-- The nav's mark: the same cube as the favicon with its black ground
+       taken away, so the pill's own glass shows through behind it. -->
+  <!-- die-cut sticker: ink keyline, white border -->
+  <polygon points="100,41 152,71 152,129 100,159 48,129 48,71" fill="#232019" stroke="#232019" stroke-width="34" stroke-linejoin="round"/>
+  <polygon points="100,41 152,71 152,129 100,159 48,129 48,71" fill="#ffffff" stroke="#ffffff" stroke-width="27" stroke-linejoin="round"/>
+  <!-- cube faces -->
+  <polygon points="100,41 152,71 100,101 48,71" fill="#74ecd8"/>
+  <polygon points="48,71 100,101 100,159 48,129" fill="#3fe0c5"/>
+  <polygon points="152,71 152,129 100,159 100,101" fill="#22b49b"/>
+  <!-- cube outline + inner edges -->
+  <g fill="none" stroke="#232019" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="100,41 152,71 152,129 100,159 48,129 48,71"/>
+    <path d="M100,101 48,71 M100,101 152,71 M100,101 100,159"/>
+  </g>
+</svg>

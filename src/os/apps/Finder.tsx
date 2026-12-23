@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Glyph } from "../art";
 import { FILES, FOLDERS, fileById, type File, type Folder } from "../content";
+import { Logo } from "../Logo";
 import { open } from "../store";
 import type { AppProps } from "../Desktop";
 import { Bar, Row, Seg, Side, Tool } from "./ui";
@@ -17,9 +18,9 @@ export const Thumb = ({ f, big }: { f: File; big?: boolean }) => <img src={big ?
 export function Finder({ win, phone }: AppProps) {
   const start = (win.arg as Place) || "all";
   const [road, setRoad] = useState<Place[]>([start]), [at, setAt] = useState(0), [mode, setMode] = useState<Mode>("icons"), [q, setQ] = useState(""), [sel, setSel] = useState<string | null>(null), [look, setLook] = useState(false);
-  const asked = useRef(win.arg), grid = useRef<HTMLDivElement>(null);
+  const asked = useRef(win.ask), grid = useRef<HTMLDivElement>(null);
   const go = (p: Place) => { if (p === road[at]) return; setRoad([...road.slice(0, at + 1), p]); setAt(at + 1); setSel(null); setQ(""); };
-  if (asked.current !== win.arg) { asked.current = win.arg; if (win.arg) go(win.arg as Place); }
+  if (asked.current !== win.ask) { asked.current = win.ask; if (win.arg) go(win.arg as Place); }
 
   const here = road[at];
   const files = useMemo(() => FILES.filter((f) => (here === "all" || f.folder === here) && `${f.name} ${f.line} ${f.alt}`.toLowerCase().includes(q.toLowerCase().trim())), [here, q]);
@@ -31,18 +32,18 @@ export function Finder({ win, phone }: AppProps) {
   };
   const keys = (e: React.KeyboardEvent) => {
     if ((e.target as HTMLElement).tagName === "INPUT") return;
-    const cols = mode === "icons" ? Math.max(1, Math.round((grid.current?.clientWidth ?? 600) / 124)) : 1;
+    const cols = mode === "icons" ? Math.max(1, Math.round((grid.current?.clientWidth ?? 600) / 164)) : 1;
     const to: Record<string, () => void> = { ArrowRight: () => step(1), ArrowLeft: () => step(-1), ArrowDown: () => step(cols), ArrowUp: () => step(-cols), " ": () => f && setLook(!look), Enter: () => f && show(f) };
     if (to[e.key]) { e.preventDefault(); to[e.key](); }
     if (e.key === "Escape" && look) { e.stopPropagation(); setLook(false); }
   };
-  const pick = (x: File) => ({ "data-id": x.id, "aria-pressed": f?.id === x.id, onClick: () => (phone ? show(x) : setSel(x.id)), onDoubleClick: () => show(x) });
+  const pick = (x: File) => ({ "data-id": x.id, "aria-pressed": f?.id === x.id, onClick: () => { setSel(x.id); if (phone || mode === "icons") show(x); }, onDoubleClick: () => { if (mode !== "icons") show(x); } });
   return (
     <div className="app finder" data-keys tabIndex={-1} onKeyDown={keys}>
       <Side label="Places">
         <h3>Jawad’s work</h3>
         <Row on={here === "all"} go={() => go("all")}><Glyph n="grid" />Everything</Row>
-        {FOLDERS.map((x) => <Row key={x.id} on={here === x.id} go={() => go(x.id)}><Glyph n="folder" />{x.name}</Row>)}
+        {FOLDERS.map((x) => <Row key={x.id} on={here === x.id} go={() => go(x.id)}>{x.id === "hypjam" || x.id === "ignaru" ? <Logo id={x.id} s={17} /> : <Glyph n="folder" />}{x.name}</Row>)}
         <h3>Elsewhere</h3>
         <Row on={false} go={() => open("notes", "hello")}><Glyph n="doc" />About me</Row>
         <Row on={false} go={() => open("trash")}><Glyph n="bin" />Trash</Row>
@@ -69,7 +70,7 @@ export function Finder({ win, phone }: AppProps) {
           )}
           {!files.length ? <p className="empty">Nothing called that in here.</p> : null}
         </div>
-        <footer className="foot">{f ? <><b>{f.name}</b><span>{f.line}</span><button className="u" onClick={() => show(f)}>Open</button></> : <span className="tip-keys">Press space on one for a quick look.</span>}</footer>
+        <footer className="foot">{f ? <>{f.logo ? <Logo id={f.logo} s={17} /> : null}<b>{f.name}</b><span>{f.line}</span><button className="u" onClick={() => show(f)}>Open</button></> : <span>{files.length} {files.length === 1 ? "picture" : "pictures"}</span>}</footer>
       </div>
       {look && f ? <button className="quick" aria-label="Close quick look" onClick={() => setLook(false)}><Thumb f={f} big /></button> : null}
     </div>

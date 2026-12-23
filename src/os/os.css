@@ -126,6 +126,7 @@
 
 /* the desktop */
 .desk { position: absolute; inset: 0; }
+.ground { position: absolute; inset: 0; } .menu.right { z-index: 9999; }
 .grip { position: absolute; width: max(84px, calc(6.4vw / var(--k, 1))); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); touch-action: none; cursor: grab; }
 .grip[data-held] { cursor: grabbing; }
 .grip i { position: absolute; left: 50%; top: calc(100% + 16px); transform: translateX(-50%); padding: 2px 10px; border-radius: 7px; background: var(--ink); color: var(--paper); font: 600 14px var(--f); font-variant-numeric: tabular-nums; }
@@ -311,7 +312,7 @@
   .os button, .os a, .os input, .os [role="slider"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .os :is(.grip, .icons button, .pen) { touch-action: none; }
   .mn > button, .extras button { position: relative; } .mn > button::after, .extras button::after { content: ""; position: absolute; inset: -4px 0 -14px; }
-  .menu button { height: 38px; } .seg button { min-height: 32px; } .page .links { gap: 4px 22px; } .page .links a { padding: 8px 0; min-width: 24px; } .tip-keys { display: none; }
+  .menu button { height: 38px; } .seg button { min-height: 32px; } .page .links { gap: 4px 22px; } .page .links a { padding: 8px 0; min-width: 24px; }
   .lights { gap: 13px; } .lt::after { inset: -15px -6.5px; }
   .tb button:not(.btn), .tb .btn { position: relative; } .tb button:not(.btn)::after, .tb .btn::after { content: ""; position: absolute; inset: -9px 0; }
   .edge.e, .edge.w { width: 22px; } .edge.e { right: -16px; } .edge.w { left: -16px; } .edge.s { height: 22px; bottom: -16px; } .edge.n { height: 14px; top: -12px; } .edge:is(.ne, .nw, .se, .sw) { width: 34px; height: 34px; } .edge:is(.se, .ne) { right: -18px; } .edge:is(.sw, .nw) { left: -18px; } .edge:is(.se, .sw) { bottom: -18px; } .edge:is(.ne, .nw) { top: -18px; }
