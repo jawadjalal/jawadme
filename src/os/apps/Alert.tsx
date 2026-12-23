@@ -64,7 +64,7 @@ export function Alert({ win, booking, phone }: AppProps) {
             {no ? <svg className="cross" viewBox="0 0 150 38" preserveAspectRatio="none" fill="none" aria-hidden="true"><path pathLength={1} d="M10 21 138 9 14 27 142 15 20 32 136 23 40 33 128 29" /></svg> : null}
           </button>
         )}
-        <button className="btn pri big" onClick={book} onPointerEnter={() => loadCal()("init", "warm", { origin: "https://cal.com" })}><span>Book a call</span></button>
+        <a className="btn pri big" href="/contact" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); book(); }} onPointerEnter={() => loadCal()("init", "warm", { origin: "https://cal.com" })}><span>Book a call</span></a>
       </div>
       <small>{free ? `Next free ${free}` : "\u00a0"}</small>
     </div>

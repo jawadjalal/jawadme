@@ -12,7 +12,6 @@ import { Bird } from "./Bird";
 import { SunGrip } from "./Grip";
 import { Icons, Pen, Sticky } from "./Icons";
 import { MenuBar } from "./MenuBar";
-import { Opening } from "./Opening";
 import { Control, Spotlight } from "./Panels";
 import { Phone } from "./Phone";
 import { APPS, type AppId } from "./registry";
@@ -20,7 +19,7 @@ import { BAR, focus, get, open, place, restore, set, useOS, view, type Pic, type
 import { clock, isNight, london } from "./sun";
 import { Wallpaper } from "./Wallpaper";
 import { Window } from "./Window";
-import { useMedia } from "./useMedia";
+import { usePhone } from "./useMedia";
 import "./os.css";
 import "./apps.css";
 
@@ -92,7 +91,7 @@ function spread(wins: Win[]) {
 }
 
 export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; sky: Sky }) {
-  const phone = useMedia("(max-width: 760px)");
+  const phone = usePhone();
   const [ready, setReady] = useState(false), [start] = useState(() => first(boot, { w: 1440, h: 900 }));
   const live = useOS((s) => s.wins), front = useOS((s) => s.front), panel = useOS((s) => s.panel), mission = useOS((s) => s.mission), asleep = useOS((s) => s.asleep), pen = useOS((s) => s.pen);
   const s = useSky(sky), night = useNight(s.dark, s.ready), wins = ready ? live : start;
@@ -134,12 +133,15 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
 
   const wake = useCallback(() => set({ asleep: false }), []);
   const cls = `os ${ui.variable} ${hand.variable}`;
-  const cover = <Opening />;
-  if (phone) return <div className={`${cls} is-phone`} data-ready={ready || undefined}><Phone booking={booking} sky={sky} s={s} night={night} />{cover}</div>;
+  // the server sends both, and the stylesheet shows the one that fits until the page knows
+  const hand_ = phone === false ? null : <div key="phone" className={`${cls} is-phone`} data-only={phone === null ? "phone" : undefined} data-ready={ready || undefined}><Phone booking={booking} sky={sky} s={s} night={night} wins={wins} /></div>;
+  if (phone) return <>{hand_}</>;
 
   const open_ = wins.filter((w) => w.app !== "alert" && !w.min && !w.closing), where = mission ? spread(open_) : {};
   return (
-    <div className={cls} data-ready={ready || undefined} data-mission={mission || undefined} data-pen={pen || undefined}>
+    <>
+    {hand_}
+    <div key="desk" className={cls} data-only={phone === null ? "desk" : undefined} data-ready={ready || undefined} data-mission={mission || undefined} data-pen={pen || undefined}>
       <Wallpaper hour={s.hour} ahead={s.ahead} night={night} rain={s.rain} />
       <Pen />
       <main className="desk">
@@ -166,8 +168,8 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
       {panel === "control" ? <Control hour={s.hour} ahead={s.ahead} raining={s.rain} /> : null}
       <Nudge />
       {asleep ? <button className="sleep" aria-label="Wake up" onClick={wake}><Pigeon s={44} /></button> : null}
-      {cover}
     </div>
+    </>
   );
 }
 

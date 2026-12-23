@@ -59,26 +59,31 @@
 
 /* wallpaper */
 .wall { position: absolute; inset: 0; overflow: hidden; contain: strict; }
-.scene { position: absolute; inset: 0; background: url(/os/wall/wide-day-1728.webp) 50% 100% / cover no-repeat; background-image: image-set(url(/os/wall/wide-day-1728.avif) type("image/avif"), url(/os/wall/wide-day-1728.webp) type("image/webp")); }
-:root[data-light="night"] .scene { background-image: image-set(url(/os/wall/wide-night-1728.avif) type("image/avif"), url(/os/wall/wide-night-1728.webp) type("image/webp")); }
-@media (min-width: 1729px), (min-width: 761px) and (min-resolution: 1.4dppx) {
-  .scene { background-image: image-set(url(/os/wall/wide-day-2880.avif) type("image/avif"), url(/os/wall/wide-day-2880.webp) type("image/webp")); }
-  :root[data-light="night"] .scene { background-image: image-set(url(/os/wall/wide-night-2880.avif) type("image/avif"), url(/os/wall/wide-night-2880.webp) type("image/webp")); }
+.scene { position: absolute; inset: 0; background: url(/os/wall/wide-day-2160.webp) 50% 100% / cover no-repeat; background-image: image-set(url(/os/wall/wide-day-1440.avif) type("image/avif"), url(/os/wall/wide-day-2160.webp) type("image/webp")); }
+:root[data-light="night"] .scene { background-image: image-set(url(/os/wall/wide-night-1440.avif) type("image/avif"), url(/os/wall/wide-night-2160.webp) type("image/webp")); }
+/* early.ts asks for the same file by the same rules, before this sheet is here */
+@media (min-width: 1441px), (min-width: 761px) and (min-resolution: 1.4dppx) {
+  .scene { background-image: image-set(url(/os/wall/wide-day-2160.avif) type("image/avif"), url(/os/wall/wide-day-2160.webp) type("image/webp")); }
+  :root[data-light="night"] .scene { background-image: image-set(url(/os/wall/wide-night-2160.avif) type("image/avif"), url(/os/wall/wide-night-2160.webp) type("image/webp")); }
 }
 @media (max-width: 760px) {
-  .scene { background-image: image-set(url(/os/wall/tall-day-1170.avif) type("image/avif"), url(/os/wall/tall-day-1170.webp) type("image/webp")); }
-  :root[data-light="night"] .scene { background-image: image-set(url(/os/wall/tall-night-1170.avif) type("image/avif"), url(/os/wall/tall-night-1170.webp) type("image/webp")); }
+  .scene { background-image: image-set(url(/os/wall/tall-day-900.avif) type("image/avif"), url(/os/wall/tall-day-900.webp) type("image/webp")); }
+  :root[data-light="night"] .scene { background-image: image-set(url(/os/wall/tall-night-900.avif) type("image/avif"), url(/os/wall/tall-night-900.webp) type("image/webp")); }
 }
 .cloud { position: absolute; left: 0; min-width: 120px; background: 0 0 / 100% 100% no-repeat; animation: drift linear infinite; animation-play-state: paused; }
 .wall[data-drift] .cloud { animation-play-state: running; }
-.c0 { aspect-ratio: 1240 / 472; background-image: url(/os/wall/cloud0-day.webp); background-image: image-set(url(/os/wall/cloud0-day.avif) type("image/avif"), url(/os/wall/cloud0-day.webp) type("image/webp")); }
-.c1 { aspect-ratio: 920 / 332; background-image: url(/os/wall/cloud1-day.webp); background-image: image-set(url(/os/wall/cloud1-day.avif) type("image/avif"), url(/os/wall/cloud1-day.webp) type("image/webp")); }
-.c2 { aspect-ratio: 620 / 224; background-image: url(/os/wall/cloud2-day.webp); background-image: image-set(url(/os/wall/cloud2-day.avif) type("image/avif"), url(/os/wall/cloud2-day.webp) type("image/webp")); }
-.c3 { aspect-ratio: 1640 / 432; background-image: url(/os/wall/cloud3-day.webp); background-image: image-set(url(/os/wall/cloud3-day.avif) type("image/avif"), url(/os/wall/cloud3-day.webp) type("image/webp")); }
-:root[data-light="night"] .c0 { background-image: url(/os/wall/cloud0-night.webp); background-image: image-set(url(/os/wall/cloud0-night.avif) type("image/avif"), url(/os/wall/cloud0-night.webp) type("image/webp")); }
-:root[data-light="night"] .c1 { background-image: url(/os/wall/cloud1-night.webp); background-image: image-set(url(/os/wall/cloud1-night.avif) type("image/avif"), url(/os/wall/cloud1-night.webp) type("image/webp")); }
-:root[data-light="night"] .c2 { background-image: url(/os/wall/cloud2-night.webp); background-image: image-set(url(/os/wall/cloud2-night.avif) type("image/avif"), url(/os/wall/cloud2-night.webp) type("image/webp")); }
-:root[data-light="night"] .c3 { background-image: url(/os/wall/cloud3-night.webp); background-image: image-set(url(/os/wall/cloud3-night.avif) type("image/avif"), url(/os/wall/cloud3-night.webp) type("image/webp")); }
+.c0 { aspect-ratio: 1240 / 472; }
+:root[data-late] .c0 { background-image: url(/os/wall/cloud0-day.webp); background-image: image-set(url(/os/wall/cloud0-day.avif) type("image/avif"), url(/os/wall/cloud0-day.webp) type("image/webp")); }
+.c1 { aspect-ratio: 920 / 332; }
+:root[data-late] .c1 { background-image: url(/os/wall/cloud1-day.webp); background-image: image-set(url(/os/wall/cloud1-day.avif) type("image/avif"), url(/os/wall/cloud1-day.webp) type("image/webp")); }
+.c2 { aspect-ratio: 620 / 224; }
+:root[data-late] .c2 { background-image: url(/os/wall/cloud2-day.webp); background-image: image-set(url(/os/wall/cloud2-day.avif) type("image/avif"), url(/os/wall/cloud2-day.webp) type("image/webp")); }
+.c3 { aspect-ratio: 1640 / 432; }
+:root[data-late] .c3 { background-image: url(/os/wall/cloud3-day.webp); background-image: image-set(url(/os/wall/cloud3-day.avif) type("image/avif"), url(/os/wall/cloud3-day.webp) type("image/webp")); }
+:root[data-late][data-light="night"] .c0 { background-image: url(/os/wall/cloud0-night.webp); background-image: image-set(url(/os/wall/cloud0-night.avif) type("image/avif"), url(/os/wall/cloud0-night.webp) type("image/webp")); }
+:root[data-late][data-light="night"] .c1 { background-image: url(/os/wall/cloud1-night.webp); background-image: image-set(url(/os/wall/cloud1-night.avif) type("image/avif"), url(/os/wall/cloud1-night.webp) type("image/webp")); }
+:root[data-late][data-light="night"] .c2 { background-image: url(/os/wall/cloud2-night.webp); background-image: image-set(url(/os/wall/cloud2-night.avif) type("image/avif"), url(/os/wall/cloud2-night.webp) type("image/webp")); }
+:root[data-late][data-light="night"] .c3 { background-image: url(/os/wall/cloud3-night.webp); background-image: image-set(url(/os/wall/cloud3-night.avif) type("image/avif"), url(/os/wall/cloud3-night.webp) type("image/webp")); }
 @keyframes drift { from { transform: translateX(-45vw); } to { transform: translateX(105vw); } }
 .sun { position: absolute; width: max(118px, 9.4vw); transform: translate(-50%, -50%); transition: left .7s cubic-bezier(.3, 1.2, .5, 1), top .7s cubic-bezier(.3, 1.2, .5, 1); } .sun[data-held] { transition: none; }
 .rain { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -264,16 +269,17 @@
 .note-in b { display: block; }
 @keyframes slide { from { transform: translateX(calc(100% + 40px)); } }
 
-/* off and on: a pencil shades London in, then the machine arrives */
-.boot { position: absolute; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+/* off and on: the machine arrives, and a pencil shades London in behind it */
+.boot { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .boot canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--paper); }
 .boot svg { position: absolute; left: -2px; top: -188px; transform: translate(-300px, -300px); }
 .boot[data-done], :root[data-booted="0"] .boot { display: none; }
-:root:not([data-booted]) :is(.bar-top, .status) { translate: 0 -110%; } :root:not([data-booted]) :is(.dock, .pdock) { translate: 0 130%; }
-:root:not([data-booted]) :is(.win, .icons, .pad, .over, .pgrid) { visibility: hidden; }
-:root[data-booted="1"] :is(.bar-top, .status) { transition: translate .5s var(--out); } :root[data-booted="1"] :is(.dock, .pdock) { transition: translate .62s cubic-bezier(.3, 1.25, .5, 1) .08s; }
-:root[data-booted="1"] :is(.icons li, .pgrid li) { animation: land .44s cubic-bezier(.3, 1.4, .5, 1) both; } :root[data-booted="1"] .pad { animation: land .5s cubic-bezier(.3, 1.4, .5, 1) .5s both; }
-:root[data-booted="1"] [data-app-win="alert"] .win-in { animation: land .55s cubic-bezier(.3, 1.35, .5, 1) .34s both; }
+@media (max-width: 760px) { .os[data-only="desk"] { display: none; } }
+@media (min-width: 761px) { .os[data-only="phone"] { display: none; } }
+:root[data-booted="1"] :is(.bar-top, .status) { animation: from-above .5s var(--out) both; } :root[data-booted="1"] :is(.dock, .pdock) { animation: from-below .62s cubic-bezier(.3, 1.25, .5, 1) .04s both; }
+@keyframes from-above { from { translate: 0 -110%; } } @keyframes from-below { from { translate: 0 130%; } }
+:root[data-booted="1"] :is(.icons li, .pgrid li) { animation: land .44s cubic-bezier(.3, 1.4, .5, 1) both; } :root[data-booted="1"] .pad { animation: land .5s cubic-bezier(.3, 1.4, .5, 1) .2s both; }
+:root[data-booted="1"] [data-app-win="alert"] .win-in { animation: land .5s cubic-bezier(.3, 1.35, .5, 1) .06s both; }
 .icons li:nth-child(2) { animation-delay: .04s !important; } .icons li:nth-child(3) { animation-delay: .08s !important; } .icons li:nth-child(4) { animation-delay: .12s !important; } .icons li:nth-child(5) { animation-delay: .1s !important; } .icons li:nth-child(6) { animation-delay: .14s !important; } .icons li:nth-child(7) { animation-delay: .18s !important; } .icons li:nth-child(8) { animation-delay: .22s !important; }
 @keyframes land { from { opacity: 0; transform: translateY(-26px) scale(.93); } }
 .sleep { position: absolute; inset: 0; z-index: 9990; background: #0b0b0b !important; color: #2a2a2a !important; display: grid; place-items: center; animation: fade .5s ease-out; --paper: #0b0b0b; }

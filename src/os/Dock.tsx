@@ -88,7 +88,7 @@ export function Dock({ day }: { day: number }) {
               className="dk" style={{ width: base + GAP }} aria-label={APPS[a].name} onClick={() => press(a)}
             >
               <span className="ic">
-                <img src={a === "trash" && emptied ? "/os/icons/trash-empty.webp" : icon(a)} alt="" draggable={false} width={192} height={192} />
+                <img src={a === "trash" && emptied ? "/os/icons/trash-empty.webp" : icon(a)} alt="" draggable={false} width={192} height={192} fetchPriority="low" />
                 {a === "calendar" ? <b className="date">{day}</b> : null}
               </span>
               <span className="tip">{APPS[a].name}</span>

@@ -42,6 +42,10 @@ const nextConfig = {
       { source: "/work/derelict-depths", destination: "/", permanent: false },
     ];
   },
+  // the desktop's drawings: kept for a day without asking, and used while a newer one is fetched after that
+  async headers() {
+    return ["/os/:path*", "/ink/:path*", "/work/:path*.webp", "/sites/:path*", "/ads/:path*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] }));
+  },
   async rewrites() {
     return [
       { source: "/jobbie", destination: "/jobbie/journey.html" },

@@ -32,7 +32,9 @@ desktop with a different window open, and the address bar follows whichever wind
 - **`store.ts`**: the window manager, one small store. Dragging writes to the DOM and commits here when you let go.
 - **`Dock.tsx`**: the swelling dock. **`genie.ts`**: a window going into it, as ruled paper.
 - **`Wallpaper.tsx`, `sun.ts`**: London, with the sun where it is right now. When it sets there it is night here.
-- **`Opening.tsx`**: the pencil that shades London in, once a visit. **`Grip.tsx`**: the sun, which you can drag down.
+- **`early.ts`, `fit.ts`**: the two scripts that travel in the page. They pick day or night, ask for the wallpaper, put
+  the first window in its place and shade London in, all before React arrives. Nothing on the first screen waits for it.
+- **`Grip.tsx`**: the sun, which you can drag down.
 - **`Phone.tsx`**: the same programs, one at a time, under 760px.
 - **`Os.tsx`**: what the server sends: the free slots from Cal.com and the weather from Open-Meteo, every half hour.
 - **`apps/`**: one file per program.

@@ -22,9 +22,9 @@ const ITEMS: Item[] = [
 /** A folder with three of the things in it sticking out of the top (public/os/peek.webp, a row for each folder). */
 export const Fold = ({ row }: { row: number }) => (
   <span className="fold">
-    <img src="/os/icons/folder.webp" alt="" width={128} height={128} draggable={false} />
+    <img src="/os/icons/folder.webp" alt="" width={128} height={128} fetchPriority="low" draggable={false} />
     {[0, 1, 2].map((c) => <i key={c} style={{ backgroundPosition: `${c * 50}% ${(row / 6) * 100}%` }} />)}
-    <img src="/os/icons/folder.webp" alt="" width={128} height={128} draggable={false} />
+    <img src="/os/icons/folder.webp" alt="" width={128} height={128} fetchPriority="low" draggable={false} />
   </span>
 );
 
@@ -61,7 +61,7 @@ export function Icons() {
             onClick={() => { if (!moved.current) { if (sel === i.id) go(i); else setSel(i.id); } }}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(i); } }}
           >
-            {i.row !== undefined ? <Fold row={i.row} /> : <span className="fold"><img src="/os/icons/paper.webp" alt="" width={128} height={128} draggable={false} /></span>}
+            {i.row !== undefined ? <Fold row={i.row} /> : <span className="fold"><img src="/os/icons/paper.webp" alt="" width={128} height={128} fetchPriority="low" draggable={false} /></span>}
             <span className="nm">{i.name}</span>
           </button>
         </li>

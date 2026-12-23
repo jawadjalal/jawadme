@@ -8,7 +8,7 @@ import { Alert } from "./apps/Alert";
 import { Glyph } from "./art";
 import { appView, type Sky } from "./Desktop";
 import { APPS, icon, type AppId } from "./registry";
-import { close, get, open, set, useOS } from "./store";
+import { close, get, open, set, useOS, type Win } from "./store";
 import { Control } from "./Panels";
 import { Wallpaper } from "./Wallpaper";
 
@@ -19,14 +19,14 @@ type S = { hour: number; ahead: number; day: number; rain: boolean; time: string
 function App({ a, day }: { a: AppId; day: number }) {
   return (
     <button className="pa" onClick={() => open(a)}>
-      <span className="ic"><img src={icon(a)} alt="" width={128} height={128} />{a === "calendar" ? <b className="date">{day}</b> : null}</span>
+      <span className="ic"><img src={icon(a)} alt="" width={128} height={128} fetchPriority="low" />{a === "calendar" ? <b className="date">{day}</b> : null}</span>
       <span>{APPS[a].name}</span>
     </button>
   );
 }
 
-export function Phone({ booking, sky, s, night }: { booking: Booking; sky: Sky; s: S; night: boolean }) {
-  const wins = useOS((x) => x.wins), panel = useOS((x) => x.panel), [off, setOff] = useState(false);
+export function Phone({ booking, sky, s, night, wins }: { booking: Booking; sky: Sky; s: S; night: boolean; wins: Win[] }) {
+  const panel = useOS((x) => x.panel), [off, setOff] = useState(false);
   const alert = wins.find((w) => w.app === "alert" && !w.closing), stack = wins.filter((w) => w.app !== "alert"), top = [...stack].sort((a, b) => b.z - a.z).find((w) => !w.closing);
   const home = () => { setOff(true); setTimeout(() => { set({ wins: get().wins.filter((w) => w.app === "alert"), front: null }); setOff(false); }, 170); };
   return (

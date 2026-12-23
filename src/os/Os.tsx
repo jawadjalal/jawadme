@@ -1,22 +1,29 @@
-// What every address of the desktop sends down: the machine, already showing the right window, with today's weather and
-// the next free slots in it.
+// What every address of the desktop sends down: the machine, already on and showing the right window, with today's weather
+// in it. Two small scripts travel in the page so nothing on the first screen waits for the program itself.
 
 import { getBooking } from "@/components/felt/booking";
 import { Desktop, type Boot } from "./Desktop";
+import { light, pencil } from "./early";
+import { fitDock, fitWindow } from "./fit";
+import { APPS } from "./registry";
 import { getSky } from "./sky";
 
-/** Before the first paint: is it dark over London? The same sum as sun.ts, small enough to sit in the page. */
-const LIGHT = `(function(){var d=document.documentElement,t="auto";try{t=JSON.parse(localStorage.getItem("jawados")||"{}").theme||"auto";if(sessionStorage.getItem("booted"))d.dataset.booted="0"}catch(e){}
-if(t==="auto"){var n=new Date(),R=Math.PI/180,k=(n-Date.UTC(n.getUTCFullYear(),0,0))/864e5,e=-23.44*Math.cos((k+10)/365*2*Math.PI)*R,l=51.5*R,h=n.getUTCHours()+n.getUTCMinutes()/60;t=Math.asin(Math.sin(l)*Math.sin(e)+Math.cos(l)*Math.cos(e)*Math.cos((h-12)*15*R))/R<-1?"night":"day"}
-d.dataset.light=t})()`;
+/** The server draws for a 1440 by 900 screen. This moves its window and its dock to where they belong on this one. */
+const fit = (b: Boot) => {
+  const { w, h, fixed, dx, top } = APPS[b.app];
+  return `(function(D,W){var v={w:innerWidth,h:innerHeight},k=58,q=function(s){return document.querySelector(s)},n=q(".win"),d=q("nav.dock");try{k=JSON.parse(localStorage.getItem("jawados")||"{}").dock||k}catch(e){}k=D(k,v);
+if(n){var b=W(${JSON.stringify({ w, h, fixed, dx, top })},0,v,k);n.style.width=b.w+"px";n.style.height=b.h+"px";n.style.transform="translate3d("+b.x+"px,"+b.y+"px,0)"}
+if(d){var i=d.querySelectorAll(".dk"),r=d.querySelectorAll(".rule").length;k=Math.min(k,Math.floor((v.w-44-15*r)/i.length)-1);d.style.height=k+16+"px";i.forEach(function(e){e.style.width=k+1+"px"})}})(${fitDock},${fitWindow})`;
+};
 
 export async function Os({ boot }: { boot: Boot }) {
   const [booking, sky] = await Promise.all([getBooking(), getSky()]);
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: LIGHT }} />
+      <script dangerouslySetInnerHTML={{ __html: `(${light})()` }} />
       <noscript><style>{".boot{display:none!important}"}</style></noscript>
       <Desktop boot={boot} booking={booking} sky={sky} />
+      <script dangerouslySetInnerHTML={{ __html: `${fit(boot)};(${pencil})()` }} />
     </>
   );
 }
