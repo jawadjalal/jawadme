@@ -22,6 +22,20 @@ export function light() {
   p.href = `/os/wall/${wide ? "wide" : "tall"}-${t}-${wide ? (matchMedia("(min-width: 1441px), (min-width: 761px) and (min-resolution: 1.4dppx)").matches ? 2160 : 1440) : 900}.avif`;
   document.head.append(p);
   const more = (href: string, how: "high" | "low") => { const q = p.cloneNode() as HTMLLinkElement; q.fetchPriority = how; q.href = href; document.head.append(q); };
+  // a press before the program is here is kept, and done as soon as it is
+  let early: HTMLElement | null = null;
+  addEventListener("click", (e) => { if (!d.dataset.live) early = (e.target as HTMLElement).closest?.("button") ?? early; }, true);
+  addEventListener("live", () => { if (early?.isConnected) early.click(); early = null; try { sessionStorage.removeItem("again"); } catch {} }, { once: true });
+  // bad wifi drops files: a picture is asked for again, and if the program itself never arrived the page starts over, once
+  addEventListener("error", (e) => {
+    const t = e.target as HTMLElement;
+    if (t instanceof HTMLImageElement && t.src.startsWith(location.origin) && !t.dataset.again) { t.dataset.again = "1"; setTimeout(() => { t.src = `${t.src.split("?")[0]}?again`; }, 700); }
+    if (t instanceof HTMLScriptElement && t.src.includes("/_next/")) setTimeout(() => {
+      if (d.dataset.live && document.querySelector(".os")) return;
+      try { if (sessionStorage.getItem("again")) return; sessionStorage.setItem("again", "1"); } catch { return; }
+      location.reload();
+    }, 3500);
+  }, true);
   for (const f of ["win", "btn", "ink"]) more(`/os/frames/${f}-${t}.avif`, "high");
   if (d.dataset.booted === "1") more(`/os/wall/${wide ? "wide" : "tall"}-${t}-when.avif`, "low");
 }
