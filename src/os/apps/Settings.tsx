@@ -5,7 +5,7 @@ import { clock, edges, london } from "../sun";
 import type { AppProps } from "../Desktop";
 import { Bar } from "./ui";
 
-const LIGHT: { id: Theme; t: string }[] = [{ id: "day", t: "Day" }, { id: "night", t: "Night" }, { id: "auto", t: "London's" }];
+const LIGHT: { id: Theme; t: string }[] = [{ id: "day", t: "Day" }, { id: "night", t: "Night" }, { id: "auto", t: "London’s" }];
 const Switch = ({ on, go, label }: { on: boolean; go: () => void; label: string }) => <button role="switch" aria-checked={on} aria-label={label} className="onoff" onClick={go}><i /></button>;
 
 export function Settings({ phone }: AppProps) {

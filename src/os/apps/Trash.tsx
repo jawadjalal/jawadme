@@ -8,7 +8,7 @@ import { Bar } from "./ui";
 const BIN = [
   { id: "serif", name: "Serif fonts", say: "Letters with little feet. Never again.", pic: "/os/icons/paper.webp" },
   { id: "last", name: "The last website", say: "It was fine. Fine is what the trash is for.", pic: "/os/old/last.webp", shot: true },
-  { id: "glow", name: "Purple gradient", say: "Every website had one. Mine doesn't now.", pic: "/os/icons/paper.webp" },
+  { id: "glow", name: "Purple gradient", say: "Every website had one. Mine doesn’t now.", pic: "/os/icons/paper.webp" },
   { id: "eyebrow", name: "TINY CAPS", say: "The little words above the big words. Nobody read them.", pic: "/os/icons/paper.webp" },
   { id: "panel", name: "Rounded cards", say: "Cards in cards in cards.", pic: "/os/icons/folder.webp" },
 ];

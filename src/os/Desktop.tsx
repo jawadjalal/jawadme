@@ -190,7 +190,7 @@ function Nudge() {
     <div className="note-in panel" role="status">
       <button onClick={() => { setOn(false); track("book_open", { src: "nudge" }); open("calendar"); }}>
         <Face s={42} small />
-        <span><b>Jawad</b>You&apos;ve been here a minute. What are you building?</span>
+        <span><b>Jawad</b>You’ve been here a minute. What are you building?</span>
       </button>
     </div>
   );

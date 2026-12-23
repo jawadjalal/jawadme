@@ -15,7 +15,7 @@ type Mate = { id: "claude" | "ignaru" | "capy"; name: string; ink: string; rows:
 /** Who is in the file, the colour of their pointer, what they lay out and what they say when it is done. */
 const MATES: Mate[] = [
   { id: "claude", name: "Claude", ink: "#C4623F", rows: ["outpace-board", "boat-hire", "brick-works", "wonder-ships", "spreadjam-c4"], say: "One pixel left." },
-  { id: "ignaru", name: "Ignaru", ink: "#7A5AE0", rows: ["jam-books", "fishaudio-board", "ignaru-canvas-ads", "posthog-n13-ad1", "brick-camera"], say: "Put it back." },
+  { id: "ignaru", name: "Ignaru", ink: "#7A5AE0", rows: ["jam-books", "fishaudio-board", "ignaru-wall", "posthog-n13-ad1", "brick-camera"], say: "Put it back." },
   { id: "capy", name: "Capy", ink: "#2F55E6", rows: ["capyhack-blue-one-eighty", "capyhack-homescreen-empty-slot", "mastra-lightning", "logo-bevel-stack", "rainbrand-press"], say: "Merged." },
 ];
 const LOGO = {
@@ -24,26 +24,28 @@ const LOGO = {
 };
 const Logo = ({ id, s }: { id: Mate["id"]; s: number }) => id === "ignaru" ? <img src="/os/flower.webp" alt="" width={s} height={s} /> : <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={LOGO[id]} /></svg>;
 
-const W = 420, GAP = 70, COLS = 5, TOP = 480;
+const W = 420, GAP = 70;
 /** Columns of frames under the title. Wide ones take two. */
-const BOARD: Frame[] = (() => {
+const board = (COLS: number, TOP: number) => {
   const cols = Array<number>(COLS).fill(TOP);
-  return Array.from({ length: 5 }, (_, r) => MATES.map((m) => m.rows[r])).flat().flatMap((id) => {
+  const frames: Frame[] = Array.from({ length: 5 }, (_, r) => MATES.map((m) => m.rows[r])).flat().flatMap((id) => {
     const f = fileById(id);
     if (!f) return [];
     const span = f.w > f.h * 1.2 ? 2 : 1;
     let c = 0, best = Infinity;
     for (let i = 0; i <= COLS - span; i++) { const y = Math.max(...cols.slice(i, i + span)); if (y < best) { best = y; c = i; } }
     const w = span * W + (span - 1) * GAP, h = Math.round((w * f.h) / f.w);
-    for (let i = c; i < c + span; i++) cols[i] = best + h + GAP + 24;
+    for (let i = c; i < c + span; i++) cols[i] = best + h + GAP + (COLS > 3 ? 24 : 0);
     return [{ id, name: f.name, src: f.src, x: c * (W + GAP), y: best, w, h }];
   });
-})();
-const ALL = { w: COLS * W + (COLS - 1) * GAP, h: Math.max(...BOARD.map((f) => f.y + f.h)) };
+  return { frames, w: COLS * W + (COLS - 1) * GAP, h: Math.max(...frames.map((f) => f.y + f.h)) };
+};
+const DESK = board(5, 480), HAND = board(3, 330);
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2);
 
 export default function Figma({ phone }: AppProps) {
-  const [frames, setFrames] = useState(BOARD), [done, setDone] = useState<ReadonlySet<string>>(new Set()), [sel, setSel] = useState<string | null>(null), [pct, setPct] = useState(30), [after, setAfter] = useState<Mate["id"] | null>(null), [said, setSaid] = useState<Mate["id"] | null>(null);
+  const ALL = phone ? HAND : DESK;
+  const [frames, setFrames] = useState(ALL.frames), [done, setDone] = useState<ReadonlySet<string>>(new Set()), [sel, setSel] = useState<string | null>(null), [pct, setPct] = useState(30), [after, setAfter] = useState<Mate["id"] | null>(null), [said, setSaid] = useState<Mate["id"] | null>(null);
   const box = useRef<HTMLDivElement>(null), layer = useRef<HTMLDivElement>(null), cam = useRef({ x: 60, y: 70, k: 0.3 });
   const hands = useRef<Record<string, HTMLDivElement | null>>({}), marks = useRef<Record<string, HTMLElement | null>>({}), chase = useRef<Mate["id"] | null>(null), where = useRef(frames);
   useEffect(() => { where.current = frames; }, [frames]);
@@ -64,7 +66,7 @@ export default function Figma({ phone }: AppProps) {
     setAfter(null);
     cam.current = { k, x: (w - ALL.w * k) / 2, y: phone ? 26 : 38 };
     paint();
-  }, [paint, phone]);
+  }, [paint, phone, ALL]);
 
   useEffect(() => {
     fit();
@@ -82,26 +84,32 @@ export default function Figma({ phone }: AppProps) {
 
   // the three of them at work
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setDone(new Set(BOARD.map((f) => f.id))); return; }
-    type Job = { t: number; ms: number; from: [number, number]; to: [number, number]; frame?: Frame; draw?: boolean; nudge?: number };
-    const all = MATES.map((m, i) => ({ m, x: ALL.w * (0.2 + i * 0.3), y: ALL.h * 0.62, row: 0, wait: 350 + i * 330, job: null as Job | null, turns: 0 }));
-    let raf = 0, last = 0;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setDone(new Set(ALL.frames.map((f) => f.id))); return; }
+    type Job = { t: number; ms: number; from: [number, number]; to: [number, number]; frame?: Frame; draw?: boolean; push?: { id: string; x: number; by: number } };
+    const all = MATES.map((m, i) => ({ m, x: ALL.w * (0.2 + i * 0.3), y: ALL.h * 0.62, row: 0, wait: 350 + i * 330, job: null as Job | null }));
+    let raf = 0, last = 0, turn = 0, rest = 900, quiet = 0;
     const put = (a: (typeof all)[number]) => { const el = hands.current[a.m.id]; if (el) el.style.transform = `translate(${a.x}px,${a.y}px) scale(var(--k))`; };
     const next = (a: (typeof all)[number]) => {
-      const id = a.m.rows[a.row], f = where.current.find((q) => q.id === id);
-      if (f) { a.job = { t: 0, ms: Math.min(640, 260 + Math.hypot(f.x - a.x, f.y - a.y) * 0.24), from: [a.x, a.y], to: [f.x, f.y], frame: f }; return; }
-      // nothing left to lay out, so they fiddle with it, like anyone would
-      const any = where.current[(a.turns * 7 + a.m.name.length * 3) % where.current.length], tx = any.x + any.w * 0.62, ty = any.y + any.h * 0.55;
-      a.job = { t: 0, ms: 900, from: [a.x, a.y], to: [tx, ty], nudge: 1 };
-      a.turns++;
+      const f = where.current.find((q) => q.id === a.m.rows[a.row]);
+      if (f) a.job = { t: 0, ms: Math.min(640, 260 + Math.hypot(f.x - a.x, f.y - a.y) * 0.24), from: [a.x, a.y], to: [f.x, f.y], frame: f };
+      else a.row++;
+    };
+    // nothing left to lay out, so Claude moves something, Ignaru moves it back and Capy merges it
+    const fiddle = () => {
+      const f = where.current[Math.floor(turn / 3) % 4], who = turn % 3, a = all[who], x = f.x + f.w * (0.5 + who * 0.12), y = f.y + f.h * (0.4 + who * 0.16);
+      a.job = { t: 0, ms: 800, from: [a.x, a.y], to: [x, y], push: { id: f.id, x: f.x, by: [-26, 26, 0][who] } };
+      turn++;
     };
     const tick = (now: number) => {
       const dt = Math.min(50, now - (last || now));
       last = now;
-      if (box.current && !box.current.closest("[inert]")) for (const a of all) {
+      const awake = box.current && !box.current.closest("[inert]");
+      if (awake && all.every((a) => !a.job && a.row >= a.m.rows.length) && (rest -= dt) < 0) { rest = turn % 3 === 2 ? 5200 : 700; fiddle(); }
+      if (awake) for (const a of all) {
         if (a.wait > 0) { a.wait -= dt; continue; }
-        if (!a.job) next(a);
-        const j = a.job!, mark = marks.current[a.m.id];
+        if (!a.job && a.row < a.m.rows.length) next(a);
+        const j = a.job, mark = marks.current[a.m.id];
+        if (!j) continue;
         j.t = Math.min(1, j.t + dt / j.ms);
         const e = ease(j.t), bow = j.draw ? 0 : Math.sin(j.t * Math.PI) * Math.min(90, Math.hypot(j.to[0] - j.from[0], j.to[1] - j.from[1]) * 0.09);
         a.x = j.from[0] + (j.to[0] - j.from[0]) * e; a.y = j.from[1] + (j.to[1] - j.from[1]) * e - bow;
@@ -110,7 +118,13 @@ export default function Figma({ phone }: AppProps) {
         if (j.t < 1) continue;
         if (j.frame && !j.draw) a.job = { t: 0, ms: 480, from: j.to, to: [j.frame.x + j.frame.w, j.frame.y + j.frame.h], frame: j.frame, draw: true };
         else if (j.frame) { const id = j.frame.id; setDone((d) => new Set(d).add(id)); if (mark) mark.style.opacity = "0"; a.row++; a.job = null; a.wait = 160; }
-        else { a.job = null; a.wait = 2600 + a.m.name.length * 260; setSaid(a.m.id); setTimeout(() => setSaid((s) => (s === a.m.id ? null : s)), 1900); }
+        else {
+          const p = j.push!;
+          a.job = null;
+          setSaid(a.m.id); clearTimeout(quiet); quiet = window.setTimeout(() => setSaid(null), 2200);
+          // unless you moved it in the meantime
+          if (p.by) { setFrames((fs) => fs.map((f) => (f.id === p.id && f.x === p.x ? { ...f, x: f.x + p.by } : f))); a.x += p.by; put(a); }
+        }
       }
       const who = all.find((a) => a.m.id === chase.current);
       if (who && box.current) {
@@ -122,8 +136,8 @@ export default function Figma({ phone }: AppProps) {
     };
     all.forEach(put);
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [paint]);
+    return () => { cancelAnimationFrame(raf); clearTimeout(quiet); };
+  }, [paint, ALL]);
 
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const down = (e: React.PointerEvent) => {
@@ -155,7 +169,7 @@ export default function Figma({ phone }: AppProps) {
       </>} />
       <div className="canvas" ref={box} onPointerDown={down} style={mate ? ({ "--m": mate.ink } as React.CSSProperties) : undefined} data-after={mate ? "" : undefined}>
         <div className="layer" ref={layer}>
-          <h2 className="shout" style={{ width: ALL.w }}>I don&apos;t use this any more.<br />I&apos;m agent native.</h2>
+          <h2 className="shout" style={{ width: ALL.w }}>I don’t use this any more.<br />I’m agent native.</h2>
           {frames.map((f) => (
             <div key={f.id} data-f={f.id} data-sel={f.id === sel || undefined} data-done={done.has(f.id) || undefined} className="frame" style={{ left: f.x, top: f.y, width: f.w, height: f.h }} onDoubleClick={() => open("preview", f.id, f.name)}>
               <span>{f.name}</span>{done.has(f.id) ? <img src={f.src} alt={f.name} draggable={false} /> : null}

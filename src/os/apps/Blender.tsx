@@ -98,7 +98,7 @@ export default function Blender(_: AppProps) {
     <div className="col blender" data-keys tabIndex={-1} onKeyDown={(e) => { if (name === "Cube" && /^(x|delete|backspace)$/i.test(e.key)) del(); }}>
       <Bar title="Blender" />
       <div className="view" ref={box} tabIndex={0} aria-label={`${name ?? "Nothing"}, in ink. Drag to turn it.`}>
-        {bad ? <p className="empty">Your browser can&apos;t do 3D, so picture a cube.</p> : null}
+        {bad ? <p className="empty">Your browser can’t do 3D, so picture a cube.</p> : null}
         {!name ? <p className="said">Everyone deletes the cube.</p> : null}
       </div>
       <footer className="cap">

@@ -78,7 +78,7 @@ export default function Booth(_: AppProps) {
       <div className="plate">
         <canvas ref={out} width={W} height={H} hidden={!on} aria-label="You, in ink" />
         <video ref={video} playsInline muted hidden />
-        {on ? null : <div><img className="inked" src="/ink/m-pigeon.webp" alt="" width={150} height={150} /><h2>{mode === "no" ? "No camera here." : "See yourself in ink"}</h2><p>{mode === "no" ? "Use a picture instead." : "It's drawn on your machine and never leaves it."}</p></div>}
+        {on ? null : <div><img className="inked" src="/ink/m-pigeon.webp" alt="" width={150} height={150} /><h2>{mode === "no" ? "No camera here." : "See yourself in ink"}</h2><p>{mode === "no" ? "Use a picture instead." : "It’s drawn on your machine and never leaves it."}</p></div>}
       </div>
       <footer className="cap">
         <label className="btn">Use a picture<input type="file" accept="image/*" className="sr" onChange={(e) => still(e.target.files?.[0])} /></label>

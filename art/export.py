@@ -12,7 +12,10 @@ for f in sorted(wall.glob("*.png")):
     else: a.save(out / "wall" / f"{f.stem}.webp", quality=70, method=6)
 for f in sorted(ic.glob("*.png")):
     # a rim of paper round every icon: nothing on white, and the edge of a black tile at night
-    a = Image.open(f).convert("RGBA").resize((384, 384), Image.LANCZOS)
-    rim = a.getchannel("A").filter(ImageFilter.GaussianBlur(5)).point(lambda v: max(0, min(255, (v - 14) * 9)))
+    a = Image.open(f).convert("RGBA").resize((256, 256), Image.LANCZOS)
+    rim = a.getchannel("A").filter(ImageFilter.GaussianBlur(3.4)).point(lambda v: max(0, min(255, (v - 14) * 9)))
     b = Image.new("RGBA", a.size, (255, 255, 255, 0)); b.paste((255, 255, 255, 255), (0, 0), rim)
     Image.alpha_composite(b, a).save(out / "icons" / f"{f.stem}.webp", quality=82, method=6)
+# the copies most browsers get, at about half the weight; the .webp stays for the ones that can't read them
+for f in [*(out / "wall").glob("*.webp"), *(out / "frames").glob("*.webp")]:
+    Image.open(f).convert("RGBA").save(f.with_suffix(".avif"), quality=60, speed=3)

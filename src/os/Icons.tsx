@@ -75,8 +75,8 @@ const SLIPS: Slip[] = [
   { t: "Everything on here works.", act: "Draw on it", go: () => set({ pen: true }) },
   { t: "Drag the sun down behind London." },
   { t: "The pigeon is not a bug." },
-  { t: "It's quicker with \u2318K.", act: "Try it", go: () => set({ panel: "spotlight" }) },
-  { t: "That's the last note. What are you building?", act: "Book a call", go: () => { track("book_open", { src: "note" }); open("calendar"); } },
+  { t: "It’s quicker with \u2318K.", act: "Try it", go: () => set({ panel: "spotlight" }) },
+  { t: "That’s the last note. What are you building?", act: "Book a call", go: () => { track("book_open", { src: "note" }); open("calendar"); } },
 ];
 
 /** A pad of notes. Take hold of it and it swings; pull the corner and the top one goes in the bin. */

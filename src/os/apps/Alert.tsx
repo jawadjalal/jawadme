@@ -54,13 +54,13 @@ export function Alert({ win, booking, phone }: AppProps) {
       {no === "yes" ? <h1>Fair. Have a look round first.</h1> : (
         <>
           <h1>“Jawad” would like to access your ambition.</h1>
-          <p>Jawad designs and builds things in London, and wants 15 minutes to hear what you&apos;re building.</p>
+          <p>Jawad designs and builds things in London, and wants 15 minutes to hear what you’re building.</p>
         </>
       )}
       <div>
         {no === "yes" ? <button className="btn big" onClick={() => close(win.id)}>Look round</button> : (
           <button className="btn big" onClick={refuse} data-off={no || undefined}>
-            <span>Don&apos;t Allow</span>
+            <span>Don’t Allow</span>
             {no ? <svg className="cross" viewBox="0 0 150 38" preserveAspectRatio="none" fill="none" aria-hidden="true"><path pathLength={1} d="M10 21 138 9 14 27 142 15 20 32 136 23 40 33 128 29" /></svg> : null}
           </button>
         )}

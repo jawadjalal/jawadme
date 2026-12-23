@@ -17,6 +17,9 @@ desktop with a different window open, and the address bar follows whichever wind
 | You want to change | Edit |
 |---|---|
 | The words, the tools, the sites, the jobs | `src/os/content.ts` |
+| What is in each folder on the desktop | `FILES` and `FOLDERS` in `src/os/content.ts` |
+| The sticky notes | `SLIPS` in `src/os/Icons.tsx` |
+| What the agents lay out in Figma | `MATES` in `src/os/apps/Figma.tsx` |
 | The notes about me | `src/os/apps/Notes.tsx` |
 | What Messages can answer | `ANSWERS` in `src/os/apps/Messages.tsx` |
 | The dock, and how big each window opens | `src/os/registry.ts` |
@@ -29,6 +32,7 @@ desktop with a different window open, and the address bar follows whichever wind
 - **`store.ts`**: the window manager, one small store. Dragging writes to the DOM and commits here when you let go.
 - **`Dock.tsx`**: the swelling dock. **`genie.ts`**: a window going into it, as ruled paper.
 - **`Wallpaper.tsx`, `sun.ts`**: London, with the sun where it is right now. When it sets there it is night here.
+- **`Opening.tsx`**: the pencil that shades London in, once a visit. **`Grip.tsx`**: the sun, which you can drag down.
 - **`Phone.tsx`**: the same programs, one at a time, under 760px.
 - **`Os.tsx`**: what the server sends: the free slots from Cal.com and the weather from Open-Meteo, every half hour.
 - **`apps/`**: one file per program.
@@ -36,9 +40,11 @@ desktop with a different window open, and the address bar follows whichever wind
 ## Redrawing it (`art`)
 
 `art/wallpaper` models London in Blender and draws it with a pen engine, `art/icons` does the icons and `art/chrome` the
-window edges. `art/export.py` writes the files the site serves. `art/og.cjs` takes the share pictures.
+window edges. `art/export.py` writes the files the site serves, `art/peek.py` what sticks out of the folders. `art/og.cjs` takes the share pictures.
 They need Python with `bpy`, `numba`, `opencv-python-headless`, `scipy`, `shapely` and `pillow`.
 
 ## House style
+
+[`docs/taste.md`](docs/taste.md) is the list to check a screen against.
 
 No em dashes. A comma, a full stop or a colon does the job.

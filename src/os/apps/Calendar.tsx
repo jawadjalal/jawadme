@@ -82,7 +82,7 @@ export function Calendar({ booking, win }: AppProps) {
     return () => clearInterval(t);
   }, [b, s, front]);
 
-  const words = [b.trim() && `I'm building ${b.trim()}`, s.trim() && `I'm stuck on ${s.trim()}`].filter(Boolean).join(" and ");
+  const words = [b.trim() && `I’m building ${b.trim()}`, s.trim() && `I’m stuck on ${s.trim()}`].filter(Boolean).join(" and ");
   const notes = words ? `${words}.` : "", href = `${BOOK}${notes ? `?notes=${encodeURIComponent(notes)}` : ""}`;
 
   // the window has finished growing before a whole other website is asked to start inside it
@@ -107,11 +107,12 @@ export function Calendar({ booking, win }: AppProps) {
   return (
     <div className="col cal">
       <Bar />
+      <span className="grab" data-drag />
       <div className="scroll split">
         <div className="ask">
           <Face s={76} />
           <h2>15 minutes with Jawad</h2>
-          <p className="say-it">I&apos;m building <Blank label="What you're building" hint={EXAMPLES[n][0]} value={b} set={setB} /> and I&apos;m stuck on <Blank label="Where it's stuck" hint={EXAMPLES[n][1]} value={s} set={setS} /></p>
+          <p className="say-it">I’m building <Blank label="What you’re building" hint={EXAMPLES[n][0]} value={b} set={setB} /> and I’m stuck on <Blank label="Where it’s stuck" hint={EXAMPLES[n][1]} value={s} set={setS} /></p>
           <p className="dim">{free ? `Free, on video. Next one is ${free}.` : "Free, and on video."}</p>
           <a className="fall" href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackBooking("book_open", "calendar-link")}>Open on Cal.com</a>
         </div>

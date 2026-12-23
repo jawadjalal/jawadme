@@ -14,19 +14,19 @@ const book = { t: "Pick a time", on: () => open("calendar") };
 /** Everything the drawing of me can say. Facts only, and it says so when it has none. */
 const ANSWERS: { ask?: string; if: RegExp; say: Msg[] }[] = [
   { ask: "What are you building?", if: /build|hypjam|working on|now|startup|company/i, say: [{ t: "Hypjam. I design it and I build it." }, { t: "Your turn. What are you building?" }] },
-  { ask: "Can I hire you?", if: /hire|freelanc|avail|rate|price|cost|much|work (with|together)|project|job/i, say: [{ t: "Tell me what it is first." }, { t: "15 minutes on video. If I'm no use, you'll know by the end of it.", go: book }] },
+  { ask: "Can I hire you?", if: /hire|freelanc|avail|rate|price|cost|much|work (with|together)|project|job/i, say: [{ t: "Tell me what it is first." }, { t: "15 minutes on video. If I’m no use, you’ll know by the end of it.", go: book }] },
   { ask: "How did you get into Okara?", if: /okara|intern/i, say: [{ t: "Used the free plan for a week. Built and shipped a teardown of it in a day." }, { t: "That was the application." }] },
-  { ask: "What do you use?", if: /tool|use|stack|software|figma|blender|claude/i, say: [{ t: "Agents. Claude Code, Ignaru and Capy, plus Blender when it needs a sword." }, { t: "The whole lot's in here.", go: { t: "Open the toolbox", on: () => open("tools") } }] },
+  { ask: "What do you use?", if: /tool|use|stack|software|figma|blender|claude/i, say: [{ t: "Agents. Claude Code, Ignaru and Capy, plus Blender when it needs a sword." }, { t: "The whole lot’s in here.", go: { t: "Open the toolbox", on: () => open("tools") } }] },
   { if: /call|meet|book|talk|chat|time|zoom|calendar/i, say: [{ t: "Good. Shortest route:", go: book }] },
   { if: /email|contact|reach|dm/i, say: [{ t: EMAIL, go: { t: "Write to me", on: () => { location.href = `mailto:${EMAIL}`; } } }] },
   { if: /menufit|app|ios|android/i, say: [{ t: "I designed the MenuFit screens. 1.5 million people eat out healthy with it.", go: { t: "See them", on: () => open("compass", "menufit") } }] },
   { if: /3d|sword|roblox|bevel|monster/i, say: [{ t: "I ran a 3D team. We made swords and monsters for Roblox games.", go: { t: "See some", on: () => open("finder", "3d") } }] },
   { if: /ads?\b|brand|campaign/i, say: [{ t: "I make ads for companies who never asked for one.", go: { t: "See the wall", on: () => open("photos") } }] },
-  { if: /where|london|live|based/i, say: [{ t: "London. That's it behind this window." }] },
+  { if: /where|london|live|based/i, say: [{ t: "London. That’s it behind this window." }] },
   { if: /pigeon|bird|coo/i, say: [{ t: "Ask the pigeon yourself. Different chat." }] },
   { if: /^(hi|hey|hello|yo|sup|hiya|good)/i, say: [{ t: "Hey. What are you building?" }] },
   { if: /real|bot|ai\b|robot|human|fake/i, say: [{ t: "This is a script. The real me is on the call.", go: book }] },
-  { if: /i'?m |we'?re |my |our /i, say: [{ t: "I want to hear about that properly.", go: book }] },
+  { if: /i['’]?m |we['’]?re |my |our /i, say: [{ t: "I want to hear about that properly.", go: book }] },
 ];
 const LOST: Msg[] = [{ t: "This is a drawing of me, so it only knows a few things." }, { t: "The real one answers here:", go: { t: "Write to me", on: () => { location.href = `mailto:${EMAIL}`; } } }];
 const COO = ["Coo.", "Coo?", "Coo coo.", "…", "Coo!", "Bread?", "Coo."];

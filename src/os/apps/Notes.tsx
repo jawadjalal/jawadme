@@ -16,16 +16,16 @@ const NOTES: Note[] = [
     body: () => (
       <>
         <Ink n="m-sketchbook" s={150} />
-        <p>I&apos;m Jawad. I live in London, and I make ads, websites, apps and 3D.</p>
+        <p>I’m Jawad. I live in London, and I make ads, websites, apps and 3D.</p>
         <p>I ran a 3D team that made swords and monsters for Roblox games. I redesigned Okara without being asked, and got the internship. I designed MenuFit, which 1.5 million people use to eat out healthy.</p>
-        <p>I still make ads for companies who never asked for one. They&apos;re <button className="u" onClick={() => open("photos")}>all on the wall</button>.</p>
-        <p>Now I&apos;m building <Out to="https://hypjam.com">Hypjam</Out>.</p>
+        <p>I still make ads for companies who never asked for one. They’re <button className="u" onClick={() => open("photos")}>all on the wall</button>.</p>
+        <p>Now I’m building <Out to="https://hypjam.com">Hypjam</Out>.</p>
         <p className="links"><Out to={LINKS.x}>X</Out><Out to={LINKS.github}>GitHub</Out><Out to={LINKS.linkedin}>LinkedIn</Out><Out to={LINKS.instagram}>Instagram</Out><Out to={LINKS.youtube}>YouTube</Out><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
       </>
     ),
   },
   {
-    id: "jobs", name: "Where I've worked", peek: "Hypjam, MenuFit, Okara, Bevel",
+    id: "jobs", name: "Where I’ve worked", peek: "Hypjam, MenuFit, Okara, Bevel",
     body: () => (
       <ul className="jobs">
         {JOBS.map((j) => (
@@ -58,15 +58,15 @@ const NOTES: Note[] = [
     body: () => (
       <>
         <Ink n="m-rocket" s={150} />
-        <p>You&apos;re building something. You&apos;re impatient about it, and you don&apos;t wait for permission.</p>
-        <p>Tell me what you&apos;re working on and where it&apos;s stuck. I&apos;ll tell you what I&apos;d do.</p>
-        <p>Fifteen minutes. You&apos;ll know if I&apos;m useful.</p>
+        <p>You’re building something. You’re impatient about it, and you don’t wait for permission.</p>
+        <p>Tell me what you’re working on and where it’s stuck. I’ll tell you what I’d do.</p>
+        <p>Fifteen minutes. You’ll know if I’m useful.</p>
         <button className="btn pri big" onClick={() => open("calendar")}><span>Pick a time</span></button>
       </>
     ),
   },
   {
-    id: "site", name: "How this was made", peek: "It's all drawn by a script",
+    id: "site", name: "How this was made", peek: "It’s all drawn by a script",
     body: () => (
       <>
         <Ink n="pen" s={150} />

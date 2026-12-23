@@ -16,7 +16,7 @@ export function Compass({ win }: AppProps) {
       <Bar right={s?.url ? <a className="tool" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${s.name} for real`} title="Open the real one"><Glyph n="out" s={17} /></a> : <span className="tool" />}>
         <Tool n="back" label="Back" off={at === 0} go={() => setAt(at - 1)} />
         <Tool n="fwd" label="Forward" off={at === road.length - 1} go={() => setAt(at + 1)} />
-        <button className="addr" aria-label="Go to the start page" onClick={() => go(null)}>{s ? s.url?.replace("https://", "") ?? s.name : "Sites I've designed and built"}</button>
+        <button className="addr" aria-label="Go to the start page" onClick={() => go(null)}>{s ? s.url?.replace("https://", "") ?? s.name : "Sites I’ve designed and built"}</button>
       </Bar>
       {s ? (
         <div className="scroll web" key={s.id} tabIndex={0}>

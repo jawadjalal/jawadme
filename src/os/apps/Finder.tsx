@@ -40,7 +40,7 @@ export function Finder({ win, phone }: AppProps) {
   return (
     <div className="app finder" data-keys tabIndex={-1} onKeyDown={keys}>
       <Side label="Places">
-        <h3>Jawad&apos;s work</h3>
+        <h3>Jawad’s work</h3>
         <Row on={here === "all"} go={() => go("all")}><Glyph n="grid" />Everything</Row>
         {FOLDERS.map((x) => <Row key={x.id} on={here === x.id} go={() => go(x.id)}><Glyph n="folder" />{x.name}</Row>)}
         <h3>Elsewhere</h3>
@@ -69,7 +69,7 @@ export function Finder({ win, phone }: AppProps) {
           )}
           {!files.length ? <p className="empty">Nothing called that in here.</p> : null}
         </div>
-        <footer className="foot">{f ? <><b>{f.name}</b><span>{f.line}</span><button className="u" onClick={() => show(f)}>Open</button></> : <span>{files.length} things I made. Press space on one for a quick look.</span>}</footer>
+        <footer className="foot">{f ? <><b>{f.name}</b><span>{f.line}</span><button className="u" onClick={() => show(f)}>Open</button></> : <span>Press space on one for a quick look.</span>}</footer>
       </div>
       {look && f ? <button className="quick" aria-label="Close quick look" onClick={() => setLook(false)}><Thumb f={f} big /></button> : null}
     </div>

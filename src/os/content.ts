@@ -84,7 +84,7 @@ const BRANDING: Row[] = [
   ["spreadjam-c1", "Spreadjam", "Square characters, loud pink.", 960, 1200],
   ["spreadjam-c4", "Spreadjam, in the world", "The characters on their hill.", 960, 1200],
   ["spreadjam-c5", "Spreadjam, the type", "Geist, and how it is set.", 960, 1200],
-  ["bd-capy-poster-cover", "Capy hackathon", "Built from capy.ai's own CSS.", 1600, 900],
+  ["bd-capy-poster-cover", "Capy hackathon", "Built from capy.ai’s own CSS.", 1600, 900],
   ["bd-capy-poster-02", "Capy, the crew", "App tiles with an ink border.", 1080, 1350],
   ["capy-globe-stickers", "Capy stickers", "41 manga stickers.", 1440, 900],
 ];
@@ -103,7 +103,7 @@ const LOGOS: Row[] = [
 export const FILES: File[] = [
   ...ADS.map((a): File => ({
     id: a.id, folder: "ads", name: named(brand(a.campaign), "ads"), line: sentence(a.alt.split(". ").slice(0, -1).join(". ") || a.alt.replace(/\.$/, "")), alt: sentence(a.alt), src: a.src, sm: a.sm, w: a.w, h: a.h,
-    by: a.spec ? `Spec ad. ${brand(a.campaign)} didn't ask for it.` : "Brand work.",
+    by: a.spec ? `Spec ad. ${brand(a.campaign)} didn’t ask for it.` : "Brand work.",
   })),
   ...[...SITES, ...CONCEPTS].map(piece("sites", (d) => (d.spec ? "Concept. Nobody asked for it." : "Designed and built by me."))),
   ...IGNARU.map(piece("ignaru", () => "From Ignaru, the design tool I built.")),
@@ -136,14 +136,14 @@ export const SITE_LIST: Site[] = [
 /** The blanks in the ask, filled in until you write your own. Made up. */
 export const EXAMPLES = [["a better umbrella", "the wind"], ["a robot chef", "its attitude"], ["a bank for teenagers", "their parents"], ["a tiny space company", "the space part"], ["an app for pigeons", "the thumbs"]] as const;
 export const TEA = [
-  { at: "0:00", line: "You tell me what you're building." },
+  { at: "0:00", line: "You tell me what you’re building." },
   { at: "3:00", line: "I ask annoying questions." },
-  { at: "8:00", line: "I tell you what I'd do first." },
-  { at: "15:00", line: "Tea's gone. You know if I'm useful." },
+  { at: "8:00", line: "I tell you what I’d do first." },
+  { at: "15:00", line: "Tea’s gone. You know if I’m useful." },
 ];
 
 export const JOBS = [
-  { co: "Hypjam", role: "Founder", when: "Now", href: "https://hypjam.com", ink: "video", line: "I design it and I build it. It gets brands into people's feeds." },
+  { co: "Hypjam", role: "Founder", when: "Now", href: "https://hypjam.com", ink: "video", line: "I design it and I build it. It gets brands into people’s feeds." },
   { co: "MenuFit", role: "Product designer", when: "2026", href: "https://menufit.com", ink: "menufit", line: "The app for eating out healthy. I designed the screens, light and dark, on iOS and Android. 1.5 million people use it." },
   { co: "Okara", role: "Product development intern", when: "2026", href: "https://okara.ai", ink: "okara", line: "The AI CMO. Its launch got 14 million views." },
   { co: "Bevel", role: "Founder", when: "Earlier", href: "https://bevel.team", ink: "bevel", line: "A 3D art team for games. We made pieces for Blade Ball and Fish It." },
@@ -159,9 +159,9 @@ export const TOOLS: Tool[] = [
   { id: "blender", name: "Blender", group: "3D", line: "Swords, monsters, and this whole wallpaper.", href: "https://blender.org", app: "blender" },
   { id: "adobe", name: "Substance", group: "3D", line: "Rust, leather and dirt.", href: "https://www.adobe.com/products/substance3d.html" },
   { id: "nextdotjs", name: "Next.js", group: "Build", line: "What this site runs on.", href: "https://nextjs.org" },
-  { id: "react", name: "React", group: "Build", line: "Every window you've opened here.", href: "https://react.dev" },
+  { id: "react", name: "React", group: "Build", line: "Every window you’ve opened here.", href: "https://react.dev" },
   { id: "supabase", name: "Supabase", group: "Build", line: "Where the data sleeps.", href: "https://supabase.com" },
   { id: "vercel", name: "Vercel", group: "Build", line: "How it gets to you.", href: "https://vercel.com" },
   { id: "framer", name: "Framer", group: "Build", line: "Sites that need to move.", href: "https://framer.com" },
-  { id: "figma", name: "Figma", group: "Retired", line: "I don't use this any more. I'm agent native.", href: "https://figma.com", app: "figma" },
+  { id: "figma", name: "Figma", group: "Retired", line: "I don’t use this any more. I’m agent native.", href: "https://figma.com", app: "figma" },
 ];
