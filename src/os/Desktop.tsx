@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Component, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Booking } from "@/components/felt/booking";
 import { track } from "@/lib/track";
 import { Face, Pigeon } from "./art";
@@ -23,17 +23,20 @@ import { usePhone } from "./useMedia";
 import "./os.css";
 import "./apps.css";
 
+/** One dropped file on bad wifi is asked for again, twice, before anyone hears about it. */
+const again = <T,>(f: () => Promise<T>) => () => f().catch(() => pause(500).then(f)).catch(() => pause(2000).then(f));
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Every program is its own file, fetched when it is opened, or a moment after the page has settled.
 const LOAD = {
-  alert: () => import("./apps/Alert").then((m) => m.Alert), about: () => import("./apps/About").then((m) => m.About), finder: () => import("./apps/Finder").then((m) => m.Finder), notes: () => import("./apps/Notes").then((m) => m.Notes),
-  photos: () => import("./apps/Photos").then((m) => m.Photos), compass: () => import("./apps/Compass").then((m) => m.Compass), messages: () => import("./apps/Messages").then((m) => m.Messages), calendar: () => import("./apps/Calendar").then((m) => m.Calendar),
-  claude: () => import("./apps/Terminal").then((m) => m.Terminal), tools: () => import("./apps/Tools").then((m) => m.Tools), settings: () => import("./apps/Settings").then((m) => m.Settings), trash: () => import("./apps/Trash").then((m) => m.Trash), preview: () => import("./apps/Preview").then((m) => m.Preview),
+  alert: again(() => import("./apps/Alert").then((m) => m.Alert)), about: again(() => import("./apps/About").then((m) => m.About)), finder: again(() => import("./apps/Finder").then((m) => m.Finder)), notes: again(() => import("./apps/Notes").then((m) => m.Notes)),
+  photos: again(() => import("./apps/Photos").then((m) => m.Photos)), compass: again(() => import("./apps/Compass").then((m) => m.Compass)), messages: again(() => import("./apps/Messages").then((m) => m.Messages)), calendar: again(() => import("./apps/Calendar").then((m) => m.Calendar)),
+  claude: again(() => import("./apps/Terminal").then((m) => m.Terminal)), tools: again(() => import("./apps/Tools").then((m) => m.Tools)), settings: again(() => import("./apps/Settings").then((m) => m.Settings)), trash: again(() => import("./apps/Trash").then((m) => m.Trash)), preview: again(() => import("./apps/Preview").then((m) => m.Preview)),
 };
 const wait = () => <div className="wait">Sharpening a pencil…</div>;
 const Alert = dynamic(LOAD.alert), About = dynamic(LOAD.about), Finder = dynamic(LOAD.finder, { loading: wait }), Notes = dynamic(LOAD.notes, { loading: wait }), Photos = dynamic(LOAD.photos, { loading: wait }), Compass = dynamic(LOAD.compass, { loading: wait }), Messages = dynamic(LOAD.messages, { loading: wait });
 const Calendar = dynamic(LOAD.calendar), Terminal = dynamic(LOAD.claude, { loading: wait }), Tools = dynamic(LOAD.tools, { loading: wait }), Settings = dynamic(LOAD.settings, { loading: wait }), Trash = dynamic(LOAD.trash, { loading: wait }), Preview = dynamic(LOAD.preview, { loading: wait });
 // the three heavy ones are only fetched when somebody looks like opening them
-const BIG = { figma: () => import("./apps/Figma"), blender: () => import("./apps/Blender"), booth: () => import("./apps/Booth") };
+const BIG = { figma: again(() => import("./apps/Figma")), blender: again(() => import("./apps/Blender")), booth: again(() => import("./apps/Booth")) };
 const Figma = dynamic(BIG.figma, { ssr: false, loading: wait });
 const Blender = dynamic(BIG.blender, { ssr: false, loading: wait });
 const Booth = dynamic(BIG.booth, { ssr: false, loading: wait });
@@ -45,10 +48,18 @@ export type AppProps = { win: Win; booking: Booking; phone?: boolean };
 const VIEWS: Record<AppId, React.ComponentType<AppProps>> = {
   alert: Alert, about: About, finder: Finder, notes: Notes, photos: Photos, compass: Compass, messages: Messages, calendar: Calendar, claude: Terminal, figma: Figma, blender: Blender, tools: Tools, booth: Booth, settings: Settings, trash: Trash, preview: Preview, reader: Notes,
 };
+/** A program that breaks, or never arrives, takes down its own window and nothing else. */
+class Safe extends Component<{ children: ReactNode }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError = () => ({ bad: true });
+  render() {
+    return this.state.bad ? <div className="wait"><span>This one didn’t load.</span><button className="btn" onClick={() => location.reload()}>Try again</button></div> : this.props.children;
+  }
+}
 /** What is inside a window. It is only drawn again when its own window changes, so ten open ones are as quick as one. */
 export const Inside = memo(function Inside({ win, booking, phone }: AppProps) {
   const View = VIEWS[win.app];
-  return <View win={win} booking={booking} phone={phone} />;
+  return <Safe><View win={win} booking={booking} phone={phone} /></Safe>;
 }, (a, b) => a.win.app === b.win.app && a.win.arg === b.win.arg && a.win.pic === b.win.pic && a.win.id === b.win.id && a.booking === b.booking && a.phone === b.phone);
 /** A finger or a pointer on an icon is already asking for the program behind it. */
 const warm = (e: React.PointerEvent) => {
@@ -112,6 +123,9 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
     const wins = first(boot);
     set({ wins, front: wins[0].id });
     setReady(true);
+    // early.ts is waiting for this, with anything that was pressed before now
+    document.documentElement.dataset.live = "1";
+    requestAnimationFrame(() => dispatchEvent(new Event("live")));
     // the calendar first: it is one click away. The rest once nothing else is going on.
     void LOAD.calendar();
     const t = setTimeout(() => Object.values(LOAD).forEach((f) => void f()), 4000);
