@@ -129,7 +129,8 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
     requestAnimationFrame(() => dispatchEvent(new Event("live")));
     // the calendar first: it is one click away. The rest once nothing else is going on.
     void LOAD.calendar();
-    const t = setTimeout(() => Object.values(LOAD).forEach((f) => void f()), 4000);
+    // Only when they are all here is it anyone else's turn on the wire (PostHog.tsx waits for this).
+    const t = setTimeout(() => void Promise.allSettled(Object.values(LOAD).map((f) => f())).then(() => { document.documentElement.dataset.settled = "1"; dispatchEvent(new Event("settled")); }), 2600);
     // the screen changes size under it, or is turned on its side: once a frame, however fast it goes
     let raf = 0;
     const fit = () => { raf = raf || requestAnimationFrame(() => { raf = 0; document.documentElement.style.setProperty("--k", `${scale()}`); refit(); }); };

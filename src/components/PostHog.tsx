@@ -38,6 +38,14 @@ export function PostHog() {
         });
         attach((e, p) => ph.capture(e, p, e === "world_depth" ? { transport: "sendBeacon" } : undefined));
       });
+    // the desktop has programs of its own to fetch first, and on slow wifi this file would hold every one of them up
+    if (document.querySelector(".os") && !document.documentElement.dataset.settled) {
+      let t = 0;
+      const go = () => { removeEventListener("settled", go); clearTimeout(t); void start(); };
+      addEventListener("settled", go);
+      t = window.setTimeout(go, 20_000);
+      return () => { removeEventListener("settled", go); clearTimeout(t); };
+    }
     if ("requestIdleCallback" in window) {
       const id = requestIdleCallback(start, { timeout: 5000 });
       return () => cancelIdleCallback(id);
