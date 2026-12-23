@@ -1,8 +1,7 @@
 import { REAL } from "@/content/work";
 import { GALLERY } from "@/lib/gallery";
 import { JsonLd, PERSON_ID, abs, caseWork, pieceWork } from "@/lib/seo";
-import { Os } from "@/os/Os";
-import { pageMeta } from "@/os/route";
+import { Screen, pageMeta } from "@/os/route";
 
 export const metadata = pageMeta("/work");
 
@@ -21,7 +20,7 @@ export default function Work() {
   return (
     <>
       <JsonLd data={LD} />
-      <Os boot={{ app: "photos" }} />
+      <Screen path="/work" />
     </>
   );
 }

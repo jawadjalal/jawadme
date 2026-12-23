@@ -14,7 +14,7 @@ export const generateStaticParams = () => POSTS.map((p) => ({ slug: p.slug }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = postBySlug((await params).slug);
   if (!p) return {};
-  const url = `/blog/${p.slug}`, images = [{ url: `/og/blog-${p.slug}.png`, width: 1200, height: 630, alt: p.title }];
+  const url = `/blog/${p.slug}`, images = [{ url: `/og/blog-${p.slug}.jpg`, width: 1200, height: 630, alt: p.title }];
   return {
     title: { absolute: `${p.title}, by Jawad Jalal` },
     description: p.line,

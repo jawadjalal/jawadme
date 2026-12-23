@@ -33,8 +33,9 @@
 :where(.os) button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: inherit; text-align: inherit; }
 :where(.os) a { color: inherit; cursor: pointer; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 /* a.as is something that opens here and also has an address (Go.tsx): it looks and behaves like a button */
-:where(.os) a.as { display: inline-block; text-decoration: none; cursor: inherit; -webkit-touch-callout: default; }
-:where(.os) a.as.u { display: inline; text-decoration: underline; cursor: pointer; }
+/* weighs nothing next to a class, so .pa, .dk and the rest still lay it out as they did the button */
+:where(.os) a:where(.as) { display: inline-block; text-decoration: none; cursor: inherit; -webkit-touch-callout: default; }
+:where(.os) a:where(.as.u) { display: inline; text-decoration: underline; cursor: pointer; }
 :where(.os) input, :where(.os) textarea { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; border-radius: 0; outline: 0; user-select: text; -webkit-user-select: text; }
 .os :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 5px; }
 .os .win:focus, .os [data-keys]:focus, .os input:focus-visible, .os textarea:focus-visible { outline: 0; }

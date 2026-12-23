@@ -1,4 +1,5 @@
-"""Lays a screenshot into the laptop in desk.jpg, in the light of the room. Used by og.cjs: place.py shot.png folder ...
+"""Lays a screenshot into the laptop in desk.jpg, in the light of the room. Used by og.cjs: place.py shot.png to ...
+where "to" is a .jpg file, or a folder that gets Next's opengraph-image.jpg and twitter-image.jpg.
 
 desk.jpg was made with GPT image generation, with a blank white screen. SCREEN is where that screen is, measured from its
 edges to a tenth of a pixel, so if the photo changes these four corners do too."""
@@ -34,7 +35,7 @@ def place(shot):
     return Image.fromarray((np.clip(desk * (1 - mask) + lit * mask, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
-for shot, folder in zip(sys.argv[1::2], sys.argv[2::2]):
+for shot, to in zip(sys.argv[1::2], sys.argv[2::2]):
     im = place(shot)
-    for name in ("opengraph-image", "twitter-image"):
-        im.save(f"{folder}/{name}.jpg", quality=90, subsampling=0, optimize=True)
+    for path in [to] if to.endswith(".jpg") else [f"{to}/opengraph-image.jpg", f"{to}/twitter-image.jpg"]:
+        im.save(path, quality=90, subsampling=0, optimize=True)
