@@ -4,6 +4,9 @@
 export type Screen = { w: number; h: number };
 export type Shape = { w: number; h: number; fixed?: boolean; dx?: number; top?: number };
 
+/** How much bigger everything is drawn on a large monitor. A laptop, and anything smaller, is 1. */
+export function fitScale(v: Screen) { return Math.max(1, Math.min(1.7, Math.round((0.4 + 0.6 * Math.min(v.w / 1920, v.h / 1080)) * 20) / 20)); }
+
 /** The dock's icon size: what was asked for, or less on a short laptop. */
 export function fitDock(want: number, v: Screen) { return Math.min(want, v.h < 700 ? 44 : v.h < 800 ? 50 : 90); }
 

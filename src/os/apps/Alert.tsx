@@ -7,7 +7,7 @@ import { loadCal } from "@/components/cal";
 import { track } from "@/lib/track";
 import { Face } from "../art";
 import { nextFree } from "../free";
-import { close, morph, view } from "../store";
+import { close, morph, rect } from "../store";
 import type { AppProps } from "../Desktop";
 
 export function Alert({ win, booking, phone }: AppProps) {
@@ -20,8 +20,8 @@ export function Alert({ win, booking, phone }: AppProps) {
     if (phone || !f || !o) return morph(win.id, "calendar");
     // where the photo sits when nothing is tilting it
     (f.parentElement as HTMLElement).style.transform = "none";
-    const a = f.getBoundingClientRect(), b = o.getBoundingClientRect();
-    morph(win.id, "calendar", { x: a.x - b.x, y: a.y - b.y, w: a.width, h: a.height });
+    const a = rect(f), b = rect(o);
+    morph(win.id, "calendar", { x: a.x - b.x, y: a.y - b.y, w: a.w, h: a.h });
   };
   const refuse = () => {
     if (no) return;
@@ -33,7 +33,7 @@ export function Alert({ win, booking, phone }: AppProps) {
     const el = box.current?.querySelector<HTMLElement>(".tilt");
     if (!el || phone || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const go = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect(), v = view(), x = (e.clientX - r.x - r.width / 2) / v.w, y = (e.clientY - r.y - r.height / 2) / v.h;
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.x - r.width / 2) / innerWidth, y = (e.clientY - r.y - r.height / 2) / innerHeight;
       el.style.transform = `perspective(500px) rotateY(${(x * 34).toFixed(2)}deg) rotateX(${(-y * 34).toFixed(2)}deg)`;
     };
     addEventListener("pointermove", go, { passive: true });

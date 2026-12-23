@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
 import type { AppId } from "./registry";
-import { get, open, set, useOS } from "./store";
+import { at as spot, get, open, rect, scale, set, useOS, view } from "./store";
 
 type Item = { id: string; name: string; app: AppId; arg?: string; row?: number };
 const ITEMS: Item[] = [
@@ -39,13 +39,15 @@ export function Icons() {
   const go = (i: Item) => { open(i.app, i.arg); setSel(null); };
   const drag = (e: React.PointerEvent<HTMLElement>, id: string) => {
     if (e.button !== 0) return;
-    const el = e.currentTarget, [ox, oy] = off[id] ?? [0, 0], sx = e.clientX, sy = e.clientY;
+    const el = e.currentTarget, [ox, oy] = off[id] ?? [0, 0], { x: sx, y: sy } = spot(e);
     moved.current = false;
     let p: [number, number] = [ox, oy];
     const go = (m: PointerEvent) => {
-      if (!moved.current && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
+      const q = spot(m);
+      if (!moved.current && Math.hypot(q.x - sx, q.y - sy) < (m.pointerType === "touch" ? 9 : 4)) return;
+      if (!moved.current) el.setPointerCapture(m.pointerId);
       moved.current = true;
-      p = [ox + m.clientX - sx, oy + m.clientY - sy];
+      p = [ox + q.x - sx, oy + q.y - sy];
       el.style.translate = `${p[0]}px ${p[1]}px`;
     };
     const up = () => { removeEventListener("pointermove", go); removeEventListener("pointerup", up); if (moved.current) setOff((o) => ({ ...o, [id]: p })); };
@@ -58,7 +60,7 @@ export function Icons() {
           <button
             data-sel={sel === i.id || undefined} style={{ translate: off[i.id] ? `${off[i.id][0]}px ${off[i.id][1]}px` : undefined }}
             onPointerDown={(e) => drag(e, i.id)}
-            onClick={() => { if (!moved.current) { if (sel === i.id) go(i); else setSel(i.id); } }}
+            onClick={(e) => { if (!moved.current) { if (sel === i.id || (e.nativeEvent as PointerEvent).pointerType === "touch") go(i); else setSel(i.id); } }}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(i); } }}
           >
             {i.row !== undefined ? <Fold row={i.row} /> : <span className="fold"><img src="/os/icons/paper.webp" alt="" width={128} height={128} fetchPriority="low" draggable={false} /></span>}
@@ -85,12 +87,12 @@ export function Sticky() {
   if (n >= SLIPS.length) return null;
 
   const peel = () => {
-    const el = pad.current?.querySelector<HTMLElement>(".slip.top"), bin = document.querySelector('[data-app="trash"]')?.getBoundingClientRect();
+    const el = pad.current?.querySelector<HTMLElement>(".slip.top"), bin = document.querySelector('[data-app="trash"]');
     if (!el || going.current) return;
     const next = () => { going.current = false; setN((x) => x + 1); };
     if (!bin || matchMedia("(prefers-reduced-motion: reduce)").matches) return next();
     going.current = true;
-    const r = el.getBoundingClientRect(), x = bin.x + bin.width / 2 - r.x - r.width / 2, y = bin.y - r.y - r.height / 2;
+    const r = rect(el), b = rect(bin), x = b.x + b.w / 2 - r.x - r.w / 2, y = b.y - r.y - r.h / 2;
     const at_ = (k: number, lift: number, turn: number, s: number) => `translate3d(${x * k}px,${y * k * k - lift}px,0) rotate(${turn}deg) scale(${s})`;
     el.animate([
       { transform: "perspective(700px) rotate3d(1,-.7,0,0deg)", easing: "cubic-bezier(.4,0,.7,1)" },
@@ -102,13 +104,14 @@ export function Sticky() {
   };
   const drag = (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
-    const el = e.currentTarget, [ox, oy] = at.current, sx = e.clientX, sy = e.clientY;
+    const el = e.currentTarget, [ox, oy] = at.current, { x: sx, y: sy } = spot(e);
     let px = sx, turn = 0, raf = 0;
     el.dataset.up = "1";
+    el.setPointerCapture(e.pointerId);
     // it hangs from the pointer, so it leans away from where it is going and settles when it stops
     const swing = () => { turn *= 0.9; el.style.rotate = `${turn.toFixed(2)}deg`; raf = requestAnimationFrame(swing); };
     raf = requestAnimationFrame(swing);
-    const go = (m: PointerEvent) => { turn = Math.max(-16, Math.min(16, turn + (px - m.clientX) * -0.22)); px = m.clientX; at.current = [ox + m.clientX - sx, oy + m.clientY - sy]; el.style.translate = `${at.current[0]}px ${at.current[1]}px`; };
+    const go = (m: PointerEvent) => { const q = spot(m); turn = Math.max(-16, Math.min(16, turn + (px - q.x) * -0.22)); px = q.x; at.current = [ox + q.x - sx, oy + q.y - sy]; el.style.translate = `${at.current[0]}px ${at.current[1]}px`; };
     const up = () => { cancelAnimationFrame(raf); el.style.rotate = ""; delete el.dataset.up; removeEventListener("pointermove", go); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
     addEventListener("pointermove", go); addEventListener("pointerup", up); addEventListener("pointercancel", up);
   };
@@ -134,8 +137,8 @@ export function Pen() {
   const paint = () => {
     const c = ref.current;
     if (!c) return;
-    const g = c.getContext("2d")!, r = Math.min(devicePixelRatio, 2);
-    c.width = innerWidth * r; c.height = innerHeight * r;
+    const g = c.getContext("2d")!, v = view(), r = Math.min(devicePixelRatio * scale(), 2);
+    c.width = v.w * r; c.height = v.h * r;
     g.scale(r, r);
     lines.current.forEach((l) => l.forEach((p, i) => i && seg(g, l, i)));
   };
@@ -151,15 +154,15 @@ export function Pen() {
   };
   const down = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (e.button !== 0) return;
-    const g = e.currentTarget.getContext("2d")!, l: [number, number, number][] = [[e.clientX, e.clientY, 2]];
+    const g = e.currentTarget.getContext("2d")!, p0 = spot(e), l: [number, number, number][] = [[p0.x, p0.y, 2]];
     lines.current.push(l);
     e.currentTarget.setPointerCapture(e.pointerId);
     const go = (m: PointerEvent) => {
       for (const q of m.getCoalescedEvents?.().length ? m.getCoalescedEvents() : [m]) {
-        const [x, y, w] = l[l.length - 1], v = Math.hypot(q.clientX - x, q.clientY - y);
+        const { x: qx, y: qy } = spot(q), [x, y, w] = l[l.length - 1], v = Math.hypot(qx - x, qy - y);
         if (v < 1.5) continue;
         const want = q.pointerType === "pen" ? 1 + q.pressure * 5 : Math.max(1.3, 4.4 - v * 0.11);
-        l.push([q.clientX, q.clientY, w + (want - w) * 0.3]);
+        l.push([qx, qy, w + (want - w) * 0.3]);
         seg(g, l, l.length - 1);
       }
     };

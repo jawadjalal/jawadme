@@ -14,7 +14,7 @@
   --out: cubic-bezier(.23, 1, .32, 1);
   --win: url(/os/frames/win-day.webp); --panel: url(/os/frames/panel-day.webp); --dockf: url(/os/frames/dock-day.webp); --btn: url(/os/frames/btn-day.webp); --inkf: url(/os/frames/ink-day.webp);
   --cur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28' stroke-linejoin='round'%3E%3Cpath d='M3 2.500l.6 19.400 5.200-4.700 3.900 8.300 4.300-2-3.900-8.200 7-.6z' fill='%23fff' stroke='%23121212' stroke-width='1.700'/%3E%3Cpath d='M6.200 18l-.2-3.500M8.600 15.800l-.4-3M11 13.500l-2-2.500' stroke='%23121212' fill='none'/%3E%3C/svg%3E") 3 2, default;
-  position: fixed; inset: 0; overflow: hidden; background: var(--paper); color: var(--ink); cursor: var(--cur);
+  position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--paper); color: var(--ink); cursor: var(--cur);
   font: 400 13px/1.38 var(--f); letter-spacing: -.003em; user-select: none; -webkit-user-select: none; -webkit-font-smoothing: antialiased;
 }
 :root[data-light="night"] .os {
@@ -66,7 +66,7 @@
   .scene { background-image: image-set(url(/os/wall/wide-day-2160.avif) type("image/avif"), url(/os/wall/wide-day-2160.webp) type("image/webp")); }
   :root[data-light="night"] .scene { background-image: image-set(url(/os/wall/wide-night-2160.avif) type("image/avif"), url(/os/wall/wide-night-2160.webp) type("image/webp")); }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (orientation: portrait) {
   .scene { background-image: image-set(url(/os/wall/tall-day-900.avif) type("image/avif"), url(/os/wall/tall-day-900.webp) type("image/webp")); }
   :root[data-light="night"] .scene { background-image: image-set(url(/os/wall/tall-night-900.avif) type("image/avif"), url(/os/wall/tall-night-900.webp) type("image/webp")); }
 }
@@ -121,9 +121,12 @@
 .menu [role="separator"] { height: 1px; margin: 5px 10px; background: var(--hair); }
 @keyframes blink { 0%, 60% { background: none; color: var(--ink); } 30%, 100% { background: var(--ink); color: var(--paper); } }
 
+/* a large monitor draws the whole machine bigger, and the picture behind it stays the size of the screen (fit.ts) */
+.lens { position: absolute; left: 0; top: 0; width: calc(100% / var(--k, 1)); height: calc(100% / var(--k, 1)); transform: scale(var(--k, 1)); transform-origin: 0 0; }
+
 /* the desktop */
 .desk { position: absolute; inset: 0; }
-.grip { position: absolute; width: max(84px, 6.4vw); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); touch-action: none; cursor: grab; }
+.grip { position: absolute; width: max(84px, calc(6.4vw / var(--k, 1))); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); touch-action: none; cursor: grab; }
 .grip[data-held] { cursor: grabbing; }
 .grip i { position: absolute; left: 50%; top: calc(100% + 16px); transform: translateX(-50%); padding: 2px 10px; border-radius: 7px; background: var(--ink); color: var(--paper); font: 600 14px var(--f); font-variant-numeric: tabular-nums; }
 .icons { position: absolute; top: 40px; right: 12px; display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; direction: rtl; gap: 4px 2px; }
@@ -140,7 +143,7 @@
 .icons [data-sel] .fold i:nth-of-type(1) { transform: translate(-19px, -8px) rotate(-17deg); } .icons [data-sel] .fold i:nth-of-type(2) { transform: translateY(-15px); } .icons [data-sel] .fold i:nth-of-type(3) { transform: translate(19px, -8px) rotate(16deg); }
 
 /* the pad of notes */
-.pad { position: absolute; left: max(26px, calc(50vw - 462px)); top: 62px; width: 188px; height: 184px; transform-origin: 50% 0; touch-action: none; cursor: grab; transition: rotate .5s cubic-bezier(.3, 1.8, .5, 1); }
+.pad { position: absolute; left: max(26px, calc(50% - 462px)); top: 62px; width: 188px; height: 184px; transform-origin: 50% 0; touch-action: none; cursor: grab; transition: rotate .5s cubic-bezier(.3, 1.8, .5, 1); }
 .pad[data-up] { transition: none; cursor: grabbing; }
 .pad::after { content: ""; position: absolute; z-index: -1; inset: 10px -10px -11px 9px; background: var(--hatch); transform: rotate(-2deg); border-radius: 3px; clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 calc(100% - 9px), calc(100% - 10px) calc(100% - 9px), calc(100% - 9px) 0); }
 @property --c { syntax: "<length>"; inherits: true; initial-value: 30px; }
@@ -231,7 +234,7 @@
 
 /* search, control centre, notification */
 .catch { position: absolute; inset: 0; z-index: 8500; }
-.spot { position: absolute; z-index: 9100; left: 50%; top: 19%; width: min(620px, calc(100vw - 24px)); transform: translateX(-50%); background: var(--paper); border-radius: 12px; }
+.spot { position: absolute; z-index: 9100; left: 50%; top: 19%; width: min(620px, calc(100% - 24px)); transform: translateX(-50%); background: var(--paper); border-radius: 12px; }
 .spot::before { content: ""; position: absolute; inset: -26px; border: 50px solid transparent; border-image: var(--win) 150 / 50px round; pointer-events: none; }
 .spot > * { position: relative; }
 .spot label { display: flex; align-items: center; gap: 13px; padding: 0 18px; height: 58px; }
@@ -273,8 +276,8 @@
 /* off and on: the machine arrives, and London is drawn in behind it */
 .boot { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; background: var(--paper); pointer-events: none; }
 .boot[data-done], :root[data-booted="0"] .boot { display: none; }
-@media (max-width: 760px) { .os[data-only="desk"] { display: none; } }
-@media (min-width: 761px) { .os[data-only="phone"] { display: none; } }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) { .os[data-only="desk"] { display: none; } }
+@media not all and (max-width: 760px) { @media (min-height: 501px), not all and (pointer: coarse) { .os[data-only="phone"] { display: none; } } }
 :root[data-booted="1"] :is(.bar-top, .status) { animation: from-above .5s var(--out) both; }
 :root[data-booted="1"] :is([data-app-win="alert"] .win-in, .popup) { animation: settle .5s var(--out) both; }
 /* a plain ruled line until the inked edge is here, so a window is never without one */
@@ -298,5 +301,19 @@
 @media (min-aspect-ratio: 17/10) and (min-width: 760px) {
   .bar-top { background: var(--paper); border-bottom: 1.5px solid var(--ink); }
   .icons button:not([data-sel]) .nm { background: var(--paper); }
+}
+/* a tablet stood up: the pad, the question and the folders side by side, with nothing under anything */
+@media (max-width: 860px) {
+  .pad { left: 8px; scale: .9; transform-origin: 0 0; } .icons { right: 2px; } .icons button { width: 88px; }
+}
+/* fingers: the drawn size stays and the part that answers grows */
+@media (pointer: coarse) {
+  .os button, .os a, .os input, .os [role="slider"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .os :is(.grip, .icons button, .pen) { touch-action: none; }
+  .mn > button, .extras button { position: relative; } .mn > button::after, .extras button::after { content: ""; position: absolute; inset: -4px 0 -14px; }
+  .menu button { height: 38px; } .seg button { min-height: 32px; } .page .links { gap: 4px 22px; } .page .links a { padding: 8px 0; min-width: 24px; } .tip-keys { display: none; }
+  .lights { gap: 13px; } .lt::after { inset: -15px -6.5px; }
+  .tb button:not(.btn), .tb .btn { position: relative; } .tb button:not(.btn)::after, .tb .btn::after { content: ""; position: absolute; inset: -9px 0; }
+  .edge.e, .edge.w { width: 22px; } .edge.e { right: -16px; } .edge.w { left: -16px; } .edge.s { height: 22px; bottom: -16px; } .edge.n { height: 14px; top: -12px; } .edge:is(.ne, .nw, .se, .sw) { width: 34px; height: 34px; } .edge:is(.se, .ne) { right: -18px; } .edge:is(.sw, .nw) { left: -18px; } .edge:is(.se, .sw) { bottom: -18px; } .edge:is(.ne, .nw) { top: -18px; }
 }
 @media print { .boot, .dock, .bar-top { display: none; } }

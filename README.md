@@ -43,7 +43,7 @@ desktop with a different window open, and the address bar follows whichever wind
 ## Redrawing it (`art`)
 
 `art/wallpaper` models London in Blender and draws it with a pen engine (which also writes down the order it drew in), `art/icons` does the icons and `art/chrome` the
-window edges. `art/export.py` writes the files the site serves, `art/peek.py` what sticks out of the folders. `art/og.cjs` takes the share pictures.
+window edges. `art/export.py` writes the files the site serves, `art/peek.py` what sticks out of the folders. `art/og/og.cjs` takes the share pictures and lays them on the laptop.
 They need Python with `bpy`, `numba`, `opencv-python-headless`, `scipy`, `shapely` and `pillow`.
 
 ## House style

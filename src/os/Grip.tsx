@@ -4,7 +4,7 @@
 // goes for the moon. The drawing of it is in the wallpaper, under London; this is the part you hold.
 
 import { useEffect, useRef } from "react";
-import { set, useOS, view } from "./store";
+import { at as spot, set, useOS, view } from "./store";
 import { clock, edges, height } from "./sun";
 
 /** Left to right across the picture while it is up, as parts of the screen. The moon takes the same road at night. */
@@ -27,9 +27,10 @@ export function SunGrip({ hour, ahead, night }: { hour: number; ahead: number; n
   const down = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    const v = view(), ox = e.clientX / v.w - p.x, oy = e.clientY / v.h - p.y;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const v = view(), q = spot(e), ox = q.x / v.w - p.x, oy = q.y / v.h - p.y;
     const go = (m: PointerEvent) => {
-      const x = m.clientX / v.w - ox, y = Math.max(0.03, m.clientY / v.h - oy);
+      const n = spot(m), x = n.x / v.w - ox, y = Math.max(0.03, n.y / v.h - oy);
       if (y < CITY) return set({ held: { x, y }, theme: "auto", hour: back(x, ahead, night) });
       // behind the city: the other one comes up from the same place
       stop();

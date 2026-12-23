@@ -155,7 +155,7 @@
 .fall { margin-top: auto; padding-top: 14px; }
 .times { position: relative; min-width: 0; overflow: hidden auto; overscroll-behavior: contain; }
 .embed { position: relative; min-height: 100%; padding-top: 26px; opacity: 0; transform-origin: 0 0; transition: opacity .3s ease-out .1s; } .times[data-ready] .embed { opacity: 1; }
-.standin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 40px 40px 30px; background: var(--paper); transition: opacity .28s ease-out, visibility 0s .3s; } .times[data-ready] .standin { opacity: 0; visibility: hidden; pointer-events: none; }
+.standin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 22px; padding: 40px 40px 30px; background: var(--paper); transition: opacity .28s ease-out, visibility 0s .3s; } .times[data-ready] .standin { opacity: 0; visibility: hidden; pointer-events: none; }
 .fetching { color: var(--dim); } .fetching::after { content: "…"; }
 .month { width: 100%; max-width: 440px; } .month header { display: flex; align-items: center; margin-bottom: 12px; } .month h3 { flex: 1; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -212,6 +212,10 @@
 .onoff { width: 42px; height: 25px; border: 1.3px solid var(--ink) !important; border-radius: 13px; padding: 2px !important; } .onoff i { display: block; width: 18px; height: 18px; border-radius: 50%; border: 1.3px solid var(--ink); background: var(--paper); transition: transform .18s var(--out); } .onoff[aria-checked="true"] { background: var(--ink) !important; } .onoff[aria-checked="true"] i { transform: translateX(17px); }
 
 /* small windows and phones: the sidebar becomes a strip along the top */
+/* the question in a very short window: the photo steps aside so the two buttons are always there */
+@container win (max-height: 385px) { .win .alert { padding-top: 18px; } .win .alert .tilt { scale: .62; margin: -20px 0 -26px; } .win .alert h1 { margin-top: 14px !important; } }
+@container win (max-height: 315px) { .win .alert .tilt, .win .alert small { display: none; } .win .alert h1 { margin-top: 0 !important; } }
+@container win (max-height: 420px) { .standin { padding-top: 14px; } .month { max-width: 380px; } }
 @container win (max-width: 600px) {
   .app { flex-direction: column; } .side, .notes .side, .messages .side { width: auto; display: flex; gap: 6px; padding: 46px 12px 9px; border-right: 0; border-bottom: 1.2px solid var(--ink); overflow: auto hidden; scrollbar-width: none; } .side h3 { display: none; }
   .row, .nt, .chat { width: auto !important; flex: none; } .nt { padding: 7px 12px !important; } .nt span, .chat small { display: none; } .nt + .nt { margin: 0; } .chat { grid-template-columns: 30px 1fr; padding: 4px 14px 4px 5px !important; } .av { width: 30px; height: 30px; } .av img { width: 22px; height: 22px; }
@@ -225,8 +229,8 @@
 
 /* the phone */
 .status { position: relative; z-index: 60; display: flex; justify-content: space-between; align-items: center; height: 46px; padding: 6px 20px 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; } .status button { display: flex; align-items: center; gap: 8px; min-height: 40px; }
-.home { position: absolute; inset: 0; display: flex; flex-direction: column; } .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 4px; padding: 74px 14px 0 !important; justify-items: center; }
-.pa { display: grid; justify-items: center; gap: 5px; width: 78px; } .pa .ic { position: relative; width: 62px; height: 62px; container-type: inline-size; transition: transform .14s var(--out); } .pa:active .ic { transform: scale(.92); } .pa img { width: 100%; height: 100%; } .pa > span:last-child { font-size: 11.5px; font-weight: 500; white-space: nowrap; text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper); }
+.home { position: absolute; inset: 0; display: flex; flex-direction: column; } .pgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 4px; padding: 74px 14px 0 !important; justify-items: center; }
+.pa { display: grid; justify-items: center; gap: 5px; width: min(78px, 100%); min-width: 62px; } .pa .ic { position: relative; width: 62px; height: 62px; container-type: inline-size; transition: transform .14s var(--out); } .pa:active .ic { transform: scale(.92); } .pa img { width: 100%; height: 100%; } .pa > span:last-child { font-size: 11.5px; font-weight: 500; white-space: nowrap; text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper); }
 .pdock { position: absolute; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; padding: 13px 6px; background: var(--paper); border-radius: 24px; } .pdock::before { content: ""; position: absolute; inset: -5px; border: 35px solid transparent; border-image: var(--dockf) 105 / 35px round; pointer-events: none; } .pdock .pa > span:last-child { display: none; } .pdock .pa { width: 66px; position: relative; }
 .sheet { position: absolute; inset: 0; background: var(--paper); display: flex; flex-direction: column; animation: sheet .3s var(--out); } .sheet[hidden] { display: none; } .sheet[data-closing] { animation: gone .17s ease-in both; } @keyframes sheet { from { opacity: 0; transform: scale(.88) translateY(40px); } }
 .sheet .body { position: relative; inset: auto; flex: 1; min-height: 0; border-radius: 0; } .sheet .status { flex: none; border-bottom: 1px solid var(--hair); padding-top: 4px; }
@@ -237,3 +241,18 @@
 .is-phone .sun { top: max(322px, 37%) !important; } .is-phone .cloud { translate: 0 25vh; }
 .over { position: absolute; inset: 0; z-index: 70; display: grid; place-items: start center; padding-top: min(272px, calc(100dvh - 532px)); } .popup { position: relative; width: min(340px, calc(100vw - 44px)); height: 408px; display: flex; background: var(--paper); border-radius: 12px; animation: up .24s var(--out) .1s both; } .popup::before { content: ""; position: absolute; inset: -26px; border: 50px solid transparent; border-image: var(--win) 150 / 50px round; pointer-events: none; }
 .is-phone .control { top: 50px; right: 12px; }
+.bar-home { touch-action: none; } .sheet[data-held] { border-radius: 30px; overflow: hidden; outline: 1.5px solid var(--ink); transform-origin: 50% 60%; will-change: transform; }
+.pa { touch-action: manipulation; } .is-phone .shout { font-size: 121px; }
+/* a phone on its side: everything in one row, and the question lies down next to the photo */
+@media (max-height: 500px) and (orientation: landscape) {
+  .is-phone { --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .status { padding-inline: var(--side); height: 40px; padding-top: 4px; }
+  .pgrid { grid-template-columns: repeat(8, minmax(0, 1fr)); padding: 52px var(--side) 0 !important; }
+  .pdock { left: 50%; right: auto; translate: -50%; width: min(400px, 90vw); padding: 9px 6px; bottom: calc(10px + env(safe-area-inset-bottom)); } .pdock .pa .ic { width: 54px; height: 54px; }
+  .is-phone .sun { top: 24% !important; } .is-phone .cloud { translate: none; }
+  .sheet .body, .sheet .status { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); } .sheet .status { padding-inline: var(--side); }
+  .over { place-items: center; padding: 0 0 12px; } .popup { width: min(560px, calc(100vw - 32px)); height: 226px; }
+  .popup .alert { display: grid; grid-template-columns: 132px 1fr; grid-template-rows: auto auto 1fr auto; column-gap: 26px; text-align: left; justify-items: start; align-items: start; padding: 22px 26px 18px 28px; }
+  .popup .tilt { grid-row: 1 / -1; align-self: center; justify-self: center; } .popup .alert h1 { margin: 0 !important; max-width: none; } .popup .alert p { max-width: none; } .popup .alert > div { align-self: end; margin-top: 12px; } .popup .alert > * { grid-column: 2; } .popup .alert > .tilt { grid-column: 1; }
+  .popup .alert small { margin-top: 8px; }
+}
