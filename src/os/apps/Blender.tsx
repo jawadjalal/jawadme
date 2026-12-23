@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { AppProps } from "../Desktop";
+import { scale } from "../store";
 import { Bar } from "./ui";
 
 type Name = "Cube" | "Sword" | "Mug";
@@ -71,15 +72,20 @@ export default function Blender(_: AppProps) {
       g.rotation.set(0, 0, n === "Sword" ? -0.5 : 0);
     };
     show.current("Cube");
-    const size = () => { const w = el.clientWidth, h = el.clientHeight, p = Math.min(devicePixelRatio, 2); r.setPixelRatio(p); r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); mat.uniforms.px.value = p; };
+    const size = () => { const w = el.clientWidth, h = el.clientHeight, p = Math.min(devicePixelRatio * scale(), 2); r.setPixelRatio(p); r.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); mat.uniforms.px.value = p; };
     const ro = new ResizeObserver(size); ro.observe(el); size();
+    // it only turns while it is the one in front. Behind another window it holds still and costs nothing.
+    let light = "";
     const frame = () => {
+      raf = requestAnimationFrame(frame);
+      const win = el.closest(".win"), now = document.documentElement.dataset.light ?? "";
+      if (win && !held && !win.hasAttribute("data-front") && now === light) return;
+      light = now;
       if (!held) { ry += vy; rx += vx; vx *= 0.94; vy += ((still ? 0 : 0.0045) - vy) * 0.04; }
       rx = Math.max(-0.35, Math.min(1.35, rx));
       const [a, b] = css().map(flat); ink.copy(a); paper.copy(b);
       cam.position.set(Math.sin(ry) * Math.cos(rx) * far, Math.sin(rx) * far, Math.cos(ry) * Math.cos(rx) * far); cam.lookAt(0, -0.05, 0);
       r.render(scene, cam);
-      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     const down = (e: PointerEvent) => {

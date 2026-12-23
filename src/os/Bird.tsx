@@ -3,7 +3,7 @@
 // The pigeon. It sits on whatever is in front of you, and leaves if you touch it.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { get, useOS, view } from "./store";
+import { get, rect, useOS, view } from "./store";
 
 type Spot = { x: number; y: number; on?: string };
 const W = 40, H = 34;
@@ -15,8 +15,8 @@ function perch(avoid?: string): Spot {
   const w = s.wins.find((q) => q.id === s.front && !q.min && !q.closing);
   if (w && w.y > 70 && avoid !== "win") return { x: w.x + w.w * (0.55 + Math.random() * 0.35), y: w.y - H + 3, on: "win" };
   const all: Spot[] = [{ ...at(428, 773), on: "bench" }, { ...at(1381, 634), on: "lamp" }];
-  const dock = document.querySelector(".dock-bar")?.getBoundingClientRect();
-  if (dock) all.push({ x: dock.right - 78, y: dock.top - H + 2, on: "dock" });
+  const bar = document.querySelector(".dock-bar"), dock = bar && rect(bar);
+  if (dock) all.push({ x: dock.x + dock.w - 78, y: dock.y - H + 2, on: "dock" });
   // The desktop icons run down the right side, so on a short screen the lamp is behind them.
   const free = all.filter((p) => p.on !== avoid && (p.on !== "lamp" || p.y > 450));
   return free[Math.floor(Math.random() * free.length)];

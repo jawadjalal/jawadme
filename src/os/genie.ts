@@ -1,20 +1,20 @@
 // The genie, drawn: the window becomes a sheet of ruled paper and is pulled down the neck of the dock.
 
-import type { Box } from "./store";
+import { scale, view, type Box } from "./store";
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 
-export function genie(from: Box, to: DOMRect, back: boolean): Promise<void> {
+export function genie(from: Box, to: Box, back: boolean): Promise<void> {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
-  const c = document.createElement("canvas"), g = c.getContext("2d")!, r = Math.min(devicePixelRatio, 2);
-  c.width = innerWidth * r; c.height = innerHeight * r;
+  const c = document.createElement("canvas"), g = c.getContext("2d")!, v = view(), r = Math.min(devicePixelRatio * scale(), 2);
+  c.width = v.w * r; c.height = v.h * r;
   c.className = "genie";
-  (document.querySelector(".os") ?? document.body).append(c);
+  (document.querySelector(".lens") ?? document.body).append(c);
   g.scale(r, r);
   const css = getComputedStyle(document.querySelector(".os")!), ink = css.getPropertyValue("--ink"), paper = css.getPropertyValue("--paper");
-  const end = to.top + to.height * 0.45, ax = to.left + to.width * 0.3, bx = to.right - to.width * 0.3, N = 40;
+  const end = to.y + to.h * 0.45, ax = to.x + to.w * 0.3, bx = to.x + to.w * 0.7, N = 40;
 
   // the sheet's edge at a height y: straight above, and pinched toward the icon as it nears the dock
   const edge = (y: number, k: number, a: number, b: number) => {
@@ -28,7 +28,7 @@ export function genie(from: Box, to: DOMRect, back: boolean): Promise<void> {
       // first it bends, then it slides
       const k = ease(clamp(p / 0.45)), s = ease(clamp((p - 0.22) / 0.78));
       const top = mix(from.y, end, s), bottom = Math.min(end, mix(from.y + from.h, end + from.h * 0.4, Math.max(s, k * 0.35)));
-      g.clearRect(0, 0, innerWidth, innerHeight);
+      g.clearRect(0, 0, v.w, v.h);
       const L: [number, number][] = [], R: [number, number][] = [];
       for (let i = 0; i <= N; i++) {
         const y = mix(top, bottom, i / N);

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Booking } from "@/components/felt/booking";
 import { track } from "@/lib/track";
 import { Face, Pigeon } from "./art";
@@ -15,7 +15,7 @@ import { MenuBar } from "./MenuBar";
 import { Control, Spotlight } from "./Panels";
 import { Phone } from "./Phone";
 import { APPS, type AppId } from "./registry";
-import { BAR, focus, get, open, place, restore, set, useOS, view, type Pic, type Win } from "./store";
+import { BAR, focus, get, open, place, refit, restore, scale, set, useOS, view, type Pic, type Win } from "./store";
 import { clock, isNight, london } from "./sun";
 import { Wallpaper } from "./Wallpaper";
 import { Window } from "./Window";
@@ -32,9 +32,11 @@ const LOAD = {
 const wait = () => <div className="wait">Sharpening a pencil…</div>;
 const Alert = dynamic(LOAD.alert), About = dynamic(LOAD.about), Finder = dynamic(LOAD.finder, { loading: wait }), Notes = dynamic(LOAD.notes, { loading: wait }), Photos = dynamic(LOAD.photos, { loading: wait }), Compass = dynamic(LOAD.compass, { loading: wait }), Messages = dynamic(LOAD.messages, { loading: wait });
 const Calendar = dynamic(LOAD.calendar), Terminal = dynamic(LOAD.claude, { loading: wait }), Tools = dynamic(LOAD.tools, { loading: wait }), Settings = dynamic(LOAD.settings, { loading: wait }), Trash = dynamic(LOAD.trash, { loading: wait }), Preview = dynamic(LOAD.preview, { loading: wait });
-const Figma = dynamic(() => import("./apps/Figma"), { ssr: false, loading: wait });
-const Blender = dynamic(() => import("./apps/Blender"), { ssr: false, loading: wait });
-const Booth = dynamic(() => import("./apps/Booth"), { ssr: false, loading: wait });
+// the three heavy ones are only fetched when somebody looks like opening them
+const BIG = { figma: () => import("./apps/Figma"), blender: () => import("./apps/Blender"), booth: () => import("./apps/Booth") };
+const Figma = dynamic(BIG.figma, { ssr: false, loading: wait });
+const Blender = dynamic(BIG.blender, { ssr: false, loading: wait });
+const Booth = dynamic(BIG.booth, { ssr: false, loading: wait });
 
 export type Sky = { temp?: number; rain: boolean };
 export type Boot = { app: AppId; arg?: string; pic?: Pic };
@@ -43,7 +45,16 @@ export type AppProps = { win: Win; booking: Booking; phone?: boolean };
 const VIEWS: Record<AppId, React.ComponentType<AppProps>> = {
   alert: Alert, about: About, finder: Finder, notes: Notes, photos: Photos, compass: Compass, messages: Messages, calendar: Calendar, claude: Terminal, figma: Figma, blender: Blender, tools: Tools, booth: Booth, settings: Settings, trash: Trash, preview: Preview, reader: Notes,
 };
-export const appView = (a: AppId) => VIEWS[a];
+/** What is inside a window. It is only drawn again when its own window changes, so ten open ones are as quick as one. */
+export const Inside = memo(function Inside({ win, booking, phone }: AppProps) {
+  const View = VIEWS[win.app];
+  return <View win={win} booking={booking} phone={phone} />;
+}, (a, b) => a.win.app === b.win.app && a.win.arg === b.win.arg && a.win.pic === b.win.pic && a.win.id === b.win.id && a.booking === b.booking && a.phone === b.phone);
+/** A finger or a pointer on an icon is already asking for the program behind it. */
+const warm = (e: React.PointerEvent) => {
+  const a = (e.target as HTMLElement).closest?.<HTMLElement>("[data-app]")?.dataset.app as AppId | undefined, f = a && { ...LOAD, ...BIG, reader: LOAD.notes }[a];
+  void f?.().catch(() => {});
+};
 
 /** The window an address opens on. The server draws it for a 1440 by 900 screen, and the browser puts it right. */
 const first = (b: Boot, v?: { w: number; h: number }): Win[] => [{ id: "boot", app: b.app, arg: b.arg, pic: b.pic, title: b.app === "preview" ? fileById(b.arg)?.name ?? b.pic?.name : undefined, ...place(b.app, 0, v), z: 5 }];
@@ -104,10 +115,11 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
     // the calendar first: it is one click away. The rest once nothing else is going on.
     void LOAD.calendar();
     const t = setTimeout(() => Object.values(LOAD).forEach((f) => void f()), 4000);
-    // a window never ends up outside a screen that has shrunk
-    const fit = () => { const v = view(); set({ wins: get().wins.map((w) => ({ ...w, x: Math.max(80 - w.w, Math.min(w.x, v.w - 80)), y: Math.max(BAR, Math.min(w.y, v.h - 80)) })) }); };
+    // the screen changes size under it, or is turned on its side: once a frame, however fast it goes
+    let raf = 0;
+    const fit = () => { raf = raf || requestAnimationFrame(() => { raf = 0; document.documentElement.style.setProperty("--k", `${scale()}`); refit(); }); };
     addEventListener("resize", fit);
-    return () => { clearTimeout(t); removeEventListener("resize", fit); };
+    return () => { clearTimeout(t); cancelAnimationFrame(raf); removeEventListener("resize", fit); };
   }, [boot]);
 
   // the address bar follows the window in front
@@ -134,15 +146,16 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
   const wake = useCallback(() => set({ asleep: false }), []);
   const cls = `os ${ui.variable} ${hand.variable}`;
   // the server sends both, and the stylesheet shows the one that fits until the page knows
-  const hand_ = phone === false ? null : <div key="phone" className={`${cls} is-phone`} data-only={phone === null ? "phone" : undefined} data-ready={ready || undefined}><Phone booking={booking} sky={sky} s={s} night={night} wins={wins} /></div>;
+  const hand_ = phone === false ? null : <div key="phone" className={`${cls} is-phone`} data-only={phone === null ? "phone" : undefined} data-ready={ready || undefined} onPointerDownCapture={warm}><Phone booking={booking} sky={sky} s={s} night={night} wins={wins} /></div>;
   if (phone) return <>{hand_}</>;
 
   const open_ = wins.filter((w) => w.app !== "alert" && !w.min && !w.closing), where = mission ? spread(open_) : {};
   return (
     <>
     {hand_}
-    <div key="desk" className={cls} data-only={phone === null ? "desk" : undefined} data-ready={ready || undefined} data-mission={mission || undefined} data-pen={pen || undefined}>
+    <div key="desk" className={cls} data-only={phone === null ? "desk" : undefined} data-ready={ready || undefined} data-mission={mission || undefined} data-pen={pen || undefined} onPointerOver={warm} onPointerDownCapture={warm}>
       <Wallpaper hour={s.hour} ahead={s.ahead} night={night} rain={s.rain} />
+      <div className="lens">
       <Pen />
       <main className="desk">
         <SunGrip hour={s.hour} ahead={s.ahead} night={night} />
@@ -152,10 +165,9 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
         <div id="ghost" aria-hidden="true" />
         {mission ? <button className="veil" aria-label="Put the windows back" onClick={() => set({ mission: false })} /> : null}
         {wins.filter((w) => !mission || w.app !== "alert").map((w) => {
-          const View = VIEWS[w.app];
           return (
             <Window key={w.id} win={w} mission={where[w.id]}>
-              <View win={w} booking={booking} />
+              <Inside win={w} booking={booking} />
               {mission ? <button className="pick" aria-label={`Bring ${w.title ?? APPS[w.app].name} to the front`} onClick={() => { set({ mission: false }); focus(w.id); }}><span>{w.title ?? APPS[w.app].name}</span></button> : null}
             </Window>
           );
@@ -168,6 +180,7 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
       {panel === "control" ? <Control hour={s.hour} ahead={s.ahead} raining={s.rain} /> : null}
       <Nudge />
       {asleep ? <button className="sleep" aria-label="Wake up" onClick={wake}><Pigeon s={44} /></button> : null}
+      </div>
     </div>
     </>
   );

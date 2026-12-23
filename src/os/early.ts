@@ -3,7 +3,7 @@
 
 /** In the head: day or night, whether this is a first visit, and an early start on the one big picture. */
 export function light() {
-  const d = document.documentElement, wide = !matchMedia("(max-width: 760px)").matches;
+  const d = document.documentElement, wide = !matchMedia("(max-width: 760px) and (orientation: portrait)").matches;
   let t = "auto";
   d.dataset.booted = "1";
   try {
@@ -19,7 +19,7 @@ export function light() {
   d.dataset.light = t;
   const p = document.createElement("link");
   p.rel = "preload"; p.as = "image"; p.type = "image/avif"; p.fetchPriority = "high";
-  p.href = `/os/wall/${wide ? "wide" : "tall"}-${t}-${wide ? (matchMedia("(min-width: 1441px), (min-resolution: 1.4dppx)").matches ? 2160 : 1440) : 900}.avif`;
+  p.href = `/os/wall/${wide ? "wide" : "tall"}-${t}-${wide ? (matchMedia("(min-width: 1441px), (min-width: 761px) and (min-resolution: 1.4dppx)").matches ? 2160 : 1440) : 900}.avif`;
   document.head.append(p);
   const more = (href: string, how: "high" | "low") => { const q = p.cloneNode() as HTMLLinkElement; q.fetchPriority = how; q.href = href; document.head.append(q); };
   for (const f of ["win", "btn", "ink"]) more(`/os/frames/${f}-${t}.avif`, "high");

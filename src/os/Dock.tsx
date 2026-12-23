@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { APPS, DOCK, icon, type AppId } from "./registry";
-import { dockSize, focus, get, minimise, open, useOS } from "./store";
+import { at, dockSize, focus, get, minimise, open, useOS, view } from "./store";
 
 const GAP = 1, RULE = 15, PAD = 9, REACH = 150;
 type Item = AppId | "|";
@@ -21,7 +21,7 @@ export function press(app: AppId) {
 
 /** The icon size asked for, or the largest that lets the whole row fit. */
 const APPS_IN = ITEMS.filter((i) => i !== "|").length;
-const fits = (want: number) => (typeof window === "undefined" ? want : Math.min(dockSize(want), Math.floor((innerWidth - 44 - RULE * (ITEMS.length - APPS_IN)) / APPS_IN) - GAP));
+const fits = (want: number) => (typeof window === "undefined" ? want : Math.min(dockSize(want), Math.floor((view().w - 44 - RULE * (ITEMS.length - APPS_IN)) / APPS_IN) - GAP));
 
 export function Dock({ day }: { day: number }) {
   const base = useOS((s) => s.dock), emptied = useOS((s) => s.emptied), magnify = useOS((s) => s.magnify), up = useOS((s) => s.launching);
@@ -32,15 +32,17 @@ export function Dock({ day }: { day: number }) {
   const layout = useCallback(() => {
     const el = bar.current;
     if (!el) return;
-    const { x, k } = st.current, size0 = fits(base), big = Math.min(118, size0 * 1.85);
+    const { x, k } = st.current, size0 = fits(base);
     const rest = ITEMS.map((i) => (i === "|" ? RULE : size0 + GAP)), total = rest.reduce((a, b) => a + b, 0);
-    const left0 = (innerWidth - total) / 2;
-    let at = left0, grown = 0, under = 0;
+    const left0 = (view().w - total) / 2;
+    // it swells by as much as there is room for on both sides, so the ends never leave the screen
+    const big = Math.min(118, size0 * 1.85, size0 + Math.max(0, ((left0 - PAD - 8) * 2 * size0) / REACH));
+    let from = left0, grown = 0, under = 0;
     const size = rest.map((w, i) => {
-      const c = at + w / 2, d = Math.abs(x - c);
+      const c = from + w / 2, d = Math.abs(x - c);
       const s = ITEMS[i] === "|" || d > REACH ? w : w + (big - size0) * k * Math.cos((d / REACH) * (Math.PI / 2)) ** 2;
-      if (x >= at) under = grown + Math.min(1, (x - at) / w) * s;
-      at += w; grown += s;
+      if (x >= from) under = grown + Math.min(1, (x - from) / w) * s;
+      from += w; grown += s;
       return s;
     });
     const px = Math.max(left0, Math.min(left0 + total, x));
@@ -74,7 +76,7 @@ export function Dock({ day }: { day: number }) {
 
   const on = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || !magnify) return;
-    st.current.x = e.clientX; st.current.want = 1; run();
+    st.current.x = at(e).x; st.current.want = 1; run();
   };
   return (
     <nav className="dock" aria-label="Dock" ref={nav} style={{ height: base + 16 }}>

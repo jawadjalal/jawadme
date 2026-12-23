@@ -69,7 +69,7 @@ export function Finder({ win, phone }: AppProps) {
           )}
           {!files.length ? <p className="empty">Nothing called that in here.</p> : null}
         </div>
-        <footer className="foot">{f ? <><b>{f.name}</b><span>{f.line}</span><button className="u" onClick={() => show(f)}>Open</button></> : <span>Press space on one for a quick look.</span>}</footer>
+        <footer className="foot">{f ? <><b>{f.name}</b><span>{f.line}</span><button className="u" onClick={() => show(f)}>Open</button></> : <span className="tip-keys">Press space on one for a quick look.</span>}</footer>
       </div>
       {look && f ? <button className="quick" aria-label="Close quick look" onClick={() => setLook(false)}><Thumb f={f} big /></button> : null}
     </div>

@@ -4,13 +4,15 @@
 // (Window.tsx writes the transform itself and commits here when the drag ends).
 
 import { useSyncExternalStore } from "react";
-import { fitDock, fitWindow } from "./fit";
+import { fitDock, fitScale, fitWindow } from "./fit";
 import { APPS, type AppId } from "./registry";
 
-export type Win = { id: string; app: AppId; arg?: string; title?: string; x: number; y: number; w: number; h: number; z: number; min?: boolean; full?: Box; closing?: boolean; from?: Box; face?: Box; pic?: Pic };
+export type Win = { id: string; app: AppId; arg?: string; title?: string; x: number; y: number; w: number; h: number; z: number; min?: boolean; full?: Box; snap?: Snap; own?: boolean; step?: number; closing?: boolean; from?: Box; face?: Box; pic?: Pic };
 /** A picture that only has an address: older work, sent down by the server with the page. */
 export type Pic = { name: string; line: string; alt: string; src: string; w: number; h: number };
 export type Box = { x: number; y: number; w: number; h: number };
+/** Held against an edge of the screen, and still there when the screen changes size. */
+export type Snap = "all" | "left" | "right";
 export type Theme = "auto" | "day" | "night";
 export type Panel = "spotlight" | "control" | "weather" | null;
 
@@ -67,11 +69,31 @@ export function restore() {
 
 export const BAR = 28;
 let z = 10, n = 0;
-export const view = () => (typeof window === "undefined" ? { w: 1440, h: 900 } : { w: innerWidth, h: innerHeight });
+/** Everything on the desktop is measured in its own points, which a large monitor draws bigger (.lens in os.css). */
+export const scale = () => (typeof window === "undefined" ? 1 : fitScale({ w: innerWidth, h: innerHeight }));
+export const view = () => { const k = scale(); return typeof window === "undefined" ? { w: 1440, h: 900 } : { w: innerWidth / k, h: innerHeight / k }; };
+/** Where a pointer is, and where a thing is, in those points. */
+export const at = (e: { clientX: number; clientY: number }) => { const k = scale(); return { x: e.clientX / k, y: e.clientY / k }; };
+export const rect = (el: Element): Box => { const k = scale(), r = el.getBoundingClientRect(); return { x: r.x / k, y: r.y / k, w: r.width / k, h: r.height / k }; };
 
 /** The dock's icon size on this screen. */
 export const dockSize = (want = state.dock, v = view()) => fitDock(want, v);
 export const place = (app: AppId, count: number, v = view()): Box => fitWindow(APPS[app], count, v, dockSize(state.dock, v));
+
+export function snapped(s: Snap): Box {
+  const v = view(), h = v.h - BAR - dockSize() - 38, half = (v.w - 24) / 2;
+  return { x: s === "right" ? 16 + half : 8, y: BAR + 8, w: s === "all" ? v.w - 16 : half, h };
+}
+/** The screen changed size. What was put somewhere stays there if it still fits, and the rest is laid out again. */
+export function refit() {
+  const v = view(), foot = dockSize() + 26;
+  set({ wins: state.wins.map((w) => {
+    if (w.snap) return { ...w, ...snapped(w.snap) };
+    if (!w.own) return { ...w, ...place(w.app, w.step ?? 0) };
+    const W = Math.min(w.w, v.w - 16), H = Math.min(w.h, v.h - BAR - foot - 8);
+    return { ...w, w: W, h: H, x: Math.max(80 - W, Math.min(w.x, v.w - 80)), y: Math.max(BAR, Math.min(w.y, v.h - 80)) };
+  }) });
+}
 
 const same = (w: Win, app: AppId, arg?: string) => w.app === app && !w.closing && (!APPS[app].many || w.arg === arg);
 
@@ -81,7 +103,8 @@ export function open(app: AppId, arg?: string, title?: string) {
     if (arg !== undefined && had.arg !== arg) state = { ...state, wins: state.wins.map((w) => (w === had ? { ...w, arg } : w)) };
     return focus(had.id);
   }
-  const win: Win = { id: `${app}-${++n}`, app, arg, title, ...place(app, state.wins.filter((w) => w.app !== "alert").length), z: ++z };
+  const step = state.wins.filter((w) => w.app !== "alert").length;
+  const win: Win = { id: `${app}-${++n}`, app, arg, title, step, ...place(app, step), z: ++z };
   // the question on the way in goes away once something else is wanted
   set({ wins: [...state.wins.filter((w) => w.app !== "alert"), win], front: win.id, panel: null, launching: app });
   setTimeout(() => state.launching === app && set({ launching: null }), 700);
@@ -107,14 +130,14 @@ export function minimise(id: string) {
   const wins = state.wins.map((w) => (w.id === id ? { ...w, min: true } : w));
   set({ wins, front: next(wins) });
 }
-export function move(id: string, b: Partial<Pick<Win, "x" | "y" | "w" | "h" | "full" | "from">>) {
+export function move(id: string, b: Partial<Pick<Win, "x" | "y" | "w" | "h" | "full" | "from" | "snap" | "own">>) {
   set({ wins: state.wins.map((w) => (w.id === id ? { ...w, ...b } : w)) });
 }
 /** The green button: fill the space between the menu bar and the dock, or go back. */
 export function zoom(id: string) {
-  const w = state.wins.find((q) => q.id === id), v = view();
+  const w = state.wins.find((q) => q.id === id);
   if (!w || APPS[w.app].fixed) return;
-  if (w.full) move(id, { ...w.full, full: undefined });
-  else move(id, { full: { x: w.x, y: w.y, w: w.w, h: w.h }, x: 8, y: BAR + 8, w: v.w - 16, h: v.h - BAR - dockSize() - 38 });
+  if (w.full) move(id, { ...w.full, full: undefined, snap: undefined });
+  else move(id, { full: { x: w.x, y: w.y, w: w.w, h: w.h }, snap: "all", ...snapped("all") });
 }
 export const quit = (app: AppId) => state.wins.filter((w) => w.app === app).forEach((w) => close(w.id));

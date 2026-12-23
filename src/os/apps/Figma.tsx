@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fileById } from "../content";
-import { open } from "../store";
+import { at, open, rect } from "../store";
 import type { AppProps } from "../Desktop";
 import { Bar } from "./ui";
 
@@ -74,12 +74,16 @@ export default function Figma({ phone }: AppProps) {
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       setAfter(null);
-      const r = el.getBoundingClientRect();
-      if (e.ctrlKey || e.metaKey) zoomAt(cam.current.k * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+      const r = rect(el), p = at(e);
+      if (e.ctrlKey || e.metaKey) zoomAt(cam.current.k * Math.exp(-e.deltaY * 0.01), p.x - r.x, p.y - r.y);
       else { cam.current.x -= e.deltaX; cam.current.y -= e.deltaY; paint(); }
     };
     el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
+    // a window that changes size shows the whole file again
+    let w = el.clientWidth;
+    const see = new ResizeObserver(() => { if (el.clientWidth && Math.abs(el.clientWidth - w) > 1) { w = el.clientWidth; fit(); } });
+    see.observe(el);
+    return () => { el.removeEventListener("wheel", wheel); see.disconnect(); };
   }, [fit, paint, zoomAt]);
 
   // the three of them at work
@@ -104,7 +108,7 @@ export default function Figma({ phone }: AppProps) {
       const dt = Math.min(50, now - (last || now));
       last = now;
       const awake = box.current && !box.current.closest("[inert]");
-      if (awake && all.every((a) => !a.job && a.row >= a.m.rows.length) && (rest -= dt) < 0) { rest = turn % 3 === 2 ? 5200 : 700; fiddle(); }
+      if (awake && !box.current!.closest(".win:not([data-front])") && all.every((a) => !a.job && a.row >= a.m.rows.length) && (rest -= dt) < 0) { rest = turn % 3 === 2 ? 5200 : 700; fiddle(); }
       if (awake) for (const a of all) {
         if (a.wait > 0) { a.wait -= dt; continue; }
         if (!a.job && a.row < a.m.rows.length) next(a);
@@ -143,19 +147,20 @@ export default function Figma({ phone }: AppProps) {
   const down = (e: React.PointerEvent) => {
     if (e.button > 1 || (e.target as HTMLElement).closest("button")) return;
     const id = (e.target as HTMLElement).closest<HTMLElement>("[data-f]")?.dataset.f, pan = phone || e.button === 1 || !id;
-    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    fingers.current.set(e.pointerId, at(e));
     setSel(id ?? null); setAfter(null);
-    const from = frames.find((f) => f.id === id), sx = e.clientX, sy = e.clientY, c0 = { ...cam.current };
+    const from = frames.find((f) => f.id === id), { x: sx, y: sy } = at(e), c0 = { ...cam.current };
     const go = (m: PointerEvent) => {
       if (!fingers.current.has(m.pointerId)) return;
       const F = fingers.current, was = [...F.values()].map((p) => ({ ...p }));
-      F.set(m.pointerId, { x: m.clientX, y: m.clientY });
+      const q = at(m);
+      F.set(m.pointerId, q);
       if (F.size === 2) {
         if (m.pointerId !== e.pointerId) return;
-        const now = [...F.values()], r = box.current!.getBoundingClientRect(), d = (p: { x: number; y: number }[]) => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-        zoomAt((cam.current.k * d(now)) / (d(was) || 1), (now[0].x + now[1].x) / 2 - r.left, (now[0].y + now[1].y) / 2 - r.top);
-      } else if (pan) { cam.current.x = c0.x + m.clientX - sx; cam.current.y = c0.y + m.clientY - sy; paint(); }
-      else if (from) setFrames((fs) => fs.map((f) => (f.id === id ? { ...f, x: from.x + (m.clientX - sx) / c0.k, y: from.y + (m.clientY - sy) / c0.k } : f)));
+        const now = [...F.values()], r = rect(box.current!), d = (p: { x: number; y: number }[]) => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+        zoomAt((cam.current.k * d(now)) / (d(was) || 1), (now[0].x + now[1].x) / 2 - r.x, (now[0].y + now[1].y) / 2 - r.y);
+      } else if (pan) { cam.current.x = c0.x + q.x - sx; cam.current.y = c0.y + q.y - sy; paint(); }
+      else if (from) setFrames((fs) => fs.map((f) => (f.id === id ? { ...f, x: from.x + (q.x - sx) / c0.k, y: from.y + (q.y - sy) / c0.k } : f)));
     };
     const up = (m: PointerEvent) => { if (m.pointerId !== e.pointerId) return; fingers.current.delete(e.pointerId); removeEventListener("pointermove", go); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
     addEventListener("pointermove", go); addEventListener("pointerup", up); addEventListener("pointercancel", up);
