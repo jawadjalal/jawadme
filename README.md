@@ -33,7 +33,8 @@ desktop with a different window open, and the address bar follows whichever wind
 - **`Dock.tsx`**: the swelling dock. **`genie.ts`**: a window going into it, as ruled paper.
 - **`Wallpaper.tsx`, `sun.ts`**: London, with the sun where it is right now. When it sets there it is night here.
 - **`early.ts`, `fit.ts`**: the two scripts that travel in the page. They pick day or night, ask for the wallpaper, put
-  the first window in its place and shade London in, all before React arrives. Nothing on the first screen waits for it.
+  the first window in its place and draw London in line by line, all before React arrives. Nothing on the first screen
+  waits for it. The order of the lines is in `public/os/wall/*-when.avif`: how far into the drawing the pen reaches each point.
 - **`Grip.tsx`**: the sun, which you can drag down.
 - **`Phone.tsx`**: the same programs, one at a time, under 760px.
 - **`Os.tsx`**: what the server sends: the free slots from Cal.com and the weather from Open-Meteo, every half hour.
@@ -41,7 +42,7 @@ desktop with a different window open, and the address bar follows whichever wind
 
 ## Redrawing it (`art`)
 
-`art/wallpaper` models London in Blender and draws it with a pen engine, `art/icons` does the icons and `art/chrome` the
+`art/wallpaper` models London in Blender and draws it with a pen engine (which also writes down the order it drew in), `art/icons` does the icons and `art/chrome` the
 window edges. `art/export.py` writes the files the site serves, `art/peek.py` what sticks out of the folders. `art/og.cjs` takes the share pictures.
 They need Python with `bpy`, `numba`, `opencv-python-headless`, `scipy`, `shapely` and `pillow`.
 

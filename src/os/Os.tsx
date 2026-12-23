@@ -3,7 +3,7 @@
 
 import { getBooking } from "@/components/felt/booking";
 import { Desktop, type Boot } from "./Desktop";
-import { light, pencil } from "./early";
+import { draw, light } from "./early";
 import { fitDock, fitWindow } from "./fit";
 import { APPS } from "./registry";
 import { getSky } from "./sky";
@@ -21,9 +21,9 @@ export async function Os({ boot }: { boot: Boot }) {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: `(${light})()` }} />
-      <noscript><style>{".boot{display:none!important}"}</style></noscript>
+      <noscript><style>{".boot{display:none!important}.dock,.pdock,.icons,.pgrid{visibility:visible!important}"}</style></noscript>
       <Desktop boot={boot} booking={booking} sky={sky} />
-      <script dangerouslySetInnerHTML={{ __html: `${fit(boot)};(${pencil})()` }} />
+      <script dangerouslySetInnerHTML={{ __html: `${fit(boot)};(${draw})()` }} />
     </>
   );
 }
