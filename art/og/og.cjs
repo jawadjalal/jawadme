@@ -8,7 +8,7 @@ const PAGES = { "": "/", about: "/about", work: "/work", contact: "/", ambitious
 (async () => {
   const b = await chromium.launch(), tmp = mkdtempSync(`${require("os").tmpdir()}/og-`), jobs = [];
   await Promise.all(Object.entries(PAGES).map(async ([dir, path]) => {
-    const p = await b.newPage({ viewport: { width: 1120, height: 667 }, deviceScaleFactor: 2 });
+    const p = await b.newPage({ viewport: { width: 1120, height: 660 }, deviceScaleFactor: 2 });
     await p.addInitScript(() => localStorage.setItem("jawados", JSON.stringify({ theme: "day", dock: 50 })));
     await p.goto(process.argv[2] + path);
     await p.waitForFunction(() => document.documentElement.dataset.booted && document.querySelector(".os[data-ready]"));

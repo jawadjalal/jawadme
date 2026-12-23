@@ -7,8 +7,8 @@ import numpy as np
 from PIL import Image
 
 W, H, S = 1200, 630, 3
-BOX = (26, 58, 1646, 908.5)
-SCREEN = [(430.9, 136.2), (1232.9, 136.2), (1229.6, 612.4), (435.3, 613.3)]
+BOX = (42, 0, 1732, 887)
+SCREEN = [(480.7, 51.4), (1292.1, 51.2), (1292.2, 529.0), (480.7, 529.3)]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
