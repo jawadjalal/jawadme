@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FILES, JOBS, SITE_LIST, TOOLS } from "../content";
+import { FILES, FOLDERS, JOBS, KIND, PHONE, EMAIL, SITE_LIST } from "../content";
 import { Logo } from "../Logo";
 import { APPS, isApp, type AppId } from "../registry";
 import { close, get, open, set } from "../store";
@@ -10,13 +10,28 @@ import { Bar } from "./ui";
 
 type Line = { q?: string; a?: ReactNode };
 const VERBS = ["Sketching", "Sharpening", "Rubbing out", "Cross-hatching", "Feeding the pigeon"];
-const HELP = [["what do you do", "the short version"], ["ls", "what’s on this machine"], ["open photos", "or any other app"], ["rain", "make it rain on London"], ["night", "turn the sun off"], ["book", "15 minutes with me"], ["clear", "a clean sheet"]];
+const HELP = [["what do you do", "the short version"], ["ls", "what’s on this machine"], ["cd ads", "open a folder"], ["cat contact.txt", "how to reach me"], ["open photos", "or any other app"], ["rain", "make it rain on London"], ["night", "turn the sun off"], ["book", "15 minutes with me"], ["clear", "a clean sheet"]];
 
 function answer(q: string): ReactNode | (() => ReactNode) {
   const s = q.toLowerCase().replace(/^\//, "").trim(), [cmd, ...rest] = s.split(/\s+/), arg = rest.join(" ");
   const app = (Object.keys(APPS) as AppId[]).find((a) => APPS[a].line && (a === arg || APPS[a].name.toLowerCase() === arg || (arg && APPS[a].name.toLowerCase().startsWith(arg))));
   if (/^(help|\?)$/.test(cmd)) return <dl>{HELP.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
-  if (cmd === "ls") return `${FILES.length} pictures, ${SITE_LIST.length} websites, ${TOOLS.length} tools, 1 pigeon`;
+  if (cmd === "ls") {
+    const dir = FOLDERS.find((f) => f.id === arg.replace(/\/$/, "") || f.name.toLowerCase() === arg.replace(/\/$/, ""));
+    if (dir) return (dir.id === "sites" ? SITE_LIST.map((x) => x.name) : FILES.filter((f) => f.folder === dir.id).map((f) => f.name)).join("\n") || "Nothing in there.";
+    return `${FOLDERS.map((f) => `${f.id}/`).join("  ")}\nabout.txt  contact.txt  kind-words.txt  resume.pdf`;
+  }
+  if (cmd === "cat" || (cmd === "open" && /\.(txt|pdf)$/.test(arg))) {
+    if (/about/.test(arg)) return "I design it, then I build it. Ads, websites, apps and 3D, from London.";
+    if (/contact/.test(arg)) return `${PHONE}\n${EMAIL}\nOr type book.`;
+    if (/kind/.test(arg)) return KIND.slice(0, 5).map(([at, , , words]) => `${words}  (@${at})`).join("\n");
+    if (/resume|cv/.test(arg)) return () => { open("resume"); return "Opened the resume."; };
+    return arg ? `cat: ${arg}: No such file` : "cat what?";
+  }
+  if (cmd === "cd") {
+    const dir = FOLDERS.find((f) => f.id === arg.replace(/\/$/, "") || f.name.toLowerCase() === arg.replace(/\/$/, ""));
+    if (dir) return () => { open("finder", dir.id); return `Opened ${dir.name} in Finder.`; };
+  }
   if (/^(open|cd|start)$/.test(cmd)) return app ? () => { open(app); return `Opened ${APPS[app].name}.`; } : arg ? `There’s no ${arg} on here. Try photos, notes or blender.` : "Open what?";
   if (isApp(cmd) && !rest.length && APPS[cmd].line) return () => { open(cmd); return `Opened ${APPS[cmd].name}.`; };
   if (cmd === "rain") return () => { const r = !get().rain; set({ rain: r }); return r ? "Raining on London. Say it again to stop." : "Dry again."; };
@@ -31,7 +46,8 @@ function answer(q: string): ReactNode | (() => ReactNode) {
   if (cmd === "echo") return q.slice(5) || " ";
   if (cmd === "whoami") return "Someone ambitious, I hope.";
   if (/what do you do|who are you|about|jawad|who is/.test(s)) return "I design it, then I build it. Ads, websites, apps and 3D, from London.";
-  if (/work|cv|resume|experience|job/.test(s)) return JOBS.map((j) => `${j.co}, ${j.role.toLowerCase()}`).join("\n");
+  if (/cv|resume/.test(s)) return () => { open("resume"); return "Opened the resume."; };
+  if (/work|experience|job/.test(s)) return JOBS.map((j) => `${j.co}, ${j.role.toLowerCase()}`).join("\n");
   if (/^(hi|hey|hello|yo)$/.test(cmd)) return "Hey. What are you building?";
   if (/make|build|fix|write|create|design|code/.test(s)) return "I’d love to, but I’m a drawing. The person who drew me does this for real. Type book.";
   return "I’m a drawing of Claude Code, so I only know a few tricks. Type help to see them.";

@@ -281,7 +281,7 @@
 @container win (max-width: 600px) {
   .app { flex-direction: column; } .side, .notes .side, .messages .side { width: auto; display: flex; gap: 6px; padding: 46px 12px 9px; border-right: 0; border-bottom: 1.2px solid var(--ink); overflow: auto hidden; scrollbar-width: none; } .side h3 { display: none; }
   .row, .nt, .chat { width: auto !important; flex: none; } .nt { padding: 7px 12px !important; } .nt span, .chat small { display: none; } .nt + .nt { margin: 0; } .chat { grid-template-columns: 30px 1fr; padding: 4px 14px 4px 5px !important; } .av { width: 30px; height: 30px; } .av img { width: 22px; height: 22px; }
-  .notes .tb { height: 18px; } .page { padding: 0 22px 40px; } .page h1 { font-size: 27px; } .page > .inked { width: 104px; height: 104px; margin: -4px -6px 4px 12px; }
+  .notes .tb { height: 18px; } .notes .tb:has(.btn) { height: auto; padding: 8px 14px; } .page { padding: 0 22px 40px; } .page h1 { font-size: 27px; } .page > .inked { width: 104px; height: 104px; margin: -4px -6px 4px 12px; }
   .split { display: block; overflow: auto; } .ask { padding: 58px 22px 22px; border-right: 0; border-bottom: 1.2px solid var(--ink); display: grid; grid-template-columns: 76px 1fr; gap: 0 16px; align-items: center; } .ask h2 { margin: 0 !important; } .ask > p, .ask > a { grid-column: 1 / -1; } .say-it { font-size: 19px; margin: 6px 0 10px !important; } .ask > .picks { grid-column: 1 / -1; margin: 16px 0 6px; } .fall { padding-top: 8px; }
   .times { min-height: 600px; overflow: hidden; } .standin { justify-content: flex-start; padding: 24px 20px; }
   .find, .photos .range, .frame > span { display: none; } .shout { font-size: 121px; } .lh, .lr { grid-template-columns: 1fr 1.2fr; } .lh span:last-child, .lr span:last-child { display: none; }
@@ -406,3 +406,14 @@
   .bl-main { grid-template-columns: minmax(0, 1fr); } .bl-side, .bl-spaces { display: none; } .bl-over dl { grid-template-columns: minmax(0, 1fr); }
   .bl-top, .bl-head { padding-block: 6px; }
 }
+
+/* Compass: the address is a field, and a live site fills the window */
+.addr-form { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; margin: 0 auto; max-width: 420px; }
+.addr-form .addr { width: 100%; background: transparent; color: inherit; font: inherit; }
+.addr-form .addr:focus { text-align: left !important; }
+.web.col { overflow: hidden; } .web.col > p { flex: none; } .web.col > p span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.web iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
+.compass .empty { padding: 20px 18px; }
+/* Notes: your own note is a page you can type on */
+.page.own { flex: 1; width: 100%; resize: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: 17px; padding-top: 6px; }
+.page.own:focus-visible { outline: none; }
