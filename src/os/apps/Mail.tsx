@@ -2,7 +2,7 @@
 
 // A new message, to him. It goes through the site's own /api/contact, so nobody needs a mail program set up.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { track } from "@/lib/track";
 import type { AppProps } from "../Desktop";
 import { EMAIL, REASONS, type Reason } from "../content";
@@ -13,10 +13,11 @@ import { Bar, Picks } from "./ui";
 // what has been typed stays while the page is open, as a draft would
 const draft = { from: "", name: "", text: "", why: "chat" as Reason };
 
-export function Mail(_: AppProps) {
-  const [d, setD] = useState(() => ({ ...draft })), [state, setState] = useState<"" | "sending" | "sent" | "failed" | "busy">("");
+export function Mail({ win }: AppProps) {
+  const [d, setD] = useState(() => { if (win.arg) draft.text = win.arg; return { ...draft }; }), [state, setState] = useState<"" | "sending" | "sent" | "failed" | "busy">(""), asked = useRef(win.ask);
   const put = (p: Partial<typeof draft>) => { Object.assign(draft, p); setD({ ...draft }); };
   const reason = REASONS.find((r) => r.id === d.why)!;
+  if (asked.current !== win.ask) { asked.current = win.ask; if (win.arg) { put({ text: win.arg }); setState(""); } }
 
   const send = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

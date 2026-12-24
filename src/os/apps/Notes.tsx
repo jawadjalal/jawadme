@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BEST, CLIENTS, EMAIL, JOBS, KIND, LINKS, PHONE, SOCIAL, TEA, fileById } from "../content";
 import { Face } from "../art";
 import { Logo } from "../Logo";
@@ -114,18 +114,23 @@ const NOTES: Note[] = [
   },
 ];
 
-export function Notes({ win }: AppProps) {
-  const [id, setId] = useState(win.arg ?? "hello"), asked = useRef(win.ask);
+export function Notes({ win, phone }: AppProps) {
+  const [id, setId] = useState(win.arg ?? "hello"), asked = useRef(win.ask), [mine, setMine] = useState("");
+  // the visitor's own note lives in their browser and nowhere else
+  useEffect(() => { try { setMine(localStorage.getItem("jawados-note") ?? ""); } catch {} }, []);
+  const write = (t: string) => { setMine(t); try { localStorage.setItem("jawados-note", t); } catch {} };
   if (asked.current !== win.ask) { asked.current = win.ask; if (win.arg) setId(win.arg); }
-  const n = NOTES.find((x) => x.id === id) ?? NOTES[0], Body = n.body;
+  const own = id === "yours", n = NOTES.find((x) => x.id === id) ?? NOTES[0], Body = n.body;
   return (
     <div className="app notes">
       <Side label="Notes">
-        {NOTES.map((x) => <button key={x.id} className="nt" aria-current={x === n || undefined} onClick={() => setId(x.id)}><b>{x.name}</b><span>{x.peek}</span></button>)}
+        {NOTES.map((x) => <button key={x.id} className="nt" aria-current={(!own && x === n) || undefined} onClick={() => setId(x.id)}><b>{x.name}</b><span>{x.peek}</span></button>)}
+        <button className="nt" aria-current={own || undefined} onClick={() => setId("yours")}><b>{mine.trim().split("\n")[0] || "New note"}</b><span>Yours. It stays in this browser.</span></button>
       </Side>
       <div className="col">
-        <Bar lights={false} />
-        <article className="scroll page" key={n.id} tabIndex={0}><h1>{n.name}</h1><Body /></article>
+        <Bar lights={false} right={own ? <button className="btn pri" disabled={!mine.trim()} onClick={() => open("mail", mine)}>Send it to Jawad</button> : phone ? null : <button className="btn" onClick={() => setId("yours")}>New note</button>} />
+        {own ? <textarea className="page own" autoFocus value={mine} onChange={(e) => write(e.target.value)} aria-label="Your note" placeholder="Write anything. What are you building?" maxLength={3900} />
+          : <article className="scroll page" key={n.id} tabIndex={0}><h1>{n.name}</h1><Body /></article>}
       </div>
     </div>
   );
