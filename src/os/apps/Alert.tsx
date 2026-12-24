@@ -59,8 +59,8 @@ export function Alert({ win, booking, phone }: AppProps) {
         </>
       )}
       <div className="ways">
-        <a className="btn big" href="/message" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); write(); }}><span>Send a message</span></a>
         <a className="btn pri big" href="/contact" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); book(); }} onPointerEnter={() => loadCal()("init", "warm", { origin: "https://cal.com" })}><span>Book a call</span></a>
+        <a className="btn big" href="/message" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); write(); }}><span>Send a message</span></a>
         {no === "yes" ? <button className="btn no" onClick={() => close(win.id)}>Look round</button> : (
           <button className="btn no" onClick={refuse} data-off={no || undefined}>
             <span>Don’t Allow</span>
