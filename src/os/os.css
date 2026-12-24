@@ -289,10 +289,10 @@
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) { .os[data-only="desk"] { display: none; } }
 @media not all and (max-width: 760px) { @media (min-height: 501px), not all and (pointer: coarse) { .os[data-only="phone"] { display: none; } } }
 :root[data-booted="1"] :is(.bar-top, .status) { animation: from-above .5s var(--out) both; }
-:root[data-booted="1"] :is([data-app-win="alert"] .win-in, .popup) { animation: settle .5s var(--out) both; }
+:root[data-booted="1"] [data-app-win="alert"] .win-in { animation: settle .5s var(--out) both; }
 /* a plain ruled line until the inked edge is here, so a window is never without one */
-:root[data-booted]:not([data-ready]) :is(.win-in, .popup, .btn) { box-shadow: inset 0 0 0 1.5px var(--ink); } :root[data-booted]:not([data-ready]) :is(.win-in, .popup, .btn)::before { opacity: 0; }
-:root[data-booted="1"] :is(.win-in, .popup) { transition: box-shadow .2s .25s; } :root[data-booted="1"] :is(.win-in, .popup)::before { transition: opacity .3s; }
+:root[data-booted]:not([data-ready]) :is(.win-in, .notice, .btn) { box-shadow: inset 0 0 0 1.5px var(--ink); } :root[data-booted]:not([data-ready]) :is(.win-in, .notice, .btn)::before { opacity: 0; }
+:root[data-booted="1"] :is(.win-in, .notice) { transition: box-shadow .2s .25s; } :root[data-booted="1"] :is(.win-in, .notice)::before { transition: opacity .3s; }
 :root[data-booted="1"][data-hand] .pad { animation: settle .5s var(--out) .12s both; }
 :root[data-booted="1"] .alert small { animation: fade .4s; }
 :root[data-booted="1"][data-on] :is(.dock, .pdock) { animation: from-below .6s var(--out) both; } :root[data-booted="1"][data-on] :is(.icons li, .pgrid li) { animation: settle .45s var(--out) both; }
