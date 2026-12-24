@@ -22,13 +22,13 @@ export function Tools({ win }: AppProps) {
             <section key={g} aria-label={g}>
               <h3>{g}</h3>
               <ul>{TOOLS.filter((x) => x.group === g).map((x) => (
-                <li key={x.id}><button aria-pressed={x === t} onClick={() => setId(x.id)} onDoubleClick={() => (x.app ? open(x.app) : window.open(x.href, "_blank", "noopener"))}><Logo id={x.logo ?? x.id} s={62} /><span>{x.name}</span></button></li>
+                <li key={x.id}><button aria-pressed={x === t} onClick={() => setId(x.id)} onDoubleClick={() => (x.app ? open(x.app) : window.open(x.href, "_blank", "noopener"))}><span className="tag"><Logo id={x.logo ?? x.id} s={60} /></span><span>{x.name}</span></button></li>
               ))}</ul>
             </section>
           ))}
         </div>
         <aside className="held" key={t.id} aria-live="polite">
-          <Logo id={t.logo ?? t.id} s={76} />
+          <span className="tag"><Logo id={t.logo ?? t.id} s={76} /></span>
           <h2>{t.name}</h2>
           <p>{t.line}</p>
           {t.app ? <button className="btn" onClick={() => open(t.app!)}>Open it here</button> : <a className="btn" href={t.href} target="_blank" rel="noopener noreferrer">Visit the site</a>}

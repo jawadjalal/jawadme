@@ -40,7 +40,7 @@ const board = (COLS: number, TOP: number) => {
   });
   return { frames, w: COLS * W + (COLS - 1) * GAP, h: Math.max(...frames.map((f) => f.y + f.h)) };
 };
-const DESK = board(5, 480), HAND = board(3, 330);
+const DESK = board(5, 290), HAND = board(3, 220);
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2);
 
 export default function Figma({ phone }: AppProps) {
@@ -174,7 +174,7 @@ export default function Figma({ phone }: AppProps) {
       </>} />
       <div className="canvas" ref={box} onPointerDown={down} style={mate ? ({ "--m": mate.ink } as React.CSSProperties) : undefined} data-after={mate ? "" : undefined}>
         <div className="layer" ref={layer}>
-          <h2 className="shout" style={{ width: ALL.w }}>I don’t use this any more.<br />I’m agent native.</h2>
+          <h2 className="shout" style={{ width: ALL.w }}>I’m agent native now.</h2>
           {frames.map((f) => (
             <div key={f.id} data-f={f.id} data-sel={f.id === sel || undefined} data-done={done.has(f.id) || undefined} className="frame" style={{ left: f.x, top: f.y, width: f.w, height: f.h }} onDoubleClick={() => open("preview", f.id, f.name)}>
               <span>{f.name}</span>{done.has(f.id) ? <img src={f.src} alt={f.name} draggable={false} /> : null}

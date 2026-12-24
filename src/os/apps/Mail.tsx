@@ -50,6 +50,7 @@ export function Mail({ win }: AppProps) {
   return (
     <form className="col mail" onSubmit={send} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.requestSubmit(); }}>
       <Bar title="New message" right={<button className="btn pri" type="submit" disabled={state === "sending"}><span>{state === "sending" ? "Sending" : "Send"}</span></button>} />
+      <span className="stamp" aria-hidden="true"><img src="/ink/m-pigeon.webp" alt="" /></span>
       <div className="line to"><span>To</span><b>Jawad</b><small>{EMAIL}</small></div>
       <label className="line"><span>From</span><input type="email" required value={d.from} onChange={(e) => put({ from: e.target.value })} placeholder="you@yours.com" autoComplete="email" maxLength={160} /></label>
       <label className="line"><span>Name</span><input required value={d.name} onChange={(e) => put({ name: e.target.value })} placeholder="Your name" autoComplete="name" maxLength={80} /></label>
