@@ -17,7 +17,7 @@ export const APPS: Record<AppId, App> = {
   claude: { name: "Claude Code", w: 720, h: 460, line: "Type at it" },
   figma: { name: "Figma", w: 1060, h: 640, line: "I don’t use it any more" },
   blender: { name: "Blender", w: 1080, h: 680, line: "Model something" },
-  tools: { name: "Toolbox", w: 800, h: 560, line: "Everything I work with" },
+  tools: { name: "Toolbox", w: 820, h: 648, line: "Everything I work with" },
   booth: { name: "Booth", w: 640, h: 520, line: "See yourself in ink" },
   settings: { name: "Settings", w: 574, h: 470, line: "Time of day, weather, the dock" },
   trash: { name: "Trash", w: 640, h: 340, line: "Old versions of this website" },
