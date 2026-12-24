@@ -23,6 +23,7 @@ export function Alert({ win, booking, phone }: AppProps) {
     const a = rect(f), b = rect(o);
     morph(win.id, "calendar", { x: a.x - b.x, y: a.y - b.y, w: a.w, h: a.h });
   };
+  const write = () => { track("mail_open", { src: "alert" }); morph(win.id, "mail"); };
   const refuse = () => {
     if (no) return;
     setNo("drawing");
@@ -57,14 +58,15 @@ export function Alert({ win, booking, phone }: AppProps) {
           <p>Jawad designs and builds things in London, and wants 15 minutes to hear what you’re building.</p>
         </>
       )}
-      <div>
-        {no === "yes" ? <button className="btn big" onClick={() => close(win.id)}>Look round</button> : (
-          <button className="btn big" onClick={refuse} data-off={no || undefined}>
+      <div className="ways">
+        <a className="btn big" href="/message" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); write(); }}><span>Send a message</span></a>
+        <a className="btn pri big" href="/contact" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); book(); }} onPointerEnter={() => loadCal()("init", "warm", { origin: "https://cal.com" })}><span>Book a call</span></a>
+        {no === "yes" ? <button className="btn no" onClick={() => close(win.id)}>Look round</button> : (
+          <button className="btn no" onClick={refuse} data-off={no || undefined}>
             <span>Don’t Allow</span>
             {no ? <svg className="cross" viewBox="0 0 150 38" preserveAspectRatio="none" fill="none" aria-hidden="true"><path pathLength={1} d="M10 21 138 9 14 27 142 15 20 32 136 23 40 33 128 29" /></svg> : null}
           </button>
         )}
-        <a className="btn pri big" href="/contact" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); book(); }} onPointerEnter={() => loadCal()("init", "warm", { origin: "https://cal.com" })}><span>Book a call</span></a>
       </div>
       <small>{free ? `Next free ${free}` : "\u00a0"}</small>
     </div>

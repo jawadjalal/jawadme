@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
 import { Glyph, Pigeon } from "./art";
-import { EMAIL } from "./content";
 import { APPS, DOCK, type AppId } from "./registry";
 import { close, focus, get, minimise, open, quit, set, useOS, zoom } from "./store";
 
@@ -48,7 +47,7 @@ function useMenus(): Menu[] {
         ...(shown.length ? (["-"] as Item[]) : []), ...shown.map((w): Item => ({ t: w.title ?? APPS[w.app].name, tick: w.id === id, on: () => focus(w.id) })),
       ],
     },
-    { id: "help", label: "Help", items: [{ t: "Search", k: "⌘K", on: () => set({ panel: "spotlight" }) }, { t: "Ask Jawad…", on: go("messages") }, { t: "Email Jawad…", on: () => { location.href = `mailto:${EMAIL}`; } }] },
+    { id: "help", label: "Help", items: [{ t: "Search", k: "⌘K", on: () => set({ panel: "spotlight" }) }, { t: "Ask Jawad…", on: go("messages") }, { t: "Send a message…", on: go("mail") }] },
   ];
 }
 

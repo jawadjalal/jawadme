@@ -18,5 +18,5 @@ export const FAQ: { q: string; a: string }[] = [
   ...(now ? [{ q: `what is ${now.co}?`, a: `${now.co} is the design studio jawad founded and runs, from 2026 to now. it designs websites for startups and builds them from scratch.` }] : []),
   ...(ignaru ? [{ q: "what is ignaru?", a: `ignaru is a design tool jawad designs and builds. ${ignaru.lines.slice(1).join(" ")}` }] : []),
   { q: "where has he worked?", a: past.map((t) => `${t.role} at ${t.co} (${t.years}): ${t.what.charAt(0).toLowerCase() + t.what.slice(1).replace(/\. 14m views at its launch$/i, "")}.`).join(" ") + " both roles are in the past." },
-  { q: "how do i work with him?", a: `book a free 15 minute video call at jawadjalal.com/cal, or email ${IDENTITY.email}.` },
+  { q: "how do i work with him?", a: `book a free 15 minute video call at jawadjalal.com/cal, send a message at jawadjalal.com/message, or email ${IDENTITY.email}.` },
 ];

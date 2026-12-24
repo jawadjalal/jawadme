@@ -6,12 +6,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadCal, trackBooking } from "@/components/cal";
 import { Face } from "../art";
-import { BOOK, EXAMPLES } from "../content";
+import { track } from "@/lib/track";
+import { BOOK, EXAMPLES, REASONS, type Reason } from "../content";
 import { nextFree } from "../free";
 import { useOS } from "../store";
 import { london } from "../sun";
 import type { AppProps } from "../Desktop";
-import { Bar, Tool } from "./ui";
+import { Bar, Picks, Tool } from "./ui";
 
 const LINK = new URL(BOOK).pathname.slice(1);
 /** The narrowest Cal.com can be and still show the month and the times side by side. */
@@ -62,7 +63,7 @@ function Month({ booking, pick, on }: { booking: AppProps["booking"]; pick: (iso
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="wd" aria-hidden="true">{d}</span>)}
         {Array.from({ length: lead }, (_, i) => <span key={`l${i}`} />)}
         {Array.from({ length: days }, (_, i) => {
-          const d = i + 1, gone = turn === 0 && d < today;
+          const d = i + 1, gone = (turn === 0 && d < today) || (!!booking.from && iso(d) < booking.from);
           return <button type="button" key={d} disabled={gone} data-free={free.has(iso(d)) || undefined} data-on={on === iso(d) || undefined} style={{ "--i": i } as React.CSSProperties} aria-label={`${d} ${month}`} onClick={() => pick(iso(d))}>{d}</button>;
         })}
       </div>
@@ -71,19 +72,25 @@ function Month({ booking, pick, on }: { booking: AppProps["booking"]; pick: (iso
 }
 
 export function Calendar({ booking, win }: AppProps) {
-  const [b, setB] = useState(""), [s, setS] = useState(""), [n, setN] = useState(0), [date, setDate] = useState<string>(), [sent, setSent] = useState(""), [ready, setReady] = useState(false), [slow, setSlow] = useState(false), [live, setLive] = useState(false);
+  const [why, setWhy] = useState<Reason>("chat"), [picked, setPicked] = useState(false), [vals, setVals] = useState<Record<string, string>>({}), [n, setN] = useState(0), [date, setDate] = useState<string>(), [sent, setSent] = useState(""), [ready, setReady] = useState(false), [slow, setSlow] = useState(false), [live, setLive] = useState(false);
   const front = useOS((x) => x.front === win.id), touched = useRef(false), side = useRef<HTMLDivElement>(null);
   const [free, setFree] = useState<string | null>(null);
+  const reason = REASONS.find((r) => r.id === why)!, typed = reason.blanks.some((_, i) => vals[`${why}${i}`]);
   useEffect(() => { setFree(nextFree(booking, new Date())); }, [booking]);
 
   useEffect(() => {
-    if (b || s || !front || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typed || why !== "stuck" || !front || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => setN((x) => (x + 1) % EXAMPLES.length), 3200);
     return () => clearInterval(t);
-  }, [b, s, front]);
+  }, [typed, why, front]);
 
-  const words = [b.trim() && `I’m building ${b.trim()}`, s.trim() && `I’m stuck on ${s.trim()}`].filter(Boolean).join(" and ");
-  const notes = words ? `${words}.` : "", href = `${BOOK}${notes ? `?notes=${encodeURIComponent(notes)}` : ""}`;
+  // "Hire me: I need a landing page and I’d like it by Friday." Nothing is added until something is picked or typed.
+  const words = reason.blanks.map(([lead], i) => { const v = vals[`${why}${i}`]?.trim(); return v ? `${i ? lead.replace(/^and /, "") : lead} ${v}` : ""; }).filter(Boolean).join(" and ");
+  const notes = words ? `${reason.name}: ${words}.` : picked ? `${reason.name}.` : "";
+  // while Jawad is away, Cal opens on the day they are back
+  const away = booking.from && booking.from > new Date().toISOString().slice(0, 10) ? booking.from : undefined;
+  const query = [notes && `notes=${encodeURIComponent(notes)}`, away && `date=${away}&month=${away.slice(0, 7)}`].filter(Boolean).join("&");
+  const href = `${BOOK}${query ? `?${query}` : ""}`;
 
   // the window has finished growing before a whole other website is asked to start inside it
   useEffect(() => { trackBooking("book_open", "calendar"); loadCal(); const t = setTimeout(() => setLive(true), 640); return () => clearTimeout(t); }, []);
@@ -112,12 +119,17 @@ export function Calendar({ booking, win }: AppProps) {
         <div className="ask">
           <Face s={76} />
           <h2>15 minutes with Jawad</h2>
-          <p className="say-it">I’m building <Blank label="What you’re building" hint={EXAMPLES[n][0]} value={b} set={setB} /> and I’m stuck on <Blank label="Where it’s stuck" hint={EXAMPLES[n][1]} value={s} set={setS} /></p>
+          <Picks label="What it’s about" items={REASONS} value={why} set={(v) => { setWhy(v); setPicked(true); track("book_reason", { why: v }); }} />
+          <p className="say-it" key={why}>
+            {reason.blanks.map(([lead, hint], i) => (
+              <span key={i}>{lead} <Blank label={lead} hint={hint || EXAMPLES[n][i]} value={vals[`${why}${i}`] ?? ""} set={(v) => setVals((o) => ({ ...o, [`${why}${i}`]: v }))} /> </span>
+            ))}
+          </p>
           <p className="dim">{free ? `Free, on video. Next one is ${free}.` : "Free, and on video."}</p>
           <a className="fall" href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackBooking("book_open", "calendar-link")}>Open on Cal.com</a>
         </div>
         <div className="times" ref={side} data-ready={ready || undefined}>
-          {live ? <Embed key={`${sent}|${date ?? ""}`} notes={sent} date={date} onReady={() => setReady(true)} /> : null}
+          {live ? <Embed key={`${sent}|${date ?? ""}`} notes={sent} date={date ?? away} onReady={() => setReady(true)} /> : null}
           <div className="standin" inert={ready || undefined} aria-hidden={ready || undefined}>
             <Month booking={booking} on={date} pick={(d) => { setReady(false); setDate(d); }} />
             {slow ? <a className="btn pri big" href={href} target="_blank" rel="noopener noreferrer"><span>Pick a time on Cal.com</span></a> : <p className="fetching">{date ? "Fetching the times" : "Fetching my calendar"}</p>}

@@ -46,6 +46,7 @@
 .alert[data-no] h1 { margin-block: auto !important; } .alert p { margin-top: 8px !important; font-size: 14px; line-height: 1.42; text-wrap: pretty; max-width: 306px; }
 .alert > div { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
 .alert > div .btn { min-height: 42px; font-size: 14.5px; padding: 0 10px; }
+.alert > div .no { grid-column: 1 / -1; justify-self: center; min-width: 50%; min-height: 32px; margin-top: -4px; font-size: 13px; }
 .alert small { margin-top: 13px; font-size: 12.5px; line-height: 16px; color: var(--dim); }
 .alert .cross { position: absolute; inset: 0; width: 100%; height: 100%; } .alert .cross path { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: scrawl .42s cubic-bezier(.4, 0, .5, 1) both; }
 @keyframes scrawl { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -164,6 +165,25 @@
 .ask { display: flex; flex-direction: column; align-items: flex-start; padding: 62px 26px 24px 30px; border-right: 1.2px solid var(--ink); overflow: auto; }
 .ask h2 { margin: 16px 0 14px !important; font-size: 23px; font-weight: 650; line-height: 1.14; letter-spacing: -.028em; text-wrap: balance; }
 .say-it { width: 100%; font-size: 19px; line-height: 1.3; letter-spacing: -.017em; margin-bottom: 22px !important; } .ask .blank { display: block; margin: 3px 0 15px; font-size: 22px; padding-bottom: 3px; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.picks button { min-height: 28px; padding: 0 11px; border: 1.2px solid var(--ink); border-radius: 99px; font-size: 13px; font-weight: 500; }
+.picks [aria-checked="true"] { background: var(--ink); color: var(--paper); }
+.say-it span { display: block; }
+.mail { overflow: hidden; }
+.mail .line { display: flex; align-items: center; gap: 10px; min-height: 42px; margin: 0 18px; border-bottom: 1px solid var(--hair); }
+.mail .line > span { flex: none; width: 48px; color: var(--dim); }
+.mail .line input { flex: 1; min-width: 0; height: 40px; }
+.mail .to b { padding: 2px 10px; border: 1.2px solid var(--ink); border-radius: 99px; font-weight: 500; }
+.mail .to small { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--dim); font-size: 13px; }
+.mail .picks { margin: 0; padding: 7px 0; }
+.mail textarea { flex: 1; min-height: 90px; margin: 0; padding: 14px 18px; border: 0; background: none; resize: none; font: inherit; font-size: 15px; line-height: 1.5; color: inherit; }
+.mail .cap p[role="alert"] { font-weight: 500; }
+.mail .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.mail .sent { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+.mail .sent img { width: 96px; height: 96px; }
+.mail .sent h2 { font-size: 23px; font-weight: 650; letter-spacing: -.028em; }
+.mail .sent div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+.is-phone .mail input, .is-phone .mail textarea { font-size: 16px; }
 .blank { position: relative; display: inline-block; max-width: 100%; vertical-align: baseline; font-family: var(--f-hand); font-weight: 500; letter-spacing: 0; border-bottom: 1.6px solid var(--ink); line-height: 1.16; }
 .blank i { font-style: normal; display: block; padding: 0 4px; min-width: 60px; white-space: pre; overflow: hidden; visibility: hidden; }
 .blank input { position: absolute; inset: 0; width: 100%; padding: 0 4px; } .blank input::placeholder { opacity: .6; }
@@ -246,7 +266,7 @@
   .app { flex-direction: column; } .side, .notes .side, .messages .side { width: auto; display: flex; gap: 6px; padding: 46px 12px 9px; border-right: 0; border-bottom: 1.2px solid var(--ink); overflow: auto hidden; scrollbar-width: none; } .side h3 { display: none; }
   .row, .nt, .chat { width: auto !important; flex: none; } .nt { padding: 7px 12px !important; } .nt span, .chat small { display: none; } .nt + .nt { margin: 0; } .chat { grid-template-columns: 30px 1fr; padding: 4px 14px 4px 5px !important; } .av { width: 30px; height: 30px; } .av img { width: 22px; height: 22px; }
   .notes .tb { height: 18px; } .page { padding: 0 22px 40px; } .page h1 { font-size: 27px; } .page > .inked { width: 104px; height: 104px; margin: -4px -6px 4px 12px; }
-  .split { display: block; overflow: auto; } .ask { padding: 58px 22px 22px; border-right: 0; border-bottom: 1.2px solid var(--ink); display: grid; grid-template-columns: 76px 1fr; gap: 0 16px; align-items: center; } .ask h2 { margin: 0 !important; } .ask > p, .ask > a { grid-column: 1 / -1; } .say-it { font-size: 19px; margin: 16px 0 10px !important; } .fall { padding-top: 8px; }
+  .split { display: block; overflow: auto; } .ask { padding: 58px 22px 22px; border-right: 0; border-bottom: 1.2px solid var(--ink); display: grid; grid-template-columns: 76px 1fr; gap: 0 16px; align-items: center; } .ask h2 { margin: 0 !important; } .ask > p, .ask > a { grid-column: 1 / -1; } .say-it { font-size: 19px; margin: 6px 0 10px !important; } .ask > .picks { grid-column: 1 / -1; margin: 16px 0 6px; } .fall { padding-top: 8px; }
   .times { min-height: 600px; overflow: hidden; } .standin { justify-content: flex-start; padding: 24px 20px; }
   .find, .photos .range, .frame > span { display: none; } .shout { font-size: 121px; } .lh, .lr { grid-template-columns: 1fr 1.2fr; } .lh span:last-child, .lr span:last-child { display: none; }
   .start { padding: 4px 18px 28px; } .start section > div { grid-template-columns: 1fr 1fr; gap: 20px 14px; } .start span { font-size: 12px; }

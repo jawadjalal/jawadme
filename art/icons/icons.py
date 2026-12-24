@@ -264,7 +264,21 @@ def paper():
 def generic(key, t): return lambda: (tile(t), mark(key, 0, "black" if t == "white" else "white", 1.02, .14))
 
 
-ICONS = {f.__name__: f for f in (finder, notes, photos, compass, messages, calendar, claude, blender, figma, tools, booth, settings, trash, folder, paper)}
+def mail():
+    # an envelope, sealed, with the flap pressed down
+    tile("white"); W, H = .58, .40
+    poly([rect(0, 0, W * 2, H * 2, .05)], 0, "white", .14, .025)
+    def bar(a, b, z, w=.028, t="black"):
+        dx, dy = b[0] - a[0], b[1] - a[1]; n = math.hypot(dx, dy); ux, uy = -dy / n * w, dx / n * w
+        poly([[(a[0] + ux, a[1] + uy), (b[0] + ux, b[1] + uy), (b[0] - ux, b[1] - uy), (a[0] - ux, a[1] - uy)]], z, t, .02, .004)
+    flap = [(-W + .03, H - .02), (W - .03, H - .02), (0, -.06)]
+    poly([flap], .13, "grey", .05, .012)
+    bar(flap[0], flap[2], .19); bar(flap[1], flap[2], .19); bar(flap[0], flap[1], .19, .018)
+    bar((-W + .05, -H + .05), (-.14, .03), .14, .016); bar((W - .05, -H + .05), (.14, .03), .14, .016)
+    poly([disc(0, -.06, .085)], .2, "black", .05, .012)
+
+
+ICONS = {f.__name__: f for f in (finder, notes, photos, compass, messages, calendar, claude, blender, figma, tools, booth, settings, trash, folder, paper, mail)}
 ICONS["trash-empty"] = lambda: trash(False)
 for k, t in dict(cursor="white", openai="black", framer="white", react="white", nextdotjs="black", typescript="black", tailwindcss="white", supabase="black", vercel="white", openrouter="white", adobe="black", ignaru="black", capy="white").items():
     if k in MARKS: ICONS[k] = generic(k, t)

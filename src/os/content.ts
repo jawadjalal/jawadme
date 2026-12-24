@@ -167,6 +167,16 @@ export const SITE_GROUPS: { name: string; sites: Site[] }[] = [
 export const SITE_LIST: Site[] = SITE_GROUPS.flatMap((g) => g.sites);
 
 /** The blanks in the ask, filled in until you write your own. Made up. */
+/** Why somebody is getting in touch. The calendar and the mail window offer the same four. Each blank is the words
+ *  before it and the grey hint inside it; the empty hints are the ones that change (EXAMPLES). */
+export const REASONS = [
+  { id: "chat", name: "Just chat", blanks: [["I’d like to chat about", "anything at all"]], ask: "Say hello. What are you up to?" },
+  { id: "hire", name: "Hire me", blanks: [["I need", "a landing page"], ["and I’d like it by", "next Friday"]], ask: "What do you need made, and by when?" },
+  { id: "chance", name: "Opportunity", blanks: [["I’m from", "a space company"], ["and it’s about", "a new role"]], ask: "What’s the opportunity?" },
+  { id: "stuck", name: "I’m stuck", blanks: [["I’m building", ""], ["and I’m stuck on", ""]], ask: "What are you building, and where is it stuck?" },
+] as const;
+export type Reason = (typeof REASONS)[number]["id"];
+
 export const EXAMPLES = [["a better umbrella", "the wind"], ["a robot chef", "its attitude"], ["a bank for teens", "their parents"], ["a space company", "the space part"], ["an app for pigeons", "the thumbs"]] as const;
 export const TEA = [
   { at: "0:00", line: "You tell me what you’re building." },
