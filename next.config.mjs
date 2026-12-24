@@ -50,6 +50,8 @@ const nextConfig = {
   async rewrites() {
     return [
       { source: "/jobbie", destination: "/jobbie/journey.html" },
+      // the T3 Code page, an unofficial design concept: a static folder in public/t3, built from its own Vite project
+      { source: "/t3", destination: "/t3/index.html" },
       { source: "/composer", destination: "/composer/index.html" },
       { source: "/composer/", destination: "/composer/index.html" },
       { source: "/composer/demo", destination: "/composer/demo.html" },
