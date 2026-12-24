@@ -2,7 +2,7 @@
 
 export type AppId =
   | "finder" | "notes" | "photos" | "compass" | "messages" | "calendar" | "claude" | "figma" | "blender" | "tools" | "booth" | "settings" | "trash"
-  | "blog" | "film" | "preview" | "reader" | "about" | "alert";
+  | "blog" | "film" | "inkshade" | "preview" | "reader" | "about" | "alert";
 
 type App = { name: string; w: number; h: number; dx?: number; many?: boolean; fixed?: boolean; top?: number; line: string };
 
@@ -22,6 +22,7 @@ export const APPS: Record<AppId, App> = {
   trash: { name: "Trash", w: 640, h: 340, line: "Old versions of this website" },
   blog: { name: "Blog", w: 860, h: 620, line: "How I make things" },
   film: { name: "Film", w: 900, h: 584, line: "This website, in under a minute" },
+  inkshade: { name: "Inkshade", w: 860, h: 660, line: "My Roblox game" },
   preview: { name: "Preview", w: 780, h: 600, many: true, line: "" },
   reader: { name: "Reader", w: 820, h: 600, line: "" },
   about: { name: "About This Mac", w: 300, h: 430, fixed: true, line: "" },

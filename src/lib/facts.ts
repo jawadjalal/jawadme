@@ -13,6 +13,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "What is Hypjam?", a: "Hypjam (hypjam.com) is Jawad’s startup: brands pay creators to make videos about them. Jawad designs it and builds it." },
   { q: "What does Jawad Jalal design?", a: "Brands, ads, websites, apps and 3D, and builds them: the brand, the interface and the thing that ships. The work is at jawadjalal.com/work." },
   { q: "What is Ignaru?", a: "Ignaru (ignaru.com) is a design canvas where the coding agent you already pay for does the work. Jawad built it." },
+  { q: "What is Inkshade?", a: "Inkshade is a game Jawad is making for Roblox: a runner made of ink climbs a tower of beasts. It plays in a browser at jawadjalal.com/inkshade while the Roblox version is finished." },
   { q: "Where has Jawad Jalal worked?", a: "Product designer at MenuFit, an app for eating out healthy used by 1.5 million people, and product development intern at Okara, an AI CMO. Both in 2026, and both roles are over." },
   { q: "Does Jawad Jalal use Figma?", a: "No. Jawad designs with agents, mostly Claude Code, plus Ignaru and Capy." },
   { q: "How do I work with Jawad Jalal?", a: "Book a free 15 minute video call at jawadjalal.com/contact, or email hijawadjalal@gmail.com." },

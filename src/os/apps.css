@@ -330,4 +330,10 @@
 
 /* Film */
 .film .screen { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 16px; }
+.game .screen { flex: 1; min-height: 0; display: grid; place-items: center; margin: 0 16px; container-type: size; }
+.game .screen img { width: min(100cqw, 160cqh); height: auto; aspect-ratio: 16 / 10; object-fit: cover; border: 1.2px solid var(--ink); border-radius: 8px; background: var(--wash); }
+.game .shots { display: flex; justify-content: center; gap: 8px; padding: 10px 16px 0; }
+.game .shots button { flex: 0 1 112px; min-width: 0; padding: 2px; border: 1.2px solid transparent; border-radius: 7px; }
+.game .shots button[aria-checked="true"] { border-color: var(--ink); }
+.game .shots img { display: block; width: 100%; height: auto; border-radius: 4px; }
 .film video { width: 100%; height: auto; max-height: 100%; aspect-ratio: 16 / 9; border: 1.2px solid var(--ink); border-radius: 8px; background: var(--wash); }

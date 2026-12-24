@@ -25,6 +25,7 @@ const ANSWERS: { ask?: string; if: RegExp; say: Msg[] }[] = [
   { if: /\b(call|meet|meeting|book|zoom|calendar|speak)\b/i, say: [{ t: "Good. Shortest route:", go: book }] },
   { if: /\b(email|mail|contact|reach|dm)\b/i, say: [{ t: EMAIL, go: { t: "Write to me", on: () => { location.href = `mailto:${EMAIL}`; } } }] },
   { if: /\b(menufit|apps?|ios|android|screens?)\b/i, say: [{ t: "I designed the MenuFit screens. 1.5 million people eat out healthy with it.", card: "menufit", go: { t: "See them", on: () => open("compass", "menufit") } }] },
+  { if: /\b(inkshade|games?)\b/i, say: [{ t: "I’m making one for Roblox. It’s called Inkshade, and it plays in your browser.", go: { t: "See it", on: () => open("inkshade") } }] },
   { if: /\b(3d|swords?|roblox|bevel|monsters?)\b/i, say: [{ t: "I ran a 3D team. We made swords and monsters for Roblox games.", pics: ["cosmos-lantern", "blade-ball", "cosmos-scythe"], go: { t: "See some", on: () => open("finder", "3d") } }] },
   { if: /\b(sites?|websites?|landing|pages?)\b/i, say: [{ t: "Plenty. You’re in one.", pics: ["site-splittingpoint", "site-mercy", "site-hyperspell"], go: { t: "See the others", on: () => open("compass") } }] },
   { if: /\b(ads?|brands?|campaigns?|posters?|logos?|design)\b/i, say: [{ t: "I make ads for companies who never asked for one.", pics: ["jam-books", "posthog-n13-ad1", "boat-hire"], go: { t: "See the wall", on: () => open("photos") } }] },
