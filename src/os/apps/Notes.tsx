@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CLIENTS, EMAIL, JOBS, LINKS, SOCIAL, TEA, fileById } from "../content";
+import { BEST, CLIENTS, EMAIL, JOBS, LINKS, PHONE, SOCIAL, TEA, fileById } from "../content";
+import { Face } from "../art";
 import { Logo } from "../Logo";
 import { open } from "../store";
 import type { AppProps } from "../Desktop";
-import { Bar, Side, Strip } from "./ui";
+import { Bar, Side } from "./ui";
 
 const Ink = ({ n, s = 96 }: { n: string; s?: number }) => <img className="inked" src={`/ink/${n}.webp`} alt="" width={s} height={s} loading="lazy" />;
 const Out = ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to} target="_blank" rel="noopener noreferrer">{children}</a>;
@@ -19,12 +20,21 @@ const NOTES: Note[] = [
     id: "hello", name: "I design it, then I build it", peek: "Ads, websites, apps and 3D",
     body: () => (
       <>
-        <Ink n="m-sketchbook" s={150} />
-        <p>I’m Jawad. I live in London, and I make ads, websites, apps and 3D.</p>
+        <div className="me">
+          <Face s={104} />
+          <p>I’m Jawad. I live in London, and I make ads, websites, apps and 3D.</p>
+        </div>
+        <div className="reach">
+          <div><a href={`sms:${PHONE.replace(/ /g, "")}`}>{PHONE}</a><span>Text me. I’ll respond to every message.</span></div>
+          <button className="btn big" onClick={() => open("mail")}><span>Send a message</span></button>
+          <button className="btn pri big" onClick={() => open("calendar")}><span>Book a call</span></button>
+        </div>
+        <h2>Ads I made for companies that never asked</h2>
+        <ul className="hung">{BEST.map((id) => { const f = fileById(id)!; return <li key={id}><button aria-label={`Open ${f.name}`} title={f.name} onClick={() => open("preview", f.id, f.name)}><img src={f.sm} alt={f.alt} width={480} height={600} loading="lazy" draggable={false} /></button></li>; })}</ul>
+        <button className="u more" onClick={() => open("finder", "ads")}>See all of them</button>
+        <h2>What I’m up to</h2>
         <p>Right now I’m building <Co id="hypjam" />. Before that I designed <Co id="menufit" />, which 1.5 million people use to eat out healthy, and redesigned <Co id="okara" /> without being asked, which got me the internship.</p>
         <p>I also built <Co id="ignaru" />, a design tool for coding agents, and ran <Co id="bevel" />, a 3D team that made swords and monsters for Roblox games.</p>
-        <p>I still make ads for companies who never asked for one. They’re <button className="u" onClick={() => open("photos")}>all on the wall</button>.</p>
-        <Strip ids={["brick-camera", "jam-books", "cosmos-lantern", "posthog-n13-ad1", "site-mercy"]} />
         <p className="links">{SOCIAL.map(([id, name]) => <a key={id} href={LINKS[id]} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Logo id={id} s={32} /></a>)}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
       </>
     ),
