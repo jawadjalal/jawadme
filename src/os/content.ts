@@ -202,6 +202,7 @@ export const REASONS = [
   { id: "hire", name: "Hire me", blanks: [["I need", "a landing page"], ["and I’d like it by", "next Friday"]], ask: "What do you need made, and by when?" },
   { id: "chance", name: "Opportunity", blanks: [["I’m from", "a space company"], ["and it’s about", "a new role"]], ask: "What’s the opportunity?" },
   { id: "stuck", name: "I’m stuck", blanks: [["I’m building", ""], ["and I’m stuck on", ""]], ask: "What are you building, and where is it stuck?" },
+  { id: "other", name: "Other", blanks: [["It’s about", "something else entirely"]], ask: "Anything. What’s on your mind?" },
 ] as const;
 export type Reason = (typeof REASONS)[number]["id"];
 
