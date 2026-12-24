@@ -64,7 +64,7 @@ export function draw() {
   // nothing arrives half loaded: each piece waits for its own drawn edge, pictures and lettering, but never for long
   const show = (key: string, ms: number, needs: Promise<unknown>[]) => Promise.race([Promise.allSettled(needs), wait(ms)]).then(() => { root.dataset[key] = "1"; });
   const pics = (q: string) => seen<HTMLImageElement>(q).map((i) => i.decode()), pad = seen(".pad")[0];
-  show("ready", 1500, [...["win", "btn", "ink"].map((f) => get(`/os/frames/${f}-${root.dataset.light}.avif`)), ...pics(".alert img, .popup img")]);
+  show("ready", 1500, [...["win", "btn", "ink"].map((f) => get(`/os/frames/${f}-${root.dataset.light}.avif`)), ...pics(".alert img, .notice img")]);
   show("hand", 3000, pad ? [document.fonts.load(`500 20px ${getComputedStyle(pad.querySelector(".words") || pad).fontFamily.split(",")[0]}`)] : []);
   show("on", 2500, pics(".dock img, .pdock img, .pgrid img, .icons img"));
 

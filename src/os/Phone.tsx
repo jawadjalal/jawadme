@@ -75,7 +75,7 @@ export function Phone({ booking, sky, s, night, wins }: { booking: Booking; sky:
           </section>
         );
       })}
-      {alert && !top ? <div className="over"><div className="popup"><Alert win={alert} booking={booking} phone /></div></div> : null}
+      {alert && !top ? <div className="over"><div className="notice"><Alert win={alert} booking={booking} phone /></div></div> : null}
       {panel === "control" ? <><div className="catch" onPointerDown={() => set({ panel: null })} /><Control hour={s.hour} ahead={s.ahead} raining={s.rain} /></> : null}
     </>
   );

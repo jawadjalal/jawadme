@@ -1,6 +1,7 @@
 "use client";
 
 // The question on the way in. "Book a call" doesn't open a second thing: this window grows into the calendar.
+// On a phone it is a notification instead: it drops in from the top, and swipes away.
 
 import { useEffect, useRef, useState } from "react";
 import { loadCal } from "@/components/cal";
@@ -40,6 +41,44 @@ export function Alert({ win, booking, phone }: AppProps) {
     addEventListener("pointermove", go, { passive: true });
     return () => removeEventListener("pointermove", go);
   }, [phone, no]);
+
+  // a finger can push the notification up or off to either side; a tap on it that isn't a button books the call
+  const pushed = useRef(false);
+  const grab = (e: React.PointerEvent) => {
+    const el = box.current?.closest<HTMLElement>(".notice");
+    if (!el) return;
+    const x0 = e.clientX, y0 = e.clientY;
+    let dx = 0, dy = 0;
+    pushed.current = false;
+    const move = (m: PointerEvent) => {
+      dx = m.clientX - x0; dy = Math.min(0, m.clientY - y0);
+      if (Math.hypot(dx, dy) > 6) pushed.current = true;
+      if (pushed.current) el.style.translate = Math.abs(dx) > -dy ? `${dx}px 0` : `0 ${dy}px`;
+    };
+    const up = () => {
+      removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      if (dy < -28 || Math.abs(dx) > 80) {
+        const to = Math.abs(dx) > -dy ? `${Math.sign(dx) * innerWidth}px 0` : "0 -220px";
+        el.animate([{ translate: el.style.translate, opacity: 1 }, { translate: to, opacity: 0 }], { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 200, easing: "ease-in", fill: "forwards" }).finished.then(() => close(win.id));
+      } else el.style.translate = "";
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  };
+
+  if (phone) return (
+    <div className="ping" ref={box} onPointerDown={grab} onClickCapture={(e) => { if (pushed.current) { e.preventDefault(); e.stopPropagation(); } }}
+      onClick={(e) => { if (!(e.target as HTMLElement).closest("a, button")) book(); }}>
+      <span className="who">{lost ? <img className="inked" src="/ink/m-pigeon.webp" alt="" width={44} height={44} /> : <Face s={44} />}</span>
+      <p><b>{lost ? "The pigeon" : "Jawad"}</b><span>{lost || !free ? "now" : `free ${free}`}</span></p>
+      <h1>{lost ? "This page is gone." : "Would like to access your ambition."}</h1>
+      <div className="ways">
+        {lost ? <button className="btn" onClick={() => close(win.id)}>Look round</button>
+          : <a className="btn" href="/message" onClick={(e) => { e.preventDefault(); write(); }}><span>Send a message</span></a>}
+        <a className="btn pri" href="/contact" onClick={(e) => { e.preventDefault(); book(); }}><span>Book a call</span></a>
+      </div>
+      <button className="x" aria-label="Dismiss" onClick={() => close(win.id)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.8 9.6 9.4M9.5 2.6 2.4 9.5" /></svg></button>
+    </div>
+  );
 
   if (lost) return (
     <div className="alert" data-drag ref={box}>

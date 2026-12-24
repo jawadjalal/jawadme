@@ -378,8 +378,22 @@
 .bar-home { flex: none; height: calc(24px + env(safe-area-inset-bottom)); display: grid !important; place-items: start center; padding-top: 11px !important; } .bar-home i { width: 134px; height: 5px; border-radius: 3px; background: var(--ink); }
 .status[hidden] { display: none; }
 .is-phone .sun { top: max(322px, 37%) !important; } .is-phone .cloud { translate: 0 25vh; }
-.over { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; padding-bottom: 12px; } .popup { position: relative; width: min(340px, calc(100vw - 44px)); height: 408px; display: flex; background: var(--paper); border-radius: 12px; animation: up .24s var(--out) .1s both; } .popup::before { content: ""; position: absolute; inset: -26px; border: 50px solid transparent; border-image: var(--win) 150 / 50px round; pointer-events: none; }
-@media (max-height: 600px) and (orientation: portrait) { .over { padding-bottom: 60px; } }
+/* the question, on a phone: a small drawn notification under the status bar, and the icons move down to make room */
+.over { position: absolute; top: calc(env(safe-area-inset-top) + 50px); left: 0; right: 0; z-index: 70; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+.notice { position: relative; width: min(380px, 100%); background: var(--paper); border-radius: 12px; pointer-events: auto; touch-action: none; animation: from-top .5s var(--out) .5s both; }
+.notice::before { content: ""; position: absolute; inset: -18px; border: 34px solid transparent; border-image: var(--win) 150 / 34px round; pointer-events: none; }
+@keyframes from-top { from { opacity: 0; transform: translateY(-130%); } }
+.ping { position: relative; flex: 1; min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 11px; align-content: start; padding: 11px 11px 10px; cursor: pointer; }
+.ping .who { grid-row: span 2; align-self: center; width: 44px; height: 44px; } .ping .who > * { width: 100%; height: 100%; }
+.ping p { display: flex; align-items: baseline; gap: 8px; margin: 0; padding-right: 26px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.ping p span { overflow: hidden; text-overflow: ellipsis; color: var(--dim); font-size: 12px; }
+.ping h1 { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; font-weight: 500; line-height: 20px; }
+.ping .ways { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.ping .ways .btn { min-height: 34px; padding: 0 8px; font-size: 13.5px; }
+.ping .x { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 36px; height: 36px; } .ping .x svg { width: 11px; height: 11px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
+.pgrid { transition: padding-top .35s var(--out); }
+@media (orientation: portrait) { .is-phone:has(.notice) .pgrid { padding-top: 188px !important; } }
+@media (max-width: 340px) { .ping .ways .btn { font-size: 12.5px; } .ping h1 { font-size: 12.5px; } }
 .is-phone .control { top: 50px; right: 12px; }
 .bar-home { touch-action: none; } .sheet[data-held] { border-radius: 30px; overflow: hidden; outline: 1.5px solid var(--ink); transform-origin: 50% 60%; will-change: transform; }
 .pa { touch-action: manipulation; } .is-phone .shout { font-size: 121px; }
@@ -391,10 +405,7 @@
   .pdock { left: 50%; right: auto; translate: -50%; width: min(400px, 90vw); padding: 9px 6px; bottom: calc(10px + env(safe-area-inset-bottom)); } .pdock .pa .ic { width: 54px; height: 54px; }
   .is-phone .sun { top: 24% !important; } .is-phone .cloud { translate: none; }
   .sheet .body, .sheet .status { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); } .sheet .status { padding-inline: var(--side); }
-  .over { place-items: center; padding: 0 0 12px; } .popup { width: min(560px, calc(100vw - 32px)); height: 226px; }
-  .popup .alert { display: grid; grid-template-columns: 132px 1fr; grid-template-rows: auto auto 1fr auto; column-gap: 26px; text-align: left; justify-items: start; align-items: start; padding: 22px 26px 18px 28px; }
-  .popup .tilt { grid-row: 1 / -1; align-self: center; justify-self: center; } .popup .alert h1 { margin: 0 !important; max-width: none; } .popup .alert p { max-width: none; } .popup .alert > div { align-self: end; margin-top: 12px; } .popup .alert > * { grid-column: 2; } .popup .alert > .tilt { grid-column: 1; }
-  .popup .alert small { margin-top: 8px; }
+  .over { top: 42px; }
 }
 
 /* Resume: a sheet of paper on Preview's grey mat. Paper stays white at night, like paper does. */
