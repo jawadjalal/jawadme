@@ -38,6 +38,15 @@ export const Strip = ({ ids, say }: { ids: readonly string[]; say?: string }) =>
 export function Side({ label, children }: { label: string; children: ReactNode }) {
   return <nav className="side" data-drag aria-label={label}>{children}</nav>;
 }
+/** One choice out of a few, as loose pills that wrap. */
+export function Picks<T extends string>({ items, value, set, label }: { items: readonly { id: T; name: string }[]; value: T; set: (v: T) => void; label: string }) {
+  return (
+    <div className="picks" role="radiogroup" aria-label={label}>
+      {items.map((i) => <button type="button" key={i.id} role="radio" aria-checked={value === i.id} onClick={() => set(i.id)}>{i.name}</button>)}
+    </div>
+  );
+}
+
 export const Row = ({ on, go, children }: { on: boolean; go: () => void; children: ReactNode }) => (
   <button className="row" aria-current={on || undefined} onClick={go}>{children}</button>
 );

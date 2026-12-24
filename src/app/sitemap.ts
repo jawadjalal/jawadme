@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/work", 0.9, "weekly"),
     page("/about", 0.8),
     page("/contact", 0.7),
+    page("/message", 0.7),
     ...REAL.map((p) => page("/work/" + p.slug, 0.7)),
     ...CURATED.map((a) => page("/w/" + a.id, 0.5)),
     page("/capy", 0.5, "weekly"),

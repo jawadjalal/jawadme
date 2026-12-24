@@ -23,7 +23,7 @@ const ANSWERS: { ask?: string; if: RegExp; say: Msg[] }[] = [
   { ask: "How did you get into Okara?", if: /\bokara\b|\bintern/i, say: [{ t: "Used the free plan for a week. Built and shipped a teardown of it in a day." }, { t: "That was the application.", card: "okara" }] },
   { ask: "What do you use?", if: /\b(tools?|use|stack|software|figma|blender|claude|ignaru|capy|agents?)\b/i, say: [{ t: "Agents. Claude Code, Ignaru and Capy, plus Blender when it needs a sword.", tools: ["claude", "ignaru", "capy", "blender"] }, { t: "The whole lot’s in here.", go: { t: "Open the toolbox", on: () => open("tools") } }] },
   { if: /\b(call|meet|meeting|book|zoom|calendar|speak)\b/i, say: [{ t: "Good. Shortest route:", go: book }] },
-  { if: /\b(email|mail|contact|reach|dm)\b/i, say: [{ t: EMAIL, go: { t: "Write to me", on: () => { location.href = `mailto:${EMAIL}`; } } }] },
+  { if: /\b(email|mail|contact|reach|dm)\b/i, say: [{ t: EMAIL, go: { t: "Write to me", on: () => open("mail") } }] },
   { if: /\b(menufit|apps?|ios|android|screens?)\b/i, say: [{ t: "I designed the MenuFit screens. 1.5 million people eat out healthy with it.", card: "menufit", go: { t: "See them", on: () => open("compass", "menufit") } }] },
   { if: /\b(3d|swords?|roblox|bevel|monsters?)\b/i, say: [{ t: "I ran a 3D team. We made swords and monsters for Roblox games.", pics: ["cosmos-lantern", "blade-ball", "cosmos-scythe"], go: { t: "See some", on: () => open("finder", "3d") } }] },
   { if: /\b(sites?|websites?|landing|pages?)\b/i, say: [{ t: "Plenty. You’re in one.", pics: ["site-splittingpoint", "site-mercy", "site-hyperspell"], go: { t: "See the others", on: () => open("compass") } }] },
@@ -36,7 +36,7 @@ const ANSWERS: { ask?: string; if: RegExp; say: Msg[] }[] = [
   { if: /^(hi|hey|hello|yo|sup|hiya|good)\b/i, say: [{ t: "Hey. What are you building?" }] },
   { if: /^(thanks|thank you|thx|cheers|ok|okay|cool|nice)\b/i, say: [{ t: "Any time." }] },
 ];
-const LOST: Msg[] = [{ t: "This is a drawing of me, so it only knows a few things." }, { t: "The real one answers here:", go: { t: "Write to me", on: () => { location.href = `mailto:${EMAIL}`; } } }];
+const LOST: Msg[] = [{ t: "This is a drawing of me, so it only knows a few things." }, { t: "The real one answers here:", go: { t: "Write to me", on: () => open("mail") } }];
 const COO = ["Coo.", "Coo?", "Coo coo.", "…", "Coo!", "Bread?", "Coo."];
 const START: Record<Who, Msg[]> = { jawad: [{ t: "Hey, I’m Jawad. I design it, then I build it." }, { t: "Ask me something." }], pigeon: [{ t: "Coo." }] };
 
