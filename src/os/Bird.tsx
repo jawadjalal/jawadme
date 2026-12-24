@@ -13,7 +13,7 @@ function perch(avoid?: string): Spot {
   const v = view(), s = get(), k = Math.max(v.w / 1440, v.h / 900);
   const at = (x: number, y: number) => ({ x: v.w / 2 + (x - 720) * k - W / 2, y: v.h - (900 - y) * k - H });
   const w = s.wins.find((q) => q.id === s.front && !q.min && !q.closing);
-  if (w && w.y > 70 && avoid !== "win") return { x: w.x + w.w * (0.55 + Math.random() * 0.35), y: w.y - H + 3, on: "win" };
+  if (w && w.app !== "alert" && w.y > 70 && avoid !== "win") return { x: w.x + w.w * (0.55 + Math.random() * 0.35), y: w.y - H + 3, on: "win" };
   const all: Spot[] = [{ ...at(428, 773), on: "bench" }, { ...at(1381, 634), on: "lamp" }];
   const bar = document.querySelector(".dock-bar"), dock = bar && rect(bar);
   if (dock) all.push({ x: dock.x + dock.w - 78, y: dock.y - H + 2, on: "dock" });
