@@ -8,7 +8,7 @@ type App = { name: string; w: number; h: number; path?: string; dx?: number; man
 
 export const APPS: Record<AppId, App> = {
   finder: { name: "Finder", w: 900, h: 560, line: "Everything I’ve made, in folders" },
-  notes: { name: "Notes", w: 820, h: 560, path: "/about", line: "Who I am, and how I got here" },
+  notes: { name: "Notes", w: 900, h: 660, path: "/about", line: "Who I am, and how I got here" },
   photos: { name: "Photos", w: 960, h: 600, path: "/work", line: "The work, all on one wall" },
   compass: { name: "Compass", w: 940, h: 600, line: "Sites I’ve designed and built" },
   messages: { name: "Messages", w: 720, h: 520, line: "Ask me something" },

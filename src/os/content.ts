@@ -7,6 +7,7 @@ import { BEVEL, CONCEPTS, COSMOS, IGNARU, SITES, type DesignPiece } from "@/lib/
 
 export const BOOK = booking.link;
 export const EMAIL = "hijawadjalal@gmail.com";
+export const PHONE = "+44 7354 879 633";
 export const LINKS = {
   x: "https://x.com/jawadjalal",
   github: "https://github.com/jawadjalal",
@@ -121,7 +122,34 @@ const adWords = (co: string, alt: string) => {
   return { name: / \d+$/.test(name) && short.length < 36 && !/[.?!] /.test(line) ? short : name, line: sentence(line) };
 };
 
+/** The newest and best ads, from the ads repo: [file, name, line]. They lead the folder, and About shows the first six. */
+const FRESH: [id: string, name: string, line: string][] = [
+  ["instabox-1", "InstaBox", "Instant Linux. Just add agent."],
+  ["jam-2", "Jam", "Say my name."],
+  ["launchpoint-3", "Launchpoint", "Houston, we have a product."],
+  ["capy-3", "Capy", "Bug hunt."],
+  ["gravity-2", "Gravity", "Every question has its own gravity."],
+  ["content-rewards-1", "Content Rewards", "Gold stars don’t pay rent. Views do."],
+  ["instabox-2", "InstaBox, dinner", "Instant Android."],
+  ["jam-1", "Jam, toast", "Be the toast of ChatGPT."],
+  ["launchpoint-1", "Launchpoint, the shoe", "One small step."],
+  ["capy-1", "Capy, pull request", "Agent swarms for your engineering team."],
+  ["whop-2", "Whop", "Day ninety."],
+  ["instabox-3", "InstaBox, dessert", "Instant Windows."],
+  ["jam-3", "Jam, the stack", "Stick to every answer."],
+  ["launchpoint-2", "Launchpoint, the gloss", "3, 2, 1, gloss."],
+  ["capy-2", "Capy, migration day", "Agent swarms for your engineering team."],
+  ["content-rewards-2", "Content Rewards, played", "Here’s a sticker. And actual money."],
+  ["content-rewards-3", "Content Rewards, ka-ching", "Post the clip. Get paid per view."],
+  ["gravity-1", "Gravity, the well", "The best ad answers the next question."],
+  ["gravity-3", "Gravity, the world", "The whole world is asking."],
+  ["whop-1", "Whop, day one", "Sell something online."],
+  ["whop-3", "Whop, day off", "You run the place."],
+];
+export const BEST = FRESH.slice(0, 6).map(([id]) => id);
+
 export const FILES: File[] = [
+  ...FRESH.map(([id, name, line]): File => ({ id, folder: "ads", name, line, alt: `${name} ad. ${line}`, src: `/work/ads-dec/${id}.webp`, sm: `/work/ads-dec/${id}-sm.webp`, w: 1080, h: 1350, by: `Spec ad. ${name.split(",")[0]} didn’t ask for it.` })),
   ...ADS.map((a): File => ({
     id: a.id, folder: "ads", ...adWords(a.campaign, a.alt), alt: sentence(a.alt), src: a.src, sm: a.sm, w: a.w, h: a.h,
     by: a.spec ? `Spec ad. ${brand(a.campaign)} didn’t ask for it.` : "Brand work.",

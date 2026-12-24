@@ -103,6 +103,15 @@
 .page .strip { margin-top: 20px; } .page h2 { font-size: 17px; font-weight: 600; letter-spacing: -.014em; margin: 30px 0 14px; }
 .co { display: inline-flex; align-items: center; gap: 5px; vertical-align: -3.5px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
 .page .btn { margin-top: 24px; }
+/* About me: who, how to reach me, then the work, large */
+.me { display: flex; align-items: center; gap: 22px; max-width: 560px; } .me .face { flex: none; } .page .me p { font-size: 19px; line-height: 1.4; letter-spacing: -.014em; text-wrap: balance; }
+.reach { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; padding: 16px 0; border-block: 1.2px solid var(--ink); }
+.reach > div { flex: 1 1 260px; } .reach > div a { display: block; font-size: 25px; font-weight: 700; letter-spacing: -.026em; line-height: 1.2; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; } .reach > div span { display: block; font-size: 14px; color: var(--dim); }
+.page .reach .btn { margin: 0; }
+.hung { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0; list-style: none; }
+.hung button { display: block; width: 100%; aspect-ratio: 4 / 5; border: 1.2px solid var(--ink); border-radius: 8px; overflow: hidden; } .hung img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--out); }
+@media (hover: hover) { .hung button:hover img { transform: scale(1.04); } }
+.more { margin-top: 12px; }
 .jobs { display: grid; gap: 20px; }
 .jobs li { display: grid; grid-template-columns: 52px 1fr 148px; gap: 16px; align-items: start; }
 .shot { display: block; height: 92px; border: 1.2px solid var(--ink); border-radius: 6px; overflow: hidden; } .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--out); }
