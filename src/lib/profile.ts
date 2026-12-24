@@ -16,7 +16,7 @@
 
 export const IDENTITY = {
   name: "jawad jalal",
-  properName: "jawad jalal",
+  properName: "Jawad Jalal",
   wordmark: "JAWAD",
   role: "designer & founder",
   location: "london",

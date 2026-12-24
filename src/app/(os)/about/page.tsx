@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
-import { meta } from "@/lib/seo";
-import { Os } from "@/os/Os";
+import { JsonLd, PERSON_ID, abs } from "@/lib/seo";
+import { pageMeta, Screen } from "@/os/route";
 
-export const metadata: Metadata = meta({
-  title: "about",
-  description: "Jawad Jalal designs it, then builds it. Ads, websites, apps and 3D, from London.",
-  path: "/about",
-});
+export const metadata = pageMeta("/about");
+// the weather and the free slots are read again every half hour
 export const revalidate = 1800;
 
+const LD = { "@type": "ProfilePage", url: abs("/about"), mainEntity: { "@id": PERSON_ID } };
+
 export default function About() {
-  return <Os boot={{ app: "notes", arg: "hello" }} />;
+  return (
+    <>
+      <JsonLd data={LD} />
+      <Screen path="/about" />
+    </>
+  );
 }

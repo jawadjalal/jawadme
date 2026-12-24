@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BEST, CLIENTS, EMAIL, JOBS, KIND, LINKS, PHONE, SOCIAL, TEA, fileById } from "../content";
+import { FAQ } from "@/lib/facts";
 import { Face } from "../art";
+import { Go } from "../Go";
 import { Logo } from "../Logo";
-import { open } from "../store";
+import { linkFor } from "../pages";
+import { open, turn } from "../store";
 import type { AppProps } from "../Desktop";
 import { Bar, Side } from "./ui";
 
@@ -101,6 +104,10 @@ const NOTES: Note[] = [
     ),
   },
   {
+    id: "answers", name: "Short answers", peek: "Who, what, where",
+    body: () => <dl className="qa">{FAQ.map((f) => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>,
+  },
+  {
     id: "site", name: "How this was made", peek: "It’s all drawn by a script",
     body: () => (
       <>
@@ -124,7 +131,7 @@ export function Notes({ win, phone }: AppProps) {
   return (
     <div className="app notes">
       <Side label="Notes">
-        {NOTES.map((x) => <button key={x.id} className="nt" aria-current={(!own && x === n) || undefined} onClick={() => setId(x.id)}><b>{x.name}</b><span>{x.peek}</span></button>)}
+        {NOTES.map((x) => <Go key={x.id} className="nt" aria-current={(!own && x === n) || undefined} to={linkFor("notes", x.id)} go={() => { setId(x.id); turn(win.id, x.id); }}><b>{x.name}</b><span>{x.peek}</span></Go>)}
         <button className="nt" aria-current={own || undefined} onClick={() => setId("yours")}><b>{mine.trim().split("\n")[0] || "New note"}</b><span>Yours. It stays in this browser.</span></button>
       </Side>
       <div className="col">

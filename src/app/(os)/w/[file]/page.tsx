@@ -25,6 +25,7 @@ export default async function PiecePage({ params }: Props) {
   return (
     <>
       {p.credit.includes("jawad jalal") ? <JsonLd data={pieceWork(p)} /> : null}
+      <h1 className="sr">{p.group}: {p.line}</h1>
       <Os boot={{ app: "preview", arg: p.id, pic: { name: p.group, line: p.line, alt: p.alt, src: p.src, w: p.w, h: p.h } }} />
     </>
   );

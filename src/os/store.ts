@@ -110,6 +110,10 @@ export function open(app: AppId, arg?: string, title?: string) {
   set({ wins: [...state.wins.filter((w) => w.app !== "alert"), win], front: win.id, panel: null, launching: app });
   setTimeout(() => state.launching === app && set({ launching: null }), 700);
 }
+/** The same window showing something else, so the address bar can follow. */
+export function turn(id: string, arg?: string) {
+  set({ wins: state.wins.map((w) => (w.id === id ? { ...w, arg } : w)) });
+}
 /** The question on the way in becomes the calendar: the same window, growing. */
 export function morph(id: string, app: AppId, face?: Box) {
   const w = state.wins.find((q) => q.id === id);
