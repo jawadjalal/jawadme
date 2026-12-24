@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BEST, CLIENTS, EMAIL, JOBS, LINKS, PHONE, SOCIAL, TEA, fileById } from "../content";
+import { BEST, CLIENTS, EMAIL, JOBS, KIND, LINKS, PHONE, SOCIAL, TEA, fileById } from "../content";
 import { Face } from "../art";
 import { Logo } from "../Logo";
 import { open } from "../store";
@@ -32,11 +32,22 @@ const NOTES: Note[] = [
         <h2>Ads I made for companies that never asked</h2>
         <ul className="hung">{BEST.map((id) => { const f = fileById(id)!; return <li key={id}><button aria-label={`Open ${f.name}`} title={f.name} onClick={() => open("preview", f.id, f.name)}><img src={f.sm} alt={f.alt} width={480} height={600} loading="lazy" draggable={false} /></button></li>; })}</ul>
         <button className="u more" onClick={() => open("finder", "ads")}>See all of them</button>
+        <h2>People have been kind</h2>
+        <ul className="kind">{KIND.slice(1, 3).map(([at, name, post, words]) => <li key={post}><a href={`https://x.com/${at}/status/${post}`} target="_blank" rel="noopener noreferrer"><q>{words}</q><span><b>{name}</b> @{at}</span></a></li>)}</ul>
+        <button className="u more" onClick={() => open("notes", "kind")}>Read the rest</button>
         <h2>What I’m up to</h2>
         <p>Right now I’m building <Co id="hypjam" />. Before that I designed <Co id="menufit" />, which 1.5 million people use to eat out healthy, and redesigned <Co id="okara" /> without being asked, which got me the internship.</p>
         <p>I also built <Co id="ignaru" />, a design tool for coding agents, and ran <Co id="bevel" />, a 3D team that made swords and monsters for Roblox games.</p>
         <p className="links">{SOCIAL.map(([id, name]) => <a key={id} href={LINKS[id]} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Logo id={id} s={32} /></a>)}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
       </>
+    ),
+  },
+  {
+    id: "kind", name: "Kind words", peek: "What people said on X",
+    body: () => (
+      <ul className="kind">
+        {KIND.map(([at, name, post, words]) => <li key={post}><a href={`https://x.com/${at}/status/${post}`} target="_blank" rel="noopener noreferrer"><q>{words}</q><span><b>{name}</b> @{at}</span></a></li>)}
+      </ul>
     ),
   },
   {

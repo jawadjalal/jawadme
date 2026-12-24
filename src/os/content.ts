@@ -122,6 +122,21 @@ const adWords = (co: string, alt: string) => {
   return { name: / \d+$/.test(name) && short.length < 36 && !/[.?!] /.test(line) ? short : name, line: sentence(line) };
 };
 
+/** Replies on X, word for word, each with its post: [handle, name, post id, words]. Only real ones, never tidied. */
+export const KIND: [handle: string, name: string, post: string, words: string][] = [
+  ["thomasboomcom", "Thomas Boom", "2136146830530335227", "Wow, this is a crazy website. I don’t care what anybody else says, but this has to be the best portfolio website I’ve seen in my life."],
+  ["Ziadtlv", "Ziad", "2136109801067475333", "This is the best personal website i’ve ever seen in my life."],
+  ["peter_ishere", "Peter Zhou", "2124024783079899165", "Woah, that is actually amazing."],
+  ["Oliver_Clingain", "Oliver", "2124098224915177763", "Love this man, free ads for real brands is a smart way in"],
+  ["SuperMiche017", "NotSuperMiche17", "2134747889121317055", "Ui lowk clean I might steal that"],
+  ["lordspline", "nalin", "2132604211909341340", "fuh dude its amazing"],
+  ["anujbhargava50", "Anuj bhargava", "2135809544861454356", "Love the website 🙌🏻🙌🏻🙌🏻"],
+  ["keerin_in", "Jay Orji", "2131723128040567263", "The logo style is really beautiful"],
+  ["devteamdrew", "DreW", "2125384276405354923", "Keep it up bro, these are fire"],
+  ["zee_rbx", "Zee", "2133899488192512182", "Oh wow that looks cool bro"],
+  ["dark_coderz", "Dark Coder", "2135464429089378366", "Amazing work"],
+];
+
 /** The newest and best ads, from the ads repo: [file, name, line]. They lead the folder, and About shows the first six. */
 const FRESH: [id: string, name: string, line: string][] = [
   ["instabox-1", "InstaBox", "Instant Linux. Just add agent."],
