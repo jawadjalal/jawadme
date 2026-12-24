@@ -6,6 +6,10 @@ export function light() {
   const d = document.documentElement, wide = !matchMedia("(max-width: 760px) and (orientation: portrait)").matches;
   let t = "auto";
   d.dataset.booted = "1";
+  // a refresh starts again at the front door, so the question is asked again (not when the page is reloading itself to recover)
+  try {
+    if ((performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type === "reload" && location.pathname !== "/" && !sessionStorage.getItem("again")) location.replace("/");
+  } catch {}
   try {
     t = JSON.parse(localStorage.getItem("jawados") || "{}").theme || "auto";
     if (sessionStorage.getItem("booted") || matchMedia("(prefers-reduced-motion: reduce)").matches) d.dataset.booted = "0";
