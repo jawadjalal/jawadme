@@ -12,7 +12,7 @@ import { close, get, open, set, useOS, type Win } from "./store";
 import { Control } from "./Panels";
 import { Wallpaper } from "./Wallpaper";
 
-const HOME: AppId[] = ["mail", "finder", "compass", "figma", "blender", "claude", "tools", "booth", "settings"];
+const HOME: AppId[] = ["mail", "resume", "finder", "compass", "figma", "blender", "claude", "tools", "booth", "settings"];
 const FOOT: AppId[] = ["calendar", "messages", "photos", "notes"];
 type S = { hour: number; ahead: number; day: number; rain: boolean; time: string; date: string };
 

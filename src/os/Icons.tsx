@@ -17,6 +17,7 @@ const ITEMS: Item[] = [
   { id: "sites", name: "Websites", app: "finder", arg: "sites", row: 5 },
   { id: "3d", name: "3D", app: "finder", arg: "3d", row: 6 },
   { id: "me", name: "About me", app: "notes", arg: "hello" },
+  { id: "resume", name: "Resume", app: "resume" },
 ];
 
 /** A folder with three of the things in it sticking out of the top (public/os/peek.webp, a row for each folder). */
