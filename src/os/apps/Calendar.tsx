@@ -63,7 +63,7 @@ function Month({ booking, pick, on }: { booking: AppProps["booking"]; pick: (iso
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="wd" aria-hidden="true">{d}</span>)}
         {Array.from({ length: lead }, (_, i) => <span key={`l${i}`} />)}
         {Array.from({ length: days }, (_, i) => {
-          const d = i + 1, gone = turn === 0 && d < today;
+          const d = i + 1, gone = (turn === 0 && d < today) || (!!booking.from && iso(d) < booking.from);
           return <button type="button" key={d} disabled={gone} data-free={free.has(iso(d)) || undefined} data-on={on === iso(d) || undefined} style={{ "--i": i } as React.CSSProperties} aria-label={`${d} ${month}`} onClick={() => pick(iso(d))}>{d}</button>;
         })}
       </div>
@@ -86,7 +86,11 @@ export function Calendar({ booking, win }: AppProps) {
 
   // "Hire me: I need a landing page and I’d like it by Friday." Nothing is added until something is picked or typed.
   const words = reason.blanks.map(([lead], i) => { const v = vals[`${why}${i}`]?.trim(); return v ? `${i ? lead.replace(/^and /, "") : lead} ${v}` : ""; }).filter(Boolean).join(" and ");
-  const notes = words ? `${reason.name}: ${words}.` : picked ? `${reason.name}.` : "", href = `${BOOK}${notes ? `?notes=${encodeURIComponent(notes)}` : ""}`;
+  const notes = words ? `${reason.name}: ${words}.` : picked ? `${reason.name}.` : "";
+  // while Jawad is away, Cal opens on the day they are back
+  const away = booking.from && booking.from > new Date().toISOString().slice(0, 10) ? booking.from : undefined;
+  const query = [notes && `notes=${encodeURIComponent(notes)}`, away && `date=${away}&month=${away.slice(0, 7)}`].filter(Boolean).join("&");
+  const href = `${BOOK}${query ? `?${query}` : ""}`;
 
   // the window has finished growing before a whole other website is asked to start inside it
   useEffect(() => { trackBooking("book_open", "calendar"); loadCal(); const t = setTimeout(() => setLive(true), 640); return () => clearTimeout(t); }, []);
@@ -125,7 +129,7 @@ export function Calendar({ booking, win }: AppProps) {
           <a className="fall" href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackBooking("book_open", "calendar-link")}>Open on Cal.com</a>
         </div>
         <div className="times" ref={side} data-ready={ready || undefined}>
-          {live ? <Embed key={`${sent}|${date ?? ""}`} notes={sent} date={date} onReady={() => setReady(true)} /> : null}
+          {live ? <Embed key={`${sent}|${date ?? ""}`} notes={sent} date={date ?? away} onReady={() => setReady(true)} /> : null}
           <div className="standin" inert={ready || undefined} aria-hidden={ready || undefined}>
             <Month booking={booking} on={date} pick={(d) => { setReady(false); setDate(d); }} />
             {slow ? <a className="btn pri big" href={href} target="_blank" rel="noopener noreferrer"><span>Pick a time on Cal.com</span></a> : <p className="fetching">{date ? "Fetching the times" : "Fetching my calendar"}</p>}
