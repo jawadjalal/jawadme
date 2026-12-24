@@ -24,7 +24,7 @@ export const APPS: Record<AppId, App> = {
   preview: { name: "Preview", w: 780, h: 600, many: true, line: "" },
   reader: { name: "Reader", w: 820, h: 600, line: "" },
   about: { name: "About This Mac", w: 300, h: 430, fixed: true, line: "" },
-  alert: { name: "Jawad", w: 376, h: 432, fixed: true, top: 40, line: "" },
+  alert: { name: "Jawad", w: 368, h: 466, fixed: true, top: 40, line: "" },
 };
 
 /** The dock, left to right. A gap is a drawn line. */
