@@ -8,6 +8,8 @@ import type { AppId } from "./registry";
 import { at as spot, get, open, rect, scale, set, useOS, view } from "./store";
 
 type Item = { id: string; name: string; app: AppId; arg?: string; row?: number };
+// him down the left edge, the work down the right
+const LEFT = new Set(["me", "resume", "hypjam", "sites"]);
 const ITEMS: Item[] = [
   { id: "hypjam", name: "Hypjam", app: "finder", arg: "hypjam", row: 0 },
   { id: "branding", name: "Branding", app: "finder", arg: "branding", row: 1 },
@@ -58,7 +60,7 @@ export function Icons() {
   return (
     <ul className="icons" ref={box}>
       {ITEMS.map((i) => (
-        <li key={i.id}>
+        <li key={i.id} data-left={LEFT.has(i.id) || undefined}>
           <button
             data-sel={sel === i.id || undefined} style={{ translate: off[i.id] ? `${off[i.id][0]}px ${off[i.id][1]}px` : undefined }}
             onPointerDown={(e) => drag(e, i.id)}
