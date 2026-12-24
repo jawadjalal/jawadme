@@ -14,6 +14,7 @@ import { Ground } from "./Ground";
 import { Icons, Pen, Sticky } from "./Icons";
 import { MenuBar } from "./MenuBar";
 import { Control, Spotlight } from "./Panels";
+import { PAGES, pathFor, titleFor } from "./pages";
 import { Phone } from "./Phone";
 import { APPS, type AppId } from "./registry";
 import { BAR, focus, get, open, place, refit, restore, scale, set, useOS, view, type Pic, type Win } from "./store";
@@ -71,7 +72,7 @@ const warm = (e: React.PointerEvent) => {
 
 /** The window an address opens on. The server draws it for a 1440 by 900 screen, and the browser puts it right. */
 const first = (b: Boot, v?: { w: number; h: number }): Win[] => [{ id: "boot", app: b.app, arg: b.arg, pic: b.pic, title: b.app === "preview" ? fileById(b.arg)?.name ?? b.pic?.name : undefined, ...place(b.app, 0, v, b.arg, b.pic), z: 5 }];
-const pathOf = (w?: Win) => (!w ? "/" : w.app === "preview" ? `/w/${w.arg}` : w.app === "notes" && w.arg === "ambitious" ? "/ambitious" : APPS[w.app].path ?? "/");
+const pathOf = (w?: Win) => (w && pathFor(w.app, w.arg)) || "/";
 
 /** Everything that depends on the time over London. */
 function useSky(sky: Sky) {
@@ -144,7 +145,7 @@ export function Desktop({ boot, booking, sky }: { boot: Boot; booking: Booking; 
     if (!ready) return;
     const w = live.find((q) => q.id === front), path = pathOf(w);
     if (location.pathname !== path) history.replaceState(history.state, "", path);
-    document.title = !w || w.app === "alert" ? "Jawad Jalal" : `${w.title ?? APPS[w.app].name} · Jawad Jalal`;
+    document.title = !w ? PAGES["/"].title : titleFor(w.app, w.arg) ?? `${w.title ?? APPS[w.app].name} · Jawad Jalal`;
   }, [front, live, ready]);
 
   useEffect(() => {

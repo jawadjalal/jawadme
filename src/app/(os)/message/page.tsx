@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
-import { meta } from "@/lib/seo";
-import { Os } from "@/os/Os";
+import { pageMeta, Screen } from "@/os/route";
 
-export const metadata: Metadata = meta({
-  title: "send a message",
-  description: "Send Jawad Jalal a message. It goes straight to Jawad’s inbox.",
-  path: "/message",
-});
+export const metadata = pageMeta("/message");
+// the weather and the free slots are read again every half hour
 export const revalidate = 1800;
 
 export default function Message() {
-  return <Os boot={{ app: "mail" }} />;
+  return <Screen path="/message" />;
 }

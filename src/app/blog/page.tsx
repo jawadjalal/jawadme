@@ -4,13 +4,13 @@ import { IDENTITY } from "@/lib/profile";
 import { X_HANDLE } from "@/lib/seo";
 import { formatDate, POSTS } from "@/lib/posts";
 
-const TITLE = `blog, ${IDENTITY.properName}`;
+const TITLE = `Blog by ${IDENTITY.properName}`;
 const DESCRIPTION =
   "notes from jawad jalal on design, building products and launching apps with ignura.";
 const URL = `${IDENTITY.site}/blog`;
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: URL },
   openGraph: {

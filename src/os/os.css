@@ -32,6 +32,8 @@
 :where(.os) img { display: block; max-width: none; }
 :where(.os) button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: inherit; text-align: inherit; }
 :where(.os) a { color: inherit; cursor: pointer; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+/* a.as opens here and also has an address (Go.tsx): it looks and behaves like a button, and weighs nothing next to a class */
+:where(.os) a:where(.as) { display: inline-block; text-decoration: none; cursor: inherit; -webkit-touch-callout: default; }
 :where(.os) input, :where(.os) textarea { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; border-radius: 0; outline: 0; user-select: text; -webkit-user-select: text; }
 .os :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 5px; }
 .os .win:focus, .os [data-keys]:focus, .os input:focus-visible, .os textarea:focus-visible { outline: 0; }
@@ -132,17 +134,17 @@
 .grip i { position: absolute; left: 50%; top: calc(100% + 16px); transform: translateX(-50%); padding: 2px 10px; border-radius: 7px; background: var(--ink); color: var(--paper); font: 600 14px var(--f); font-variant-numeric: tabular-nums; }
 .icons { position: absolute; top: 40px; left: 10px; right: 10px; display: grid; grid-template-columns: 94px 1fr 94px; grid-auto-flow: row dense; gap: 4px 0; pointer-events: none; }
 .icons li { grid-column: 3; } .icons li[data-left] { grid-column: 1; }
-.icons button { display: grid; justify-items: center; gap: 1px; width: 94px; padding: 9px 0 3px; pointer-events: auto; touch-action: none; }
-@media (max-height: 640px) { .icons { top: 34px; gap: 6px 0; } .icons button { padding: 2px 0 0; } .icons .fold { zoom: .84; } }
+.icons :is(button, a) { display: grid; justify-items: center; gap: 1px; width: 94px; padding: 9px 0 3px; pointer-events: auto; touch-action: none; }
+@media (max-height: 640px) { .icons { top: 34px; gap: 6px 0; } .icons :is(button, a) { padding: 2px 0 0; } .icons .fold { zoom: .84; } }
 .icons .nm { padding: 1px 8px; border-radius: 5px; font-size: 12.5px; font-weight: 500; text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper); }
-.icons button:not([data-sel]) .nm { background: var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+.icons :is(button, a):not([data-sel]) .nm { background: var(--paper); box-shadow: 0 0 0 1px var(--ink); }
 .icons [data-sel] .nm { background: var(--ink); color: var(--paper); text-shadow: none; }
 .fold { position: relative; display: block; width: 78px; height: 70px; }
 .fold img { position: absolute; left: 0; bottom: -7px; width: 78px; height: 78px; } .fold img:last-child:not(:first-child) { clip-path: inset(33% 0 0 0); }
 .fold i { position: absolute; left: 19px; bottom: 20px; width: 40px; height: 50px; border: 1.3px solid var(--ink); border-radius: 3px; background: url(/os/peek.webp) 0 0 / 300% 700%; background-image: image-set(url(/os/peek.avif) type("image/avif"), url(/os/peek.webp) type("image/webp")); transform-origin: 50% 120%; transition: transform .34s cubic-bezier(.3, 1.5, .5, 1); }
 .fold i:nth-of-type(1) { transform: translateX(-11px) rotate(-6deg); } .fold i:nth-of-type(2) { transform: translateY(-3px); } .fold i:nth-of-type(3) { transform: translateX(11px) rotate(5deg); }
 @media (hover: hover) {
-  .icons button:hover .fold i:nth-of-type(1) { transform: translate(-19px, -8px) rotate(-17deg); } .icons button:hover .fold i:nth-of-type(2) { transform: translateY(-15px) rotate(1deg); } .icons button:hover .fold i:nth-of-type(3) { transform: translate(19px, -8px) rotate(16deg); }
+  .icons :is(button, a):hover .fold i:nth-of-type(1) { transform: translate(-19px, -8px) rotate(-17deg); } .icons :is(button, a):hover .fold i:nth-of-type(2) { transform: translateY(-15px) rotate(1deg); } .icons :is(button, a):hover .fold i:nth-of-type(3) { transform: translate(19px, -8px) rotate(16deg); }
 }
 .icons [data-sel] .fold i:nth-of-type(1) { transform: translate(-19px, -8px) rotate(-17deg); } .icons [data-sel] .fold i:nth-of-type(2) { transform: translateY(-15px); } .icons [data-sel] .fold i:nth-of-type(3) { transform: translate(19px, -8px) rotate(16deg); }
 
@@ -311,12 +313,12 @@
 }
 /* a tablet stood up: the pad, the question and the folders side by side, with nothing under anything */
 @media (max-width: 860px) {
-  .pad { left: calc(50% - 94px); top: 50px; scale: .9; } .icons { left: 2px; right: 2px; grid-template-columns: 88px 1fr 88px; } .icons button { width: 88px; }
+  .pad { left: calc(50% - 94px); top: 50px; scale: .9; } .icons { left: 2px; right: 2px; grid-template-columns: 88px 1fr 88px; } .icons :is(button, a) { width: 88px; }
 }
 /* fingers: the drawn size stays and the part that answers grows */
 @media (pointer: coarse) {
   .os button, .os a, .os input, .os [role="slider"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  .os :is(.grip, .icons button, .pen) { touch-action: none; }
+  .os :is(.grip, .icons :is(button, a), .pen) { touch-action: none; }
   .mn > button, .extras button { position: relative; } .mn > button::after, .extras button::after { content: ""; position: absolute; inset: -4px 0 -14px; }
   .menu button { height: 38px; } .seg button { min-height: 32px; } .page .links { gap: 4px 22px; } .page .links a { padding: 8px 0; min-width: 24px; }
   .lights { gap: 13px; } .lt::after { inset: -15px -6.5px; }

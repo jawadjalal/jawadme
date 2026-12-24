@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
-import { meta } from "@/lib/seo";
-import { Os } from "@/os/Os";
+import { pageMeta, Screen } from "@/os/route";
 
-export const metadata: Metadata = meta({
-  title: "resume",
-  description: "Jawad Jalal’s resume: design engineer and founder in London. Read it here or download the PDF.",
-  path: "/resume",
-});
+export const metadata = pageMeta("/resume");
+// the weather and the free slots are read again every half hour
 export const revalidate = 1800;
 
 export default function ResumePage() {
-  return <Os boot={{ app: "resume" }} />;
+  return <Screen path="/resume" />;
 }

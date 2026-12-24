@@ -7,6 +7,8 @@ import type { Booking } from "@/components/felt/booking";
 import { Alert } from "./apps/Alert";
 import { Glyph } from "./art";
 import { Inside, type Sky } from "./Desktop";
+import { Go } from "./Go";
+import { linkFor } from "./pages";
 import { APPS, icon, type AppId } from "./registry";
 import { close, get, open, set, useOS, type Win } from "./store";
 import { Control } from "./Panels";
@@ -18,10 +20,10 @@ type S = { hour: number; ahead: number; day: number; rain: boolean; time: string
 
 function App({ a, day }: { a: AppId; day: number }) {
   return (
-    <button className="pa" data-app={a} onClick={() => open(a)}>
+    <Go className="pa" data-app={a} to={linkFor(a)} go={() => open(a)}>
       <span className="ic"><img src={icon(a)} alt="" width={128} height={128} fetchPriority="low" />{a === "calendar" ? <b className="date">{day}</b> : null}</span>
       <span>{APPS[a].name}</span>
-    </button>
+    </Go>
   );
 }
 

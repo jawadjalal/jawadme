@@ -4,6 +4,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
+import { Go } from "./Go";
+import { linkFor } from "./pages";
 import type { AppId } from "./registry";
 import { at as spot, get, open, rect, scale, set, useOS, view } from "./store";
 
@@ -61,15 +63,16 @@ export function Icons() {
     <ul className="icons" ref={box}>
       {ITEMS.map((i) => (
         <li key={i.id} data-left={LEFT.has(i.id) || undefined}>
-          <button
+          <Go
+            to={linkFor(i.app, i.arg)}
             data-sel={sel === i.id || undefined} style={{ translate: off[i.id] ? `${off[i.id][0]}px ${off[i.id][1]}px` : undefined }}
             onPointerDown={(e) => drag(e, i.id)}
-            onClick={() => { if (!moved.current) go(i); }}
+            go={() => { if (!moved.current) go(i); }}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(i); } }}
           >
             {i.row !== undefined ? <Fold row={i.row} /> : <span className="fold"><img src="/os/icons/paper.webp" alt="" width={128} height={128} fetchPriority="low" draggable={false} /></span>}
             <span className="nm">{i.name}</span>
-          </button>
+          </Go>
         </li>
       ))}
     </ul>

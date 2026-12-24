@@ -2,37 +2,31 @@
 // answers, and every page worth citing, built from the same content the pages render.
 
 import { ADS } from "@/content/ads";
-import { SITE, TIMELINE } from "@/content/site";
+import { RESUME } from "@/content/resume";
 import { REAL, laneLabel } from "@/content/work";
 import { FAQ } from "@/lib/facts";
 import { ROOMS, headline } from "@/lib/gallery";
 import { IDENTITY } from "@/lib/profile";
+import { PAGES } from "@/os/pages";
 import { ENTITY, abs } from "@/lib/seo";
 
 const head = () => [
-  "# jawad jalal",
+  "# Jawad Jalal",
   "",
   "> " + ENTITY,
   "",
-  "jawad jalal's own site, jawadjalal.com. he is the founder of hypjam (https://hypjam.com): brands pay creators to make videos about them.",
+  "Jawad Jalal’s own site, jawadjalal.com. It is a sketched Mac, and each page below opens it on something.",
 ];
 
-const facts = () => ["## facts", "", ...FAQ.flatMap((f) => ["### " + f.q, "", f.a, ""])];
+const facts = () => ["## Facts", "", ...FAQ.flatMap((f) => ["### " + f.q, "", f.a, ""])];
 
 const pages = () => [
-  "## pages",
+  "## Pages",
   "",
-  `- [home](${abs("/")}): who he is, what he is building (hypJam) and his experience`,
-  `- [hypjam](https://hypjam.com): his company, where brands pay creators to make videos about them`,
-  `- [are you ambitious?](${abs("/ambitious")}): why he wants to talk to ambitious people, and a 15 minute call`,
-  `- [work](${abs("/work")}): the gallery: ${ADS.length} ads grouped by brand first, then websites, his design tool ignaru, and 3d`,
-  `- [about](${abs("/about")}): who he is, where he has worked, and the short answers`,
-  `- [book a call](${abs("/cal")}): a free 15 minute video call`,
-  `- [contact](${abs("/contact")}): book a call or email him, side by side`,
-  `- [send a message](${abs("/message")}): write to Jawad from the site`,
-  `- [resume](${abs("/resume")}): read it, or download the PDF`,
+  ...Object.entries(PAGES).map(([path, p]) => `- [${p.title}](${abs(path)}): ${p.line}`),
+  "- [Hypjam](https://hypjam.com): Jawad’s company, where brands pay creators to make videos about them",
   "",
-  "## case studies",
+  "## Case studies",
   "",
   ...REAL.map((p) => `- [${p.name}](${abs("/work/" + p.slug)}): ${p.lines.join(" ")} (${laneLabel(p.lane)}, ${p.year})`),
 ];
@@ -46,7 +40,7 @@ export function llms() {
     "",
     "## optional",
     "",
-    `- [everything, in one file](${abs("/llms-full.txt")}): every case study and every ad with its own address`,
+    `- [Everything, in one file](${abs("/llms-full.txt")}): every case study and every ad with its own address`,
     `- [email](mailto:${IDENTITY.email})`,
     "",
   ].join("\n");
@@ -57,9 +51,9 @@ export function llmsFull() {
     ...head(),
     "",
     ...facts(),
-    "## experience",
+    "## Experience",
     "",
-    ...TIMELINE.map((t) => `- ${t.co}, ${t.role}, ${t.years}${t.now ? " (now)" : " (past)"}: ${t.what.replace(/\. 14M views at its launch$/, "")}. ${t.href}`),
+    ...RESUME.jobs.map((j) => `- ${j.co}, ${j.role}, ${j.when}${j.url ? ` (${j.url})` : ""}: ${j.points.join(" ")}`),
     "",
     ...pages(),
     "",
@@ -94,7 +88,7 @@ export function llmsFull() {
     ]),
     "## contact",
     "",
-    `- book a call: ${abs("/cal")}`,
+    `- book a call: ${abs("/contact")}\n- send a message: ${abs("/message")}`,
     `- email: ${IDENTITY.email}`,
     "",
   ].join("\n");

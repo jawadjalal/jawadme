@@ -131,12 +131,12 @@
 
 /* Photos and Preview */
 .hang { --gap: 7px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--gap); padding: 3px 14px 14px; }
-.hang button { position: relative; height: var(--h); flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--h)); min-width: 0; overflow: hidden; border-radius: 4px; border: 1.2px solid var(--ink); }
+.hang :is(button, a) { position: relative; height: var(--h); flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--h)); min-width: 0; overflow: hidden; border-radius: 4px; border: 1.2px solid var(--ink); }
 .hang > i { flex: 100000 1 0; }
 .hang img { width: 100%; height: 100%; object-fit: cover; }
 .hang span { position: absolute; left: 6px; bottom: 6px; padding: 1px 8px; border-radius: 5px; background: var(--paper); border: 1.2px solid var(--ink); font-size: 12px; font-weight: 500; opacity: 0; transition: opacity .12s; }
-@media (hover: hover) { .hang button:hover span { opacity: 1; } }
-.hang button:focus-visible span { opacity: 1; }
+@media (hover: hover) { .hang :is(button, a):hover span { opacity: 1; } }
+.hang :is(button, a):focus-visible span { opacity: 1; }
 .mat { flex: 1; min-height: 0; display: grid; place-items: center; padding: 6px 22px 20px; overflow: hidden; }
 .mat img { max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; border: 1.2px solid var(--ink); border-radius: 4px; }
 .mat[data-big] { display: block; overflow: auto; cursor: grab; } .mat[data-big]:active { cursor: grabbing; } .mat[data-big] img { max-width: none; max-height: none; }
@@ -294,9 +294,9 @@
 .picks button, .find, .seg, .say, .addr, .term .hello, .term form, .mail .to b, .picked { border-radius: var(--scribble) !important; border-width: 1.6px !important; }
 .picks button:nth-child(even) { rotate: .7deg; } .picks button:nth-child(odd) { rotate: -.6deg; }
 /* pictures, pinned up: the same drawn edge and shade as the windows */
-.strip button, .hang button, .hung button, .shot { position: relative; overflow: visible; border: 0; border-radius: 7px; }
+.strip button, .hang :is(button, a), .hung button, .shot { position: relative; overflow: visible; border: 0; border-radius: 7px; }
 .strip button img, .hang img, .hung img, .shot img { border-radius: 7px; }
-.strip button::after, .hang button::after, .hung button::after, .shot::after, .tag::after { content: ""; position: absolute; inset: -18px; border: solid transparent; border-width: 34px; border-image: var(--panel) 102 / 34px round; pointer-events: none; }
+.strip button::after, .hang :is(button, a)::after, .hung button::after, .shot::after, .tag::after { content: ""; position: absolute; inset: -18px; border: solid transparent; border-width: 34px; border-image: var(--panel) 102 / 34px round; pointer-events: none; }
 .strip button, .hung button, .shot { transition: rotate .22s var(--out), translate .22s var(--out); }
 .strip { gap: 14px; } .hang { --gap: 15px; padding: 6px 20px 20px; } .hung { gap: 16px; }
 .hung li:nth-child(odd) button { rotate: -1.1deg; } .hung li:nth-child(even) button { rotate: .9deg; } .strip button:nth-of-type(odd) { rotate: -.8deg; } .strip button:nth-of-type(even) { rotate: 1deg; }
@@ -492,3 +492,6 @@
 /* Notes: your own note is a page you can type on */
 .page.own { flex: 1; width: 100%; resize: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: 17px; padding-top: 6px; }
 .page.own:focus-visible { outline: none; }
+
+/* About, short answers */
+.qa dt { font-weight: 650; } .qa dd { margin: 2px 0 14px; }

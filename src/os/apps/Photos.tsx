@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { FILES, FOLDERS, type File, type Folder } from "../content";
+import { Go } from "../Go";
 import { open } from "../store";
 import type { AppProps } from "../Desktop";
 import { Thumb } from "./Finder";
@@ -25,7 +26,7 @@ export function Photos({ phone }: AppProps) {
       </Bar>
       <div className="scroll hang" style={{ "--h": `${size}px` } as React.CSSProperties} tabIndex={-1}>
         {list.map((f) => (
-          <button key={f.id} style={{ "--r": f.w / f.h } as React.CSSProperties} aria-label={`${f.name}. ${f.line}`} onClick={() => open("preview", f.id, f.name)}><Thumb f={f} /><span>{f.name}</span></button>
+          <Go key={f.id} style={{ "--r": f.w / f.h } as React.CSSProperties} aria-label={`${f.name}. ${f.line}`} to={`/w/${f.id}`} go={() => open("preview", f.id, f.name)}><Thumb f={f} /><span>{f.name}</span></Go>
         ))}
         <i />
       </div>
