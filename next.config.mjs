@@ -25,6 +25,7 @@ const nextConfig = {
   // the game he took off the site (22 Dec): its page and every older address for it go home
   async redirects() {
     return [
+      { source: "/cv", destination: "/resume", permanent: false },
       { source: "/cal", destination: BOOK, permanent: false },
       { source: "/call", destination: BOOK, permanent: false },
       { source: "/ads", destination: "/work", permanent: true },

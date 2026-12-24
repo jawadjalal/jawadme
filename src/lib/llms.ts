@@ -30,6 +30,7 @@ const pages = () => [
   `- [book a call](${abs("/cal")}): a free 15 minute video call`,
   `- [contact](${abs("/contact")}): book a call or email him, side by side`,
   `- [send a message](${abs("/message")}): write to Jawad from the site`,
+  `- [resume](${abs("/resume")}): read it, or download the PDF`,
   "",
   "## case studies",
   "",

@@ -2,7 +2,7 @@
 
 export type AppId =
   | "finder" | "notes" | "photos" | "compass" | "messages" | "calendar" | "claude" | "figma" | "blender" | "tools" | "booth" | "settings" | "trash"
-  | "mail" | "preview" | "reader" | "about" | "alert";
+  | "mail" | "resume" | "preview" | "reader" | "about" | "alert";
 
 type App = { name: string; w: number; h: number; path?: string; dx?: number; many?: boolean; fixed?: boolean; top?: number; line: string };
 
@@ -21,6 +21,7 @@ export const APPS: Record<AppId, App> = {
   booth: { name: "Booth", w: 640, h: 520, line: "See yourself in ink" },
   settings: { name: "Settings", w: 574, h: 470, line: "Time of day, weather, the dock" },
   trash: { name: "Trash", w: 640, h: 340, line: "Old versions of this website" },
+  resume: { name: "Resume", w: 800, h: 660, path: "/resume", line: "My resume, to read or download" },
   preview: { name: "Preview", w: 780, h: 600, many: true, line: "" },
   reader: { name: "Reader", w: 820, h: 600, line: "" },
   about: { name: "About This Mac", w: 300, h: 430, fixed: true, line: "" },
@@ -30,5 +31,5 @@ export const APPS: Record<AppId, App> = {
 /** The dock, left to right. A gap is a drawn line. */
 export const DOCK: (AppId | "|")[] = ["finder", "notes", "photos", "compass", "messages", "mail", "calendar", "|", "claude", "figma", "blender", "tools", "booth", "settings"];
 
-export const icon = (a: AppId) => `/os/icons/${a === "preview" ? "photos" : a === "reader" ? "paper" : a === "about" || a === "alert" ? "finder" : a}.webp`;
+export const icon = (a: AppId) => `/os/icons/${a === "preview" ? "photos" : a === "reader" || a === "resume" ? "paper" : a === "about" || a === "alert" ? "finder" : a}.webp`;
 export const isApp = (s: string): s is AppId => s in APPS;
