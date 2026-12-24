@@ -13,11 +13,10 @@ import { clock, edges } from "./sun";
 type Hit = { t: string; s: string; pic: string; go: () => void; words: string; shot?: boolean };
 
 const away = (href: string) => () => window.open(href, "_blank", "noopener");
-const MORE: Partial<Record<AppId, string>> = { blender: "cube sword mug 3d", notes: "about me cv who jobs okara", photos: "work ads portfolio", compass: "browser websites", claude: "terminal", booth: "camera photo", settings: "night dark rain", trash: "bin old", blog: "writing posts read", film: "video demo watch trailer", inkshade: "game roblox play ink shadow" };
+const MORE: Partial<Record<AppId, string>> = { blender: "cube sword mug 3d", notes: "about me cv who jobs okara", photos: "work ads portfolio", compass: "browser websites", claude: "terminal", booth: "camera photo", settings: "night dark rain", trash: "bin old", blog: "writing posts read", film: "video demo watch trailer", inkshade: "game roblox play ink shadow", mail: "email message write contact hire" };
 const ALL: () => Hit[] = () => [
   { t: "Book a call", s: "15 minutes, on video", pic: icon("calendar"), go: () => open("calendar"), words: "book call meet hire talk contact chat calendar cal time" },
   ...(Object.keys(APPS) as AppId[]).filter((a) => APPS[a].line).map((a) => ({ t: APPS[a].name, s: APPS[a].line, pic: icon(a), go: () => open(a), words: `${APPS[a].name} ${APPS[a].line} ${MORE[a] ?? ""}` })),
-  { t: "Email", s: EMAIL, pic: icon("messages"), go: () => { location.href = `mailto:${EMAIL}`; }, words: "email mail write contact" },
   ...POSTS.map((p) => ({ t: p.title, s: p.line, pic: `/os/blog/${p.slug}.webp`, shot: true, go: () => open("blog", p.slug, p.title), words: `${p.title} blog post ${p.line}` })),
   ...SITE_LIST.map((x) => ({ t: x.name, s: x.line, pic: x.shot, shot: true, go: () => open("compass", x.id), words: `${x.name} site website ${x.line}` })),
   ...TOOLS.filter((x) => !x.app).map((x) => ({ t: x.name, s: x.line, pic: `/os/logos/${x.logo ?? x.id}.webp`, go: () => open("tools", x.id), words: `${x.name} tool ${x.group}` })),

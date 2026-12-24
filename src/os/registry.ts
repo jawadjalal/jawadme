@@ -2,7 +2,7 @@
 
 export type AppId =
   | "finder" | "notes" | "photos" | "compass" | "messages" | "calendar" | "claude" | "figma" | "blender" | "tools" | "booth" | "settings" | "trash"
-  | "blog" | "film" | "inkshade" | "preview" | "reader" | "about" | "alert";
+  | "blog" | "film" | "inkshade" | "mail" | "preview" | "reader" | "about" | "alert";
 
 type App = { name: string; w: number; h: number; dx?: number; many?: boolean; fixed?: boolean; top?: number; line: string };
 
@@ -12,6 +12,7 @@ export const APPS: Record<AppId, App> = {
   photos: { name: "Photos", w: 960, h: 600, line: "The work, all on one wall" },
   compass: { name: "Compass", w: 940, h: 600, line: "Sites I’ve designed and built" },
   messages: { name: "Messages", w: 720, h: 520, line: "Ask me something" },
+  mail: { name: "Mail", w: 640, h: 560, line: "Send me a message" },
   calendar: { name: "Calendar", w: 1060, h: 612, line: "Book 15 minutes with me" },
   claude: { name: "Claude Code", w: 720, h: 460, line: "Type at it" },
   figma: { name: "Figma", w: 1060, h: 640, line: "I don’t use it any more" },
@@ -26,11 +27,11 @@ export const APPS: Record<AppId, App> = {
   preview: { name: "Preview", w: 780, h: 600, many: true, line: "" },
   reader: { name: "Reader", w: 820, h: 600, line: "" },
   about: { name: "About This Mac", w: 300, h: 430, fixed: true, line: "" },
-  alert: { name: "Jawad", w: 376, h: 396, fixed: true, top: 40, line: "" },
+  alert: { name: "Jawad", w: 376, h: 432, fixed: true, top: 40, line: "" },
 };
 
 /** The dock, left to right. A gap is a drawn line. */
-export const DOCK: (AppId | "|")[] = ["finder", "notes", "blog", "photos", "compass", "messages", "calendar", "|", "claude", "figma", "blender", "tools", "booth", "settings"];
+export const DOCK: (AppId | "|")[] = ["finder", "notes", "blog", "photos", "compass", "messages", "mail", "calendar", "|", "claude", "figma", "blender", "tools", "booth", "settings"];
 
 export const icon = (a: AppId) => `/os/icons/${a === "preview" ? "photos" : a === "reader" ? "paper" : a === "about" || a === "alert" ? "finder" : a}.webp`;
 export const isApp = (s: string): s is AppId => s in APPS;

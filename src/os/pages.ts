@@ -13,6 +13,7 @@ export const PAGES = {
   "/websites": { app: "compass", title: "Websites designed and built by Jawad Jalal", line: "MenuFit, Ignaru, CoresRent, Bevel, Splitting Point and more: the sites Jawad Jalal has designed and built, with links to the real ones.", og: "websites" },
   "/uses": { app: "tools", title: "The tools Jawad Jalal uses", line: "Claude Code, Ignaru, Capy, Blender and the rest of the toolbox, with something made in each.", og: "uses" },
   "/contact": { app: "calendar", title: "Book a call with Jawad Jalal", line: "A free 15 minute video call with Jawad Jalal. Say what you’re building and where it’s stuck." },
+  "/message": { app: "mail", title: "Send Jawad Jalal a message", line: "Write to Jawad Jalal without leaving the site: a chat, a job, an opportunity, or something you’re stuck on." },
   "/blog": { app: "blog", title: "Blog by Jawad Jalal", line: "How Jawad Jalal makes things: a Mac redrawn in ink, a teardown that turned into a job, and design without Figma.", og: "blog" },
   "/about": { app: "notes", arg: "hello", title: "About Jawad Jalal, designer in London", line: "Jawad Jalal designs it, then builds it. Founder of Hypjam. Before that MenuFit, Okara, Ignaru and Bevel." },
   "/about/experience": { app: "notes", arg: "jobs", title: "Where Jawad Jalal has worked", line: "Hypjam, MenuFit, Okara, Ignaru and Bevel: what Jawad Jalal did at each, and when.", og: "experience" },

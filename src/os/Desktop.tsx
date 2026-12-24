@@ -34,11 +34,11 @@ const LOAD = {
   photos: again(() => import("./apps/Photos").then((m) => m.Photos)), compass: again(() => import("./apps/Compass").then((m) => m.Compass)), messages: again(() => import("./apps/Messages").then((m) => m.Messages)), calendar: again(() => import("./apps/Calendar").then((m) => m.Calendar)),
   claude: again(() => import("./apps/Terminal").then((m) => m.Terminal)), tools: again(() => import("./apps/Tools").then((m) => m.Tools)), settings: again(() => import("./apps/Settings").then((m) => m.Settings)), trash: again(() => import("./apps/Trash").then((m) => m.Trash)), preview: again(() => import("./apps/Preview").then((m) => m.Preview)),
   blog: again(() => import("./apps/Blog").then((m) => m.Blog)), film: again(() => import("./apps/Film").then((m) => m.Film)),
-  inkshade: again(() => import("./apps/Inkshade").then((m) => m.Inkshade)),
+  inkshade: again(() => import("./apps/Inkshade").then((m) => m.Inkshade)), mail: again(() => import("./apps/Mail").then((m) => m.Mail)),
 };
 const wait = () => <div className="wait">Sharpening a pencil…</div>;
 const Alert = dynamic(LOAD.alert), About = dynamic(LOAD.about), Finder = dynamic(LOAD.finder, { loading: wait }), Notes = dynamic(LOAD.notes, { loading: wait }), Photos = dynamic(LOAD.photos, { loading: wait }), Compass = dynamic(LOAD.compass, { loading: wait }), Messages = dynamic(LOAD.messages, { loading: wait });
-const Calendar = dynamic(LOAD.calendar), Terminal = dynamic(LOAD.claude, { loading: wait }), Tools = dynamic(LOAD.tools, { loading: wait }), Settings = dynamic(LOAD.settings, { loading: wait }), Trash = dynamic(LOAD.trash, { loading: wait }), Preview = dynamic(LOAD.preview, { loading: wait }), Blog = dynamic(LOAD.blog, { loading: wait }), Film = dynamic(LOAD.film, { loading: wait }), Inkshade = dynamic(LOAD.inkshade, { loading: wait });
+const Calendar = dynamic(LOAD.calendar), Terminal = dynamic(LOAD.claude, { loading: wait }), Tools = dynamic(LOAD.tools, { loading: wait }), Settings = dynamic(LOAD.settings, { loading: wait }), Trash = dynamic(LOAD.trash, { loading: wait }), Preview = dynamic(LOAD.preview, { loading: wait }), Blog = dynamic(LOAD.blog, { loading: wait }), Film = dynamic(LOAD.film, { loading: wait }), Inkshade = dynamic(LOAD.inkshade, { loading: wait }), Mail = dynamic(LOAD.mail, { loading: wait });
 // the three heavy ones are only fetched when somebody looks like opening them
 const BIG = { figma: again(() => import("./apps/Figma")), blender: again(() => import("./apps/Blender")), booth: again(() => import("./apps/Booth")) };
 const Figma = dynamic(BIG.figma, { ssr: false, loading: wait });
@@ -50,7 +50,7 @@ export type Boot = { app: AppId; arg?: string; pic?: Pic };
 export type AppProps = { win: Win; booking: Booking; phone?: boolean };
 
 const VIEWS: Record<AppId, React.ComponentType<AppProps>> = {
-  alert: Alert, about: About, finder: Finder, notes: Notes, photos: Photos, compass: Compass, messages: Messages, calendar: Calendar, claude: Terminal, figma: Figma, blender: Blender, tools: Tools, booth: Booth, settings: Settings, trash: Trash, preview: Preview, reader: Notes, blog: Blog, film: Film, inkshade: Inkshade,
+  alert: Alert, about: About, finder: Finder, notes: Notes, photos: Photos, compass: Compass, messages: Messages, calendar: Calendar, claude: Terminal, figma: Figma, blender: Blender, tools: Tools, booth: Booth, settings: Settings, trash: Trash, preview: Preview, reader: Notes, blog: Blog, film: Film, inkshade: Inkshade, mail: Mail,
 };
 /** A program that breaks, or never arrives, takes down its own window and nothing else. */
 class Safe extends Component<{ children: ReactNode }, { bad: boolean }> {
