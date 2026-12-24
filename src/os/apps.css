@@ -112,6 +112,12 @@
 .hung button { display: block; width: 100%; aspect-ratio: 4 / 5; border: 1.2px solid var(--ink); border-radius: 8px; overflow: hidden; } .hung img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--out); }
 @media (hover: hover) { .hung button:hover img { transform: scale(1.04); } }
 .more { margin-top: 12px; }
+/* kind words: a wall of yellow notes, each one a link to the post it came from */
+.kind { columns: 2 220px; column-gap: 16px; padding: 4px 0 0; list-style: none; }
+.kind li { break-inside: avoid; margin-bottom: 16px; rotate: -.9deg; } .kind li:nth-child(3n) { rotate: 1.1deg; } .kind li:nth-child(3n + 2) { rotate: .3deg; }
+.kind a { display: block; padding: 18px 16px 14px; border-radius: 2px; background: linear-gradient(176deg, #fff6a3, #fdea75); color: #2b2606; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 10px 18px -8px rgba(0, 0, 0, .34); transition: translate .18s var(--out); }
+.kind q { display: block; font: 500 17px/1.34 var(--f-hand); quotes: none; text-wrap: pretty; } .kind span { display: block; margin-top: 10px; font-size: 12.5px; opacity: .75; overflow-wrap: anywhere; }
+@media (hover: hover) { .kind a:hover { translate: 0 -3px; } }
 .jobs { display: grid; gap: 20px; }
 .jobs li { display: grid; grid-template-columns: 52px 1fr 148px; gap: 16px; align-items: start; }
 .shot { display: block; height: 92px; border: 1.2px solid var(--ink); border-radius: 6px; overflow: hidden; } .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--out); }
