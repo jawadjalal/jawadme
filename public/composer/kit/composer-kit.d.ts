@@ -1,30 +1,14 @@
-// composer-kit 0.5 types. MIT.
+// composer-kit 1.0 types. MIT.
 export interface Item { id: string; label?: string; desc?: string; meta?: string; avatar?: string; icon?: string }
 export type Mark = 'eye' | 'nib' | 'flask' | 'bolt' | 'lens' | 'shield' | 'leaf' | 'cube' | 'captain';
 export interface Agent extends Item { status?: 'running' | 'idle'; glyph?: Mark; color?: string }
 export interface Skill { id: string; desc?: string; /** Shown in mono at the row's end, e.g. '⌘⇧R'. */ shortcut?: string }
-export type Mode = 'send' | 'queue' | 'steer' | 'notify';
-
-export interface ContextSlot {
-  id: string;
-  label: string;
-  heading?: string | ((ctx: Record<string, string>) => string);
-  /** A list, a function of the other slots, or a map keyed by the slot named in dependsOn. */
-  options: Array<Item | string> | ((ctx: Record<string, string>) => Array<Item | string>) | Record<string, Array<Item | string>>;
-  dependsOn?: string;
-  default?: string;
-  align?: 'start' | 'end';
-  hideNarrow?: boolean;
-  icon?: string;
-}
+/** send: a new turn. steer: added to the turn that is running. */
+export type Mode = 'send' | 'steer';
 
 export interface ModelOption extends Item {
   /** Models are grouped under their provider. Anthropic/Claude, OpenAI, Google/Gemini, xAI, Mistral and DeepSeek get their real logos; others a pixel mark. */
   provider?: string;
-  /** Shown as a hint on the right, for example '1M'. */
-  context?: string;
-  /** Shown next to the context, for example '$$'. */
-  price?: string;
 }
 
 export interface Connector {
@@ -42,68 +26,39 @@ export interface Connector {
   icon?: string;
 }
 
-export interface Question {
-  text: string;
-  options?: Array<string | { id?: string; label: string; desc?: string }>;
-  /** false hides the "type your own answer" line. */
-  allowText?: boolean;
-}
-export type Answer = { option: string } | { text: string } | null;
-
 export interface ComposerConfig {
   look?: {
     theme?: 'light' | 'dark' | 'auto'; accent?: string;
-    /** inline: at the end of the model row. notch: cut into the corner, only with a context row. round: an inline circle. */
-    send?: 'inline' | 'notch' | 'round';
-    density?: 'regular' | 'compact'; placeholder?: string; width?: number;
+    /** Default "Ask the Captain", or "Ask <model>" with the Captain off. While a turn runs it is "Add to the task". */
+    placeholder?: string; width?: number;
     /** Corner radius of the shell in px; inner parts step down from it. */
     radius?: number;
-    /** 0 to 1: how much the shell and menus frost what is behind them. */
-    glass?: number;
-    /** 0 to 1: how deep the well, pickers and tray sit. */
-    depth?: number;
   };
   triggers?: { mention?: string | false; skill?: string | false };
   mentions?: { agents?: Agent[]; files?: Item[]; people?: Item[] } | false;
   skills?: Skill[];
   attachments?: {
-    image?: boolean; file?: boolean; log?: { minLines: number } | false; recording?: boolean;
+    image?: boolean; file?: boolean; log?: { minLines: number } | false;
     /** Larger files show as a failed tile instead of uploading. Default 25. */
     maxMB?: number;
     /** Your upload. Resolve to finish the bar (optionally with { url }), reject to show Retry. */
     upload?: (file: File) => Promise<{ url?: string } | void>;
   } | false;
-  ping?: { modes: Mode[] } | false;
   model?: {
     options: ModelOption[]; default?: string;
-    /** Reasoning effort levels, shown as a segmented row under the list. */
-    effort?: string[]; defaultEffort?: string;
     /** Adds "Add a custom model": name, endpoint and key. The key never enters the payload. */
     custom?: boolean;
     /** A search field at the top. Defaults to on with more than four models. */
     search?: boolean;
   } | false;
-  /** The mic in the model row: tap to toggle, hold to talk. */
-  voice?: boolean | {
-    /** Your speech-to-text. Without it the browser's SpeechRecognition is used where there is one. */
-    transcribe?: (audio: Blob) => Promise<string>;
-    maxSeconds?: number;
-    /** A canned transcript instead of the microphone, for demos. */
-    simulate?: boolean; demoText?: string;
-  } | false;
-  /** While a turn runs, Enter queues the message; queued rows can be edited, reordered, sent now or removed. */
+  /** While a turn runs without the Captain, Enter queues the message; queued rows can be edited, reordered, sent now or removed. */
   queue?: boolean;
-  /** Lets composer.ask() show a question card. */
-  questions?: boolean;
-  context?: ContextSlot[];
   plus?: { connectors?: Connector[]; recent?: Array<Item & { kind?: 'doc' | 'log'; size?: string; first?: string }> } | false;
   /** Called when a connector needs sign-in or a retry. Resolve when it is connected. */
   onConnect?: (c: Connector) => Promise<void> | void;
   onSubmit?: ((payload: Payload) => void) | null;
-  /** A lead that plans and fans the work out to a swarm. The toolbar gets a Captain control: swarm size, autonomy, budget and agent types. */
-  captain?: false | { on?: boolean; sizes?: number[]; size?: number; autonomy?: Autonomy; budgets?: number[]; budget?: number; types?: AgentType[]; allTypes?: AgentType[] };
-  /** Tokens and spend by the model picker; fed with composer.spend(). */
-  meter?: false | { always?: boolean; budget?: number };
+  /** The Captain switch: a lead that plans and fans the work out; it decides the swarm. true shows it on, { on: false } shows it off, false leaves it out. Default true. */
+  captain?: boolean | { on?: boolean };
   /** Fill a pasted link's card yourself; false keeps pasted URLs as text. */
   unfurl?: false | ((url: string) => Promise<{ title?: string; site?: string; desc?: string } | null> | { title?: string; site?: string; desc?: string } | null);
   /** How long a sent turn runs before the kit ends it, in ms. 0: your app ends it with setBusy(false). */
@@ -111,27 +66,24 @@ export interface ComposerConfig {
 }
 
 export interface Token { kind: 'agent' | 'person' | 'file' | 'skill' | 'connector'; id: string; range: [number, number] }
-export type Autonomy = 'ask' | 'risk' | 'full';
 export type AgentType = 'review' | 'tests' | 'build' | 'research' | 'security' | 'docs' | 'design' | 'ship' | (string & {});
 export interface Payload {
   version: 1;
   text: string;
   tokens: Token[];
   attachments: Array<{ kind: 'image' | 'file' | 'log'; name: string; size: string; url?: string }>;
-  to: Array<{ id: string; kind: 'agent' | 'person' }>;
   mode: Mode;
   /** true when this message waited in the queue and was sent when the turn before it ended. */
   queued?: boolean;
-  /** Present when the Captain leads: the swarm it may start. */
-  captain?: { size: number; autonomy: Autonomy; budget: number; types: AgentType[] };
+  /** The Captain switch, when the composer has one. */
+  captain?: boolean;
   skill?: { id: string };
-  model?: { id: string; effort?: string };
-  context?: Record<string, string>;
+  model?: { id: string };
   /** Connectors that are connected and on for this message. */
   connectors?: string[];
 }
 
-export type NoteKind = 'offline' | 'limit' | 'stopped' | 'error' | 'mic' | 'disabled' | 'info';
+export type NoteKind = 'offline' | 'limit' | 'stopped' | 'error' | 'disabled' | 'info';
 
 export interface Composer {
   el: HTMLElement;
@@ -140,23 +92,20 @@ export interface Composer {
   focus(): void;
   clear(): void;
   setTheme(theme: 'light' | 'dark' | 'auto'): void;
-  /** Change only the look; radius, glass and depth ease to their new values. */
+  /** Change only the look; the radius eases to its new value. */
   look(next: ComposerConfig['look']): void;
   update(next: ComposerConfig): void;
   pasteFile(file: File, label?: string): void;
   pasteText(text: string): void;
   insertText(text: string): void;
   attach(a: { kind?: 'image' | 'file' | 'log'; name: string; size?: string; bytes?: number; url?: string; fail?: number; error?: string; first?: string }): void;
-  /** An agent asks. Resolves with one answer per question. */
-  ask(questions: Question | Question[], opts?: { from?: string }): Promise<Answer[]>;
-  /** Tokens and dollars so far; the meter warns at 80% of the budget and emits 'budget' when it is reached. */
-  spend(o: { usd?: number; tokens?: number }): void;
-  readonly captain: { on: boolean; size: number; autonomy: Autonomy; budget: number; types: AgentType[] } | null;
-  setCaptain(next: Partial<{ on: boolean; size: number; autonomy: Autonomy; budget: number; types: AgentType[] }>): void;
+  /** The Captain switch: true, false, or null when the composer has none. */
+  readonly captain: boolean | null;
+  setCaptain(on: boolean): void;
   /** Keep a draft per thread: saves the field under the current id and restores this one's. */
   draft(id: string): void;
-  /** Your app's turn: the send button becomes stop and follow-ups queue behind it. */
-  setBusy(on: boolean, who?: string, ms?: number): void;
+  /** Your app's turn: send becomes Stop, and what you add goes to the task. */
+  setBusy(on: boolean, ms?: number): void;
   finish(): void;
   stop(): void;
   readonly queue: Payload[];
@@ -166,11 +115,9 @@ export interface Composer {
   limit(seconds: number): void;
   setDisabled(on: boolean, reason?: string): void;
   note(kind: NoteKind | null, text?: string, opts?: { action?: string; onAction?: () => void; ms?: number }): void;
-  voice(on?: boolean): void;
   on(event: 'change' | 'submit' | 'done' | 'stop', fn: (p: Payload) => void): Composer;
   on(event: 'queue', fn: (q: Payload[]) => void): Composer;
-  on(event: 'answer', fn: (a: { index: number; question: Question; answer: Answer }) => void): Composer;
-  on(event: 'answers', fn: (a: Answer[]) => void): Composer;
+  on(event: 'captain', fn: (on: boolean) => void): Composer;
   on(event: 'attach' | 'uploaded', fn: (a: { kind: string; name: string; size: string }) => void): Composer;
   on(event: 'connect', fn: (c: Connector) => void): Composer;
   on(event: 'custommodel', fn: (m: ModelOption & { endpoint: string; key: string }) => void): Composer;
