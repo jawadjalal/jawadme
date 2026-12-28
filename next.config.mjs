@@ -52,6 +52,9 @@ const nextConfig = {
       { source: "/jobbie", destination: "/jobbie/journey.html" },
       // the T3 Code page, an unofficial design concept: a static folder in public/t3, built from its own Vite project
       { source: "/t3", destination: "/t3/index.html" },
+      // Pitcher, redrawn: an unofficial redesign of trypitcher.co, a static app in public/pitcher that routes itself
+      { source: "/pitcher", destination: "/pitcher/index.html" },
+      { source: "/pitcher/:path*", destination: "/pitcher/index.html" },
       { source: "/composer", destination: "/composer/index.html" },
       { source: "/composer/", destination: "/composer/index.html" },
       { source: "/composer/demo", destination: "/composer/demo.html" },
