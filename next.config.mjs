@@ -55,6 +55,8 @@ const nextConfig = {
       // Pitcher, redrawn: an unofficial redesign of trypitcher.co, a static app in public/pitcher that routes itself
       { source: "/pitcher", destination: "/pitcher/index.html" },
       { source: "/pitcher/:path*", destination: "/pitcher/index.html" },
+      // Codence Lab, redrawn: an unofficial concept site, one self-contained page in public/codence
+      { source: "/codence", destination: "/codence/index.html" },
       { source: "/composer", destination: "/composer/index.html" },
       { source: "/composer/", destination: "/composer/index.html" },
       { source: "/composer/demo", destination: "/composer/demo.html" },
