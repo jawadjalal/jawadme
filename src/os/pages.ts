@@ -7,7 +7,8 @@ export type Page = { app: AppId; arg?: string; title: string; line: string };
 
 export const PAGES = {
   "/": { app: "alert", title: "Jawad Jalal: ads, websites, apps and 3D", line: "Jawad Jalal designs and builds ads, websites, apps and 3D in London. Founder of Hypjam. A sketched Mac you can open, then book 15 minutes." },
-  "/work": { app: "photos", title: "Work by Jawad Jalal: ads, websites and 3D", line: "Ads, posters, logos, websites and 3D by Jawad Jalal, on one wall. Hypjam, PostHog, Capy, MenuFit, Blade Ball and more." },
+  "/work": { app: "photos", title: "Work by Jawad Jalal: games, ads, websites and 3D", line: "Games, ads, posters, logos, websites and 3D by Jawad Jalal, on one wall. Hypjam, PostHog, Capy, MenuFit, Blade Ball and more." },
+  "/games": { app: "studio", title: "Powerless, Magnitude and Roblox art by Jawad Jalal", line: "Play my browser games Powerless and Magnitude. See my 3D work for Roblox and the work of Bevel, the art team I founded." },
   "/websites": { app: "compass", title: "Websites designed and built by Jawad Jalal", line: "MenuFit, Ignaru, CoresRent, Bevel and more: the sites Jawad Jalal has designed and built, with links to the real ones." },
   "/uses": { app: "tools", title: "The tools Jawad Jalal uses", line: "Claude Code, Ignaru, Capy, Blender and the rest of Jawad Jalal’s toolbox, with something made in each." },
   "/contact": { app: "calendar", title: "Book a call with Jawad Jalal", line: "A free 15 minute video call with Jawad Jalal. Say what you’re building and where it’s stuck." },

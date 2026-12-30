@@ -18,7 +18,7 @@ export function pageMeta(path: Path): Metadata {
 }
 
 // these programs have no headline of their own, so their address is given one for search engines and screen readers
-const UNTITLED = new Set(["photos", "compass", "tools", "calendar", "mail"]);
+const UNTITLED = new Set(["photos", "studio", "compass", "tools", "calendar", "mail"]);
 
 export function Screen({ path }: { path: Path }) {
   const p: Page = PAGES[path];

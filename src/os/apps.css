@@ -509,3 +509,58 @@
 
 /* About, short answers */
 .qa dt { font-weight: 650; } .qa dd { margin: 2px 0 14px; }
+
+/* Roblox Studio */
+.studio .tb { gap: 22px; background: var(--ruleh) 0 calc(100% + 2px) / 240px 6px repeat-x; }
+.studio .seg { margin-inline: auto 0; }
+.studio-call { font-weight: 500; text-decoration: underline !important; text-underline-offset: 3px; white-space: nowrap; margin-right: 9px; }
+.studio-space { display: grid; align-items: safe center; }
+.studio-layout { display: grid; grid-template-columns: minmax(0, 2.36fr) minmax(225px, 1fr); gap: 3.5cqw; padding: 2.25cqw 3cqw 2.25cqw 2.25cqw; align-items: center; }
+.studio-view { min-width: 0; }
+.studio-photo { display: block !important; height: min(36cqw, max(230px, 100cqh - 225px)); background: var(--dots); border-radius: 4px; overflow: hidden; cursor: zoom-in !important; }
+.studio-photo img { object-fit: contain; width: 100%; height: 100%; }
+.studio-view figcaption { display: flex; align-items: center; min-height: 45px; gap: 5px; }
+.studio-view figcaption > span:first-child { margin-right: auto; font-family: var(--f-hand); font-size: 18px; line-height: 1.15; }
+.studio-count { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--dim); }
+.studio-reel { display: flex; align-items: center; gap: 9px; margin: -1px -5px; padding: 5px; overflow: auto hidden; }
+.studio-reel button { flex: 1 0 66px; border-radius: 4px; aspect-ratio: 1.7; overflow: hidden; }
+.studio-reel img { width: 100%; height: 100%; object-fit: cover; }
+.studio-reel button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.studio-reel button:focus-visible { outline-style: dashed; }
+.studio-copy h2 { font-size: clamp(32px, 4.6cqw, 70px); line-height: 1.02; letter-spacing: -.061em; font-weight: 600; }
+.studio-copy h3 { font-size: clamp(20px, 2.3cqw, 36px); line-height: 1.12; letter-spacing: -.035em; font-weight: 600; }
+.studio-copy p { margin: 12px 0 18px; max-width: 43ch; font-size: clamp(14px, 1.52cqw, 20px); line-height: 1.45; text-wrap: pretty; }
+.studio-copy .btn.big { display: inline-flex; min-height: 42px; }
+.studio-next { margin-top: 3.2cqw; padding-top: 2.9cqw; background: var(--ruleh) 0 -2px / 240px 6px repeat-x; }
+.studio-next p { color: var(--dim); font-size: clamp(14px, 1.4cqw, 18px); margin: 8px 0 12px; }
+.studio-next a:not(.btn) { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; text-decoration: underline; }
+.photos .tb { overflow-x: auto; scrollbar-width: thin; }
+@container win (max-width: 744px) {
+  .studio .tb { gap: 8px; }
+  .studio .tb h2 { display: none; }
+  .studio .seg { margin-inline: 0; }
+  .studio-layout { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 16px 18px 28px; gap: 24px; }
+  .studio-photo { width: 100%; height: auto; aspect-ratio: 16/9; }
+  .studio-reel { gap: 8px; }
+  .studio-reel button { flex-basis: 58px; }
+  .studio-view figcaption { margin-block: 5px; min-height: 37px; }
+  .studio-view figcaption > span:first-child { font-size: 16px; }
+  .studio-view .tool { height: 37px; }
+  .studio-copy h2 { font-size: 36px; }
+  .studio-copy p { max-width: 57ch; font-size: 15px; margin: 10px 0 16px; }
+  .studio-next { margin-top: 24px; padding-top: 21px; }
+  .studio-next h3 { font-size: 23px; }
+  .studio .seg button { min-height: 32px; padding-inline: 10px; }
+  .studio-call { margin: 0; }
+}
+@container win (max-width: 365px) {
+  .studio .seg button { padding-inline: 7px; }
+  .studio .tb { gap: 4px; font-size: 12px; }
+}
+@container win (max-width: 318px) { .studio .studio-call { display: none; } }
+@container win (max-height: 440px) and (min-width: 620px) {
+  .studio-layout { grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr); }
+  .studio-photo { height: auto; aspect-ratio: 16/9; }
+  .studio-copy h2 { font-size: 28px; }
+  .studio-copy p { margin: 7px 0 12px; font-size: 14px; }
+}

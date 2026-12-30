@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { FILES, fileById, sentence } from "../content";
+import { FILES, fileById, POWERLESS, sentence } from "../content";
 import { Logo } from "../Logo";
 import { get, set } from "../store";
 import type { AppProps } from "../Desktop";
@@ -30,7 +30,7 @@ export function Preview({ win }: AppProps) {
         {i >= 0 ? <><Tool n="back" label="Previous" go={() => step(-1)} /><Tool n="fwd" label="Next" go={() => step(1)} /></> : null}
       </>} />
       <div className="mat" ref={mat} onPointerDown={pan} data-big={big || undefined} tabIndex={0} onDoubleClick={() => setBig(!big)}><img src={p.src} alt={p.alt} width={p.w} height={p.h} draggable={false} /></div>
-      <footer className="cap">{f?.logo ? <Logo id={f.logo} s={30} /> : null}<p>{p.line}{/[.?!]$/.test(p.line) ? "" : "."}</p>{p.by ? <span>{p.by}</span> : null}</footer>
+      <footer className="cap">{f?.logo ? <Logo id={f.logo} s={30} /> : null}<p>{p.line}{/[.?!]$/.test(p.line) ? "" : "."}</p>{f?.folder === "games" ? <a className="btn pri" href={POWERLESS} target="_blank" rel="noopener noreferrer"><span>Play Powerless</span></a> : p.by ? <span>{p.by}</span> : null}</footer>
     </div>
   );
 }
