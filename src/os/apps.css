@@ -190,6 +190,9 @@
 .mail .line { display: flex; align-items: center; gap: 10px; min-height: 42px; margin: 0 18px; border-bottom: 1px solid var(--hair); }
 .mail .line > span { flex: none; width: 48px; color: var(--dim); }
 .mail .line input { flex: 1; min-width: 0; height: 40px; }
+.mail .from input { margin-right: 74px; }
+.mail .contact-email-error { display: flex; align-items: flex-start; gap: 7px; margin: 6px 18px 4px; font-size: 13px; font-weight: 600; line-height: 18px; }
+.mail .contact-email-error::before { content: "!"; flex: none; width: 17px; border-radius: 50%; color: var(--paper); background: var(--ink); text-align: center; }
 .mail .to b { padding: 2px 10px; border: 1.2px solid var(--ink); border-radius: 99px; font-weight: 500; }
 .mail .to small { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--dim); font-size: 13px; }
 .mail .picks { margin: 0; padding: 7px 0; } .is-phone .mail .picks { display: grid; grid-template-columns: 1fr 1fr; flex: 1; } .is-phone .mail .picks button:last-child:nth-child(odd) { grid-column: 1 / -1; }

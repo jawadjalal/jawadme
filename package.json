@@ -12,7 +12,7 @@
     "og": "node --experimental-strip-types scripts/og.mjs",
     "og:cards": "node scripts/og-cards.mjs",
     "gh:snapshot": "node --experimental-strip-types scripts/github-snapshot.mjs",
-    "test": "node --experimental-strip-types --test src/lib/contributions.test.mjs"
+    "test": "node --experimental-strip-types --test src/lib/*.test.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
