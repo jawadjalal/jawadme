@@ -1124,7 +1124,8 @@ details[open] .else-row {
 }
 .cm-alt:hover { text-decoration-color: var(--foreground); }
 
-.cm-problem {
+.cm .contact-email-error { margin-top: 0.3rem; }
+.cm .contact-email-error, .cm-problem {
   font-size: 0.78rem;
   color: var(--hue-ember);
 }

@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { CONTACT_OPEN } from "./contact";
-import { validateContactEmail } from "@/lib/contact-email";
+import { ContactEmailField } from "@/components/ContactEmailField";
 import { IDENTITY } from "@/lib/profile";
 
 type State = "idle" | "sending" | "sent" | "error" | "unconfigured";
@@ -163,18 +163,9 @@ export function ContactModal() {
                     <span>name</span>
                     <input ref={first} name="name" required maxLength={80} autoComplete="name" />
                   </label>
-                  <label className="cm-field">
-                    <span>email</span>
-                    <input
-                      name="email"
-                      type="email"
-                      onChange={(e) => validateContactEmail(e.currentTarget)}
-                      required
-                      maxLength={160}
-                      autoComplete="email"
-                      inputMode="email"
-                    />
-                  </label>
+                  <div>
+                    <ContactEmailField label="email" className="cm-field" />
+                  </div>
                 </div>
 
                 <label className="cm-field">
