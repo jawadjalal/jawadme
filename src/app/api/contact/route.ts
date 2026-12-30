@@ -12,6 +12,7 @@
 
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { isGmail } from "@/lib/contact-email";
 import { IDENTITY } from "@/lib/profile";
 
 // The route reads secrets and keeps a counter, so it cannot be static.
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
   if (!name || !email || !message) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
   }
-  if (!EMAIL.test(email)) {
+  if (!EMAIL.test(email) || isGmail(email)) {
     return NextResponse.json({ error: "bad_email" }, { status: 400 });
   }
 

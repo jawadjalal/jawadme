@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { CONTACT_OPEN } from "./contact";
+import { validateContactEmail } from "@/lib/contact-email";
 import { IDENTITY } from "@/lib/profile";
 
 type State = "idle" | "sending" | "sent" | "error" | "unconfigured";
@@ -167,6 +168,7 @@ export function ContactModal() {
                     <input
                       name="email"
                       type="email"
+                      onChange={(e) => validateContactEmail(e.currentTarget)}
                       required
                       maxLength={160}
                       autoComplete="email"

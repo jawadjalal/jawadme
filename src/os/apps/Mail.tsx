@@ -3,6 +3,7 @@
 // A new message, to him. It goes through the site's own /api/contact, so nobody needs a mail program set up.
 
 import { useRef, useState } from "react";
+import { validateContactEmail } from "@/lib/contact-email";
 import { track } from "@/lib/track";
 import type { AppProps } from "../Desktop";
 import { EMAIL, REASONS, type Reason } from "../content";
@@ -52,7 +53,22 @@ export function Mail({ win }: AppProps) {
       <Bar title="New message" right={<button className="btn pri" type="submit" disabled={state === "sending"}><span>{state === "sending" ? "Sending" : "Send"}</span></button>} />
       <span className="stamp" aria-hidden="true"><img src="/ink/m-pigeon.webp" alt="" /></span>
       <div className="line to"><span>To</span><b>Jawad</b><small>{EMAIL}</small></div>
-      <label className="line"><span>From</span><input type="email" required value={d.from} onChange={(e) => put({ from: e.target.value })} placeholder="you@yours.com" autoComplete="email" maxLength={160} /></label>
+      <label className="line">
+        <span>From</span>
+        <input
+          ref={validateContactEmail}
+          type="email"
+          required
+          value={d.from}
+          onChange={(e) => {
+            validateContactEmail(e.currentTarget);
+            put({ from: e.target.value });
+          }}
+          placeholder="you@yours.com"
+          autoComplete="email"
+          maxLength={160}
+        />
+      </label>
       <label className="line"><span>Name</span><input required value={d.name} onChange={(e) => put({ name: e.target.value })} placeholder="Your name" autoComplete="name" maxLength={80} /></label>
       <div className="line"><span>About</span><Picks label="What it’s about" items={REASONS} value={d.why} set={(why) => put({ why })} /></div>
       <textarea required value={d.text} onChange={(e) => put({ text: e.target.value })} placeholder={reason.ask} aria-label="Message" maxLength={3900} />
