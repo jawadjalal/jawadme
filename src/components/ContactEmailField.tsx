@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { isGmail } from "@/lib/contact-email";
 
 const warning = "Gmail addresses aren’t accepted. Please use another email.";
@@ -17,6 +17,14 @@ export function ContactEmailField({ label, className, placeholder, defaultValue 
   const errorId = useId();
   const [blocked, setBlocked] = useState(() => isGmail(defaultValue));
 
+  // The browser may have filled the field before the form became interactive.
+  const validate = useCallback((input: HTMLInputElement | null) => {
+    if (!input) return;
+    const gmail = isGmail(input.value);
+    input.setCustomValidity(gmail ? warning : "");
+    setBlocked(gmail);
+  }, []);
+
   return (
     <>
       <label className={className}>
@@ -31,9 +39,9 @@ export function ContactEmailField({ label, className, placeholder, defaultValue 
           defaultValue={defaultValue}
           aria-invalid={blocked || undefined}
           aria-describedby={blocked ? errorId : undefined}
-          ref={(input) => { input?.setCustomValidity(blocked ? warning : ""); }}
+          ref={validate}
           onChange={(e) => {
-            setBlocked(isGmail(e.target.value));
+            validate(e.currentTarget);
             onChange?.(e.target.value);
           }}
           onInvalid={(e) => {
