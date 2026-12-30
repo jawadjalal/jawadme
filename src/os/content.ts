@@ -17,7 +17,7 @@ export const LINKS = {
   tiktok: "https://www.tiktok.com/@jawadmakes",
 } as const;
 
-export type Folder = "hypjam" | "branding" | "posters" | "logos" | "ads" | "sites" | "3d" | "ignaru";
+export type Folder = "hypjam" | "branding" | "posters" | "logos" | "ads" | "sites" | "games" | "3d" | "ignaru";
 export type File = { id: string; folder: Folder; name: string; line: string; alt: string; src: string; sm: string; w: number; h: number; by: string; /** whose picture it is, when they have a mark in public/os/logos */ logo?: string };
 
 const cap = (s: string) => s.replace(/(^|\s)\w/g, (c) => c.toUpperCase());
@@ -163,7 +163,21 @@ const FRESH: [id: string, name: string, line: string][] = [
 ];
 export const BEST = FRESH.slice(0, 6).map(([id]) => id);
 
+export const POWERLESS = "https://jawadjalal.com/powerless";
+export const MAGNITUDE = "https://jawadjalal.com/magnitude";
+
+const gameShot = (id: string, name: string, line: string, alt: string): File => ({
+  id: `powerless-${id}`, name, folder: "games", line, alt, by: "Powerless",
+  src: `/work/powerless/${id}.webp`, sm: `/work/powerless/${id}-sm.webp`, w: 1600, h: 900,
+});
+
 export const FILES: File[] = [
+  gameShot("keeper", "Powerless", "The Keeper has both hands on the Observatory.", "A knight in a red cape faces the Keeper, a horned giant gripping the arena."),
+  gameShot("blade", "The Sunblade", "The first sword you forge is twice your size.", "A golden knight holds up a rune-covered sword in a mountaintop temple."),
+  gameShot("valley", "The Dent", "This is where you land after the fight.", "A little figure in a red scarf runs along a grassy ridge above the river."),
+  gameShot("beetle", "A smaller fight", "Your next opponent is a beetle.", "A blue beetle squares up to the player in the grass by a waterfall."),
+  gameShot("copper", "Copper", "Crack a seam of copper in the mine.", "An airborne miner swings a pickaxe over a bright orange seam of copper."),
+  gameShot("book", "The book", "I hung the menus on little banners.", "The player stands between cloth banners for gear, skills, the map and friends."),
   ...FRESH.map(([id, name, line]): File => ({ id, folder: "ads", name, line, alt: `${name} ad. ${line}`, src: `/work/ads-dec/${id}.webp`, sm: `/work/ads-dec/${id}-sm.webp`, w: 1080, h: 1350, by: `Spec ad. ${name.split(",")[0]} didn’t ask for it.` })),
   ...ADS.map((a): File => ({
     id: a.id, folder: "ads", ...adWords(a.campaign, a.alt), alt: sentence(a.alt), src: a.src, sm: a.sm, w: a.w, h: a.h,
@@ -180,7 +194,7 @@ export const FILES: File[] = [
 ].map(markOf);
 export const fileById = (id?: string) => FILES.find((f) => f.id === id);
 export const FOLDERS: { id: Folder; name: string }[] = [
-  { id: "hypjam", name: "Hypjam" }, { id: "branding", name: "Branding" }, { id: "posters", name: "Posters" }, { id: "logos", name: "Logos" }, { id: "ads", name: "Ads" }, { id: "sites", name: "Websites" }, { id: "3d", name: "3D" }, { id: "ignaru", name: "Ignaru" },
+  { id: "hypjam", name: "Hypjam" }, { id: "branding", name: "Branding" }, { id: "posters", name: "Posters" }, { id: "logos", name: "Logos" }, { id: "ads", name: "Ads" }, { id: "sites", name: "Websites" }, { id: "games", name: "Games" }, { id: "3d", name: "3D" }, { id: "ignaru", name: "Ignaru" },
 ];
 
 /** The sites in Compass. `tall` is the whole page, so it can be scrolled like the real one. */

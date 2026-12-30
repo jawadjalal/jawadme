@@ -12,10 +12,14 @@ import { clock, edges } from "./sun";
 type Hit = { t: string; s: string; pic: string; go: () => void; words: string; shot?: boolean };
 
 const away = (href: string) => () => window.open(href, "_blank", "noopener");
-const MORE: Partial<Record<AppId, string>> = { resume: "cv hire job experience pdf download", blender: "cube sword mug 3d", notes: "about me who jobs okara", photos: "work ads portfolio", compass: "browser websites", claude: "terminal", booth: "camera photo", settings: "night dark rain", trash: "bin old", mail: "email message write contact hire" };
+const MORE: Partial<Record<AppId, string>> = { resume: "cv hire job experience pdf download", blender: "cube sword mug 3d", notes: "about me who jobs okara", photos: "work ads portfolio", compass: "browser websites", studio: "games studio browser rpg", claude: "terminal", booth: "camera photo", settings: "night dark rain", trash: "bin old", mail: "email message write contact hire" };
 const ALL: () => Hit[] = () => [
   { t: "Book a call", s: "15 minutes, on video", pic: icon("calendar"), go: () => open("calendar"), words: "book call meet hire talk contact chat calendar cal time" },
   ...(Object.keys(APPS) as AppId[]).filter((a) => APPS[a].line).map((a) => ({ t: APPS[a].name, s: APPS[a].line, pic: icon(a), go: () => open(a), words: `${APPS[a].name} ${APPS[a].line} ${MORE[a] ?? ""}` })),
+  { t: "Powerless", s: "Play my browser RPG", pic: "/work/powerless/keeper-sm.webp", shot: true, go: () => open("studio", "games"), words: "powerless world one keeper rpg" },
+  { t: "Magnitude", s: "An incremental RPG", pic: icon("studio"), go: () => open("studio", "games"), words: "magnitude incremental game mote" },
+  { t: "Bevel", s: "Work by my 3D team", pic: "/work/d/bevel-cathedral-sm.webp", shot: true, go: () => open("studio", "bevel"), words: "bevel 3d team roblox art" },
+  { t: "My Roblox art", s: "Blade Ball, Fish It! and Cosmos Models", pic: "/work/d/fish-it-sm.webp", shot: true, go: () => open("studio", "art"), words: "roblox blade ball fish it cosmos models" },
   ...SITE_LIST.map((x) => ({ t: x.name, s: x.line, pic: x.shot, shot: true, go: () => open("compass", x.id), words: `${x.name} site website ${x.line}` })),
   ...TOOLS.filter((x) => !x.app).map((x) => ({ t: x.name, s: x.line, pic: `/os/logos/${x.logo ?? x.id}.webp`, go: () => open("tools", x.id), words: `${x.name} tool ${x.group}` })),
   ...(Object.keys(LINKS) as (keyof typeof LINKS)[]).map((k) => ({ t: { x: "X", github: "GitHub", linkedin: "LinkedIn", instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok" }[k], s: LINKS[k].replace("https://", "").replace("www.", ""), pic: icon("compass"), go: away(LINKS[k]), words: `${k} social twitter follow` })),
